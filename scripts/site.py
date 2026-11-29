@@ -123,6 +123,11 @@ def gh_env(user):
     return {**os.environ, "GH_TOKEN": tok.stdout.strip()}
 
 
+def helper(user):
+    """git credential helper that answers only with <user>'s gh sign-in (gh's default account untouched)."""
+    return '!f(){ GH_TOKEN=$(gh auth token --user %s) gh auth git-credential "$@"; }; f' % user
+
+
 def git(out, *a, env=None):
     return subprocess.run(["git", "-C", out, *a], check=True, capture_output=True, text=True, env=env)
 
@@ -137,13 +142,13 @@ def publish():
         print(json.dumps({"warning": f"the website is {res['size_mb']} MB; GitHub Pages allows 1 GB. "
                                      "Ask the player about smaller pictures (docs/WEBSITE.md)."}), file=sys.stderr)
     out, env = res["folder"], gh_env(user)
-    remote = f"https://{user}@github.com/{site['repo']}.git"
+    remote = f"https://github.com/{site['repo']}.git"
     if not os.path.isdir(os.path.join(out, ".git")):
         git(out, "init", "-q")
     git(out, "config", "user.name", user)
     git(out, "config", "user.email", noreply(user, env))
     git(out, "config", "credential.helper", "")  # only gh, signed in as <user>, gives the password
-    git(out, "config", "--add", "credential.helper", "!gh auth git-credential")
+    git(out, "config", "--add", "credential.helper", helper(user))
     git(out, "checkout", "-q", "--orphan", "publish")
     git(out, "add", "-A")
     git(out, "commit", "-q", "-m", "Journal website")
@@ -151,7 +156,7 @@ def publish():
     for b in [x.strip(" *") for x in git(out, "branch").stdout.split()]:
         if b and b != "main":
             git(out, "branch", "-q", "-D", b)
-    git(out, "push", "-q", "--force", remote, "main", env=env)
+    git(out, "push", "-q", "--force", remote, "main")
     print(json.dumps({**res, "uploaded": site["repo"], "url": site.get("url")}, indent=2))
 
 

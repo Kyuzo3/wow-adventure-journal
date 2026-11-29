@@ -26,9 +26,10 @@ survive a lost disk, so pair it with one of the others.
 2. Name: `wow-adventure-journal-<character>-backup`. Always `--private`.
    `GH_TOKEN=$(gh auth token --user <login>) gh repo create <login>/<name> --private`
    (never print the token).
-3. In the journal: `git -C journal remote add backup https://<login>@github.com/<login>/<name>.git`,
-   `git -C journal config credential.helper ""`,
-   `git -C journal config --add credential.helper "!gh auth git-credential"`,
+3. In the journal: `git -C journal remote add backup https://github.com/<login>/<name>.git`,
+   `git -C journal config credential.helper ""`, then
+   `git -C journal config --add credential.helper '!f(){ GH_TOKEN=$(gh auth token --user <login>) gh auth git-credential "$@"; }; f'`
+   (uploads use only that account; gh's default account stays as it is),
    then `git -C journal push -u backup HEAD:main`. A few hundred MB takes a while: run it in the background.
 4. From now on every journal checkpoint also pushes (CLAUDE.md → Checkpoints).
 5. Check size first (`du -sh journal`): GitHub warns past 1 GB a repo, blocks files over 100 MB.

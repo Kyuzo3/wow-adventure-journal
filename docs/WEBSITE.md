@@ -24,7 +24,7 @@ creating it.
 `site.py` uses the GitHub CLI (`gh`) signed in as the login in `journal/config/local.json` →
 `github_user`. It passes that account's token only to its own commands (`GH_TOKEN`), so the account gh
 uses by default for other work is never changed. The website folder's git settings send only through
-`gh auth git-credential` as that login.
+`gh auth git-credential` with that login's token.
 
 ## Size
 
