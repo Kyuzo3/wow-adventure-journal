@@ -65,9 +65,18 @@ def lines(path):
                 yield head, rest
 
 
+def adv_len(row, start):
+    """How many advanced fields follow the prefix: they end with posX, posY, uiMapID, facing, level
+    (17 fields in older clients, 19 in WoW Forever's log version 22). None if they are not there."""
+    for i in range(start + 8, min(len(row) - 5, start + 26)):
+        if "." in row[i] and "." in row[i + 1] and row[i + 2].isdigit() and "." in row[i + 3]:
+            return i + 5 - start
+    return None
+
+
 def parse(path, fights, year):
     """Adds the file's hits to the fights it overlaps."""
-    adv = False
+    adv, version = False, 0
     for head, rest in lines(path):
         try:
             row = next(csv.reader(io.StringIO(rest)))
@@ -76,6 +85,10 @@ def parse(path, fights, year):
         ev = row[0]
         if ev == "COMBAT_LOG_VERSION":
             adv = "ADVANCED_LOG_ENABLED" in row and row[row.index("ADVANCED_LOG_ENABLED") + 1] == "1"
+            try:
+                version = int(row[1])
+            except (ValueError, IndexError):
+                version = 0
             continue
         if not (ev.endswith("_DAMAGE") or ev.endswith("_HEAL")) or ev.startswith("ENVIRONMENTAL") or len(row) < 9:
             continue
@@ -91,8 +104,11 @@ def parse(path, fights, year):
             ability, rest_i = "Melee", 9
         else:
             ability, rest_i = row[10] if len(row) > 10 else "?", 12
-        if adv:
-            rest_i += ADV
+        # WoW Forever writes the advanced fields even when its header says they are off:
+        # a GUID where the amount should be means they are there.
+        if adv or not row[rest_i:rest_i + 1] or not row[rest_i].lstrip("-").isdigit():
+            n = adv_len(row, rest_i)
+            rest_i += n if n else ADV
         suf = row[rest_i:]
         if not suf:
             continue
@@ -106,7 +122,9 @@ def parse(path, fights, year):
         if ev.endswith("_DAMAGE"):
             # classic suffix: amount, overkill, school, resisted, blocked, absorbed, critical, ...
             # newer clients put the unmitigated amount after amount: crit moves one place
-            crit = (suf[7] if len(suf) >= 11 else suf[6] if len(suf) >= 7 else "nil") == "1"
+            # log version 21+: amount, unmitigated, overkill, school, resisted, blocked, absorbed, critical, ...
+            ci = 7 if version >= 21 or len(suf) >= 11 else 6
+            crit = (suf[ci] if len(suf) > ci else "nil") == "1"
             if is_flag(sflags, MINE) and short(dst) in names or is_flag(sflags, MINE) and dst.strip('"') in names:
                 slot = log["dealt"].setdefault(ability, [0, 0, 0])
             elif is_flag(dflags, MINE) and is_flag(sflags, PLAYER) and (short(src) in names or src.strip('"') in names):
