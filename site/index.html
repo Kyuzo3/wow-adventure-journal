@@ -308,13 +308,25 @@ button.member:hover { background: rgba(255,255,255,.6); }
 .views button { border: 0; background: none; cursor: pointer; padding: 10px 22px 12px; font: 700 1.35rem var(--font-display); color: var(--text-dim);
   border-bottom: 3px solid transparent; margin-bottom: -2px; display: inline-flex; gap: 10px; align-items: center; }
 .views button[aria-selected="true"] { color: var(--gold-hi); border-bottom-color: var(--gold); background: rgba(212,175,55,.14); border-radius: 8px 8px 0 0; }
-.scroll-body { max-height: min(78vh, 980px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #8d7650 transparent; padding-right: 8px; }
+.scroll-body { max-height: min(78vh, 980px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #8d7650 transparent; padding: 14px 14px 14px 10px; position: relative; }
+.chron.v2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+.chron.v4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.chron.v2 .scene .ttl { font-size: clamp(1.05rem, 1.8vw, 1.4rem); }
+.chron.v4 .scene .ttl { font-size: 1rem; } .chron.v4 .scene .fl, .chron.v4 .scene .row { display: none; }
+.chron.v4 .scene .cap { padding: 8px 10px; } .chron.v4 .scene .lvl { transform: scale(.8); transform-origin: top left; }
+@media (max-width: 700px) { .chron.v4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .chron.v2 { grid-template-columns: 1fr; } }
+.encs.v2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 760px) { .encs.v2 { grid-template-columns: 1fr; } }
+.panel-title .seg { align-self: center; }
 .pname { border: 0; background: none; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; text-align: left;
   text-decoration: underline dotted; text-decoration-color: rgba(127,100,60,.6); text-underline-offset: 3px; }
 .pname:hover, .pname:focus-visible { text-decoration-color: currentColor; }
-.armory { display: inline-block; margin-top: 8px; padding: 3px 12px; border-radius: 999px; font: 600 .82rem var(--font-label); letter-spacing: .04em;
-  color: #fff; background: #0b5d9a; text-decoration: none; }
-.armory:hover { background: #0e74c0; }
+.armory { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 7px 18px; border-radius: 999px;
+  font: 700 .95rem var(--font-label); letter-spacing: .05em; color: #2b1d12; text-decoration: none;
+  background: linear-gradient(180deg, #ffe59a, #e2a93b); border: 2px solid #7a5418; box-shadow: 0 2px 0 #7a5418, 0 4px 10px rgba(0,0,0,.25); }
+.armory:hover, .armory:focus-visible { background: linear-gradient(180deg, #fff1c4, #f0bd52); }
+.armory::after { content: "↗"; font-size: .9em; }
 .p-score { margin-top: 8px; font-weight: 700; }
 .p-fights { display: grid; gap: 6px; max-height: 12em; overflow-y: auto; margin-top: 6px; }
 .p-fight { display: grid; grid-template-columns: 6px minmax(0,1fr); gap: 8px; text-align: left; border: 0; cursor: pointer; padding: 5px 8px 5px 5px;
@@ -429,7 +441,7 @@ button.member:hover { background: rgba(255,255,255,.6); }
   <div id="pvp" hidden></div>
   <div id="adv">
   <section class="block" aria-labelledby="deck-h">
-    <div class="panel-title"><h3 id="deck-h" data-t="deck"></h3><span class="label" id="deck-count"></span></div>
+    <div class="panel-title"><h3 id="deck-h" data-t="deck"></h3><span id="deck-views"></span><span class="label" id="deck-count"></span></div>
     <div id="deck" class="scroll-body"></div>
   </section>
   <section class="block" aria-labelledby="map-h">
@@ -456,7 +468,7 @@ button.member:hover { background: rgba(255,255,255,.6); }
       level: "Level", date: "Date", place: "Place", activity: "Activity", what: "What happened", story: "From the journal", party: "Companions",
       lore: "Lore of the place", bosses: "Notable foes", loot: "Loot", sources: "Sources", shots: "Screenshots", links: "Further reading",
       rarity: { common: "common", rare: "rare", epic: "epic", legendary: "legendary" }, close: "Close", profile: "RP profile",
-      noProfile: "No roleplay profile was shared.", noProfileShort: "no RP profile", seenWith: "Adventures together", profileP: "Profile", armory: "Armory (official profile)", fightsWith: "Fights with you", score: (w, l) => `Score: ${w}–${l} (you first)`,
+      noProfile: "No roleplay profile was shared.", noProfileShort: "no RP profile", seenWith: "Adventures together", profileP: "Profile", vw_list: "List", vw_2: "2 side by side", vw_4: "4 side by side", armory: "Armory (official profile)", fightsWith: "Fights with you", score: (w, l) => `Score: ${w}–${l} (you first)`,
       youKilled: "you killed them", theyKilled: "they killed you", fightsTogether: n => n === 1 ? "1 fight" : n + " fights", lvl: "level", currently: "Currently", about: "About",
       appearance: "Appearance", personality: "Personality", history: "History", built: "Last updated", levels: "levels",
       people: "People met", viewSize: "Picture size", view_list: "List", view_2: "Large", view_3: "Medium", view_5: "Small", captions: "Show/hide captions", edit: "Edit pictures and captions", editText: "Edit text and details", title: "Title", flavor: "Short line", time: "Time", rarityL: "Rarity", placeNames: "Place names", partyL: "People: role and note", role: "Role", note: "Note", txtHint: "Changes show on the page right away; Claude copies them into the journal folder later.", addPic: "+ Add picture", remove: "Remove", removeAsk: "Remove this picture?", yes: "Yes, remove", no: "No", uploading: "Uploading…", addFail: "Could not add the picture.", save: "Save", cancel: "Cancel", saved: "Saved.", saveFail: "Could not save.", up: "Move up", down: "Move down", drag: "Drag to reorder", scene: "Scene", scenes: "Scenes", sceneSources: "Pictures", prev: "Previous", next: "Next", zoomIn: "Zoom in", zoomOut: "Zoom out", zoomFit: "Fit to screen", fullscreen: "Full screen", find: "Find someone…", together: n => n === 1 ? "1 adventure together" : n + " adventures together",
@@ -466,7 +478,7 @@ button.member:hover { background: rgba(255,255,255,.6); }
       level: "Seviye", date: "Tarih", place: "Yer", activity: "Aktivite", what: "Ne oldu", story: "Günlükten", party: "Yol arkadaşları",
       lore: "Mekânın hikâyesi", bosses: "Öne çıkan düşmanlar", loot: "Ganimet", sources: "Kaynaklar", shots: "Ekran görüntüleri", links: "Okumalık",
       rarity: { common: "sıradan", rare: "nadir", epic: "destansı", legendary: "efsanevi" }, close: "Kapat", profile: "RP profili",
-      noProfile: "Paylaşılmış bir RP profili yok.", noProfileShort: "RP profili yok", seenWith: "Birlikte yaşanan maceralar", profileP: "Profil", armory: "Armory (resmi profil)", fightsWith: "Seninle dövüşleri", score: (w, l) => `Skor: ${w}–${l} (önce sen)`,
+      noProfile: "Paylaşılmış bir RP profili yok.", noProfileShort: "RP profili yok", seenWith: "Birlikte yaşanan maceralar", profileP: "Profil", vw_list: "Liste", vw_2: "Yan yana 2", vw_4: "Yan yana 4", armory: "Armory (resmi profil)", fightsWith: "Seninle dövüşleri", score: (w, l) => `Skor: ${w}–${l} (önce sen)`,
       youKilled: "onu öldürdün", theyKilled: "seni öldürdü", fightsTogether: n => n + " dövüş", lvl: "seviye", currently: "Şu anda", about: "Hakkında",
       appearance: "Görünüş", personality: "Kişilik", history: "Geçmiş", built: "Son güncelleme", levels: "seviye",
       people: "Tanıştıklarım", viewSize: "Resim boyutu", view_list: "Liste", view_2: "Büyük", view_3: "Orta", view_5: "Küçük", captions: "Açıklamaları göster/gizle", edit: "Resimleri ve açıklamaları düzenle", editText: "Metni ve bilgileri düzenle", title: "Başlık", flavor: "Kısa cümle", time: "Saat", rarityL: "Nadirlik", placeNames: "Yer adları", partyL: "Kişiler: rol ve not", role: "Rol", note: "Not", txtHint: "Değişiklikler sayfada hemen görünür; Claude sonra günlük klasörüne işler.", addPic: "+ Resim ekle", remove: "Çıkar", removeAsk: "Bu resim çıkarılsın mı?", yes: "Evet, çıkar", no: "Hayır", uploading: "Yükleniyor…", addFail: "Resim eklenemedi.", save: "Kaydet", cancel: "Vazgeç", saved: "Kaydedildi.", saveFail: "Kaydedilemedi.", up: "Yukarı", down: "Aşağı", drag: "Sürükleyip sırala", scene: "Sahne", scenes: "Sahneler", sceneSources: "Resimler", prev: "Önceki", next: "Sonraki", zoomIn: "Yakınlaştır", zoomOut: "Uzaklaştır", zoomFit: "Ekrana sığdır", fullscreen: "Tam ekran", find: "Birini ara…", together: n => n + " ortak macera",
@@ -673,9 +685,11 @@ button.member:hover { background: rgba(255,255,255,.6); }
   function el(tag, attrs, ...kids) {
     const n = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs || {})) {
-      if (v == null || v === false) continue;
+      const aria = k.startsWith("aria-");
+      if (v == null || (v === false && !aria)) continue;
       if (k === "class") n.className = v; else if (k === "style") n.setAttribute("style", v);
-      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? "" : v);
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, typeof v === "boolean" ? (aria ? String(v) : "") : v);
     }
     for (const c of kids.flat()) if (c != null && c !== false) n.append(c instanceof Node ? c : document.createTextNode(String(c)));
     return n;
@@ -796,12 +810,38 @@ button.member:hover { background: rgba(255,255,255,.6); }
         e.flavor ? el("span", { class: "fl" }, tx(e.flavor)) : null));
   }
 
+  // How a list is shown (one big column, or 2 / 4 side by side); remembered per viewer.
+  const DECK_VIEWS = ["list", "2", "4"], PVP_VIEWS = ["list", "2"];
+  const loadView = (key, all, def) => { try { const v = localStorage.getItem(key); return all.includes(v) ? v : def; } catch (e) { return def; } };
+  const saveView = (key, v) => { try { localStorage.setItem(key, v); } catch (e) {} };
+  let deckView = loadView("wowj-deck", DECK_VIEWS, "list"), pvpView = loadView("wowj-pvpview", PVP_VIEWS, "list");
+  function viewSeg(all, cur, pick) {
+    const seg = el("div", { class: "seg", role: "group", "aria-label": t("viewSize") }, all.map(v =>
+      el("button", { type: "button", "aria-pressed": v === cur, title: t("vw_" + v), onclick: () => pick(v) }, v === "list" ? "☰ " + t("vw_list") : "▦ " + v)));
+    return seg;
+  }
+  // A scrolling list shows two items whole and a third of the next, so it is clear there is more below.
+  function fitScroll(box, sel) {
+    const go = () => {
+      const items = [...box.querySelectorAll(sel)];
+      const rows = []; for (const it of items) { const tp = it.offsetTop; if (!rows.some(r => Math.abs(r.top - tp) < 4)) rows.push({ top: tp, h: it.offsetHeight }); }
+      rows.sort((a, b) => a.top - b.top);
+      if (rows.length < 3) { box.style.maxHeight = "none"; return; }
+      box.style.maxHeight = Math.round(rows[2].top + rows[2].h * 0.3) + "px";  // offsetTop counts from the box (position: relative)
+    };
+    requestAnimationFrame(go);
+    box._fit = go;
+    if (!window._fitAll) { window._fitAll = new Set(); window.addEventListener("resize", () => window._fitAll.forEach(b => b._fit && b._fit())); }
+    window._fitAll.add(box);
+  }
   function renderDeck(ch, list) {
     const d = $("deck");
     $("deck-count").textContent = T[lang].moments(list.length);
     $("map-count").textContent = T[lang].moments(list.length);
     if (!list.length) { d.replaceChildren(el("div", { class: "empty" }, el("h4", null, t("emptyH")), el("p", null, T[lang].emptyP(ch.name)))); return; }
-    d.replaceChildren(el("div", { class: "chron" }, [...list].reverse().map(e => sceneEl(e, true))));
+    $("deck-views").replaceChildren(viewSeg(DECK_VIEWS, deckView, v => { deckView = v; saveView("wowj-deck", v); renderDeck(ch, list); }));
+    d.replaceChildren(el("div", { class: "chron" + (deckView === "list" ? "" : " v" + deckView) }, [...list].reverse().map(e => sceneEl(e, deckView === "list"))));
+    fitScroll(d, ".scene");
   }
 
   function renderCharacter() {
@@ -1342,6 +1382,7 @@ button.member:hover { background: rgba(255,255,255,.6); }
       usual ? hl(pv("odds"), usual[0], pv("oddsU")(usual[1], all.length)) : null);
     // Filter and search
     const list = el("div", { class: "scroll-body" });
+    const vseg = viewSeg(PVP_VIEWS, pvpView, v => { pvpView = v; saveView("wowj-pvpview", v); vseg.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", PVP_VIEWS[i] === v)); draw(); });
     const find = el("input", { class: "people-find", type: "search", placeholder: t("find"), "aria-label": t("find"), autocomplete: "off" });
     find.value = pvpQuery;
     const nOf = k => k === "all" ? all.length : all.filter(e => e.result === k).length;
@@ -1359,18 +1400,19 @@ button.member:hover { background: rgba(255,255,255,.6); }
         return el("section", { class: "night" },
           el("div", { class: "night-h" }, el("h4", null, cap1(nightDate(n))), el("span", { class: "label" }, PV[lang].nightSum(k, d))),
           es.length ? timeStrip(es) : null,
-          el("div", { class: "encs" }, [...es].reverse().map(encCard),
+          el("div", { class: "encs" + (pvpView === "2" ? " v2" : "") }, [...es].reverse().map(encCard),
             ds.map(x => el("article", { class: "enc", style: `--res:${x.won ? RES.win : RES.loss}` }, el("span", { class: "rs" }),
               el("div", { class: "bd" }, el("div", { class: "top" }, el("span", { class: "res" }, pv("duels")), el("span", { class: "tm" }, x.time),
                 el("span", { class: "odds" }, "1v1"), el("span", { class: "where" }, [x.subzone, x.zone].filter(Boolean).join(", "))),
                 el("div", { class: "facts2" }, `${x.winner || "?"} ${pv("duelW")} ${x.loser || "?"}${x.fled ? " (" + pv("fled") + ")" : ""}`))))));
       }).filter(Boolean);
       list.replaceChildren(...(out.length ? out : [el("p", { class: "label", style: "margin-top:16px" }, pv("none"))]));
+      fitScroll(list, ".enc");
     };
     find.oninput = () => { pvpQuery = find.value; draw(); };
     draw();
     box.replaceChildren(el("div", { class: "block" }, stats, gsLine, hls),
-      el("div", { class: "block" }, el("div", { class: "pvp-tools" }, seg, find), list, el("p", { class: "pvp-note" }, pv("note"))), pvpMap(all) || "");
+      el("div", { class: "block" }, el("div", { class: "pvp-tools" }, seg, vseg, find), list, el("p", { class: "pvp-note" }, pv("note"))), pvpMap(all) || "");
     if (pendingFight) { const id = pendingFight; pendingFight = null; setTimeout(() => { const c = $(id); if (c) { c.scrollIntoView({ behavior: "smooth", block: "center" }); c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 1400); } }, 60); }
   }
 
