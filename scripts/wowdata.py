@@ -10,7 +10,7 @@ Usage (run from the repo root):
                                                # (group joins, BGs, PvP fights, kills, bosses, screenshots)
   py -I scripts/wowdata.py chat "2026-11-29 18:00" "2026-11-29 23:59" [--ch=say,guild]
                                                # Adventure Journal Chronicle: the chat the player saw in that time
-                                               # (only if they turned it on with /ac chat on; never whispers)
+                                               # (on by default, /ac chat off; never whispers)
   py -I scripts/wowdata.py whois "Name" ...    # Adventure Journal Chronicle: everyone met, exact name spelling,
                                                # class, race, level, guild, when and how met
 
@@ -308,8 +308,8 @@ def main():
             if lines:
                 out[char] = lines
         print(json.dumps({"data_saved": freshness(kc) if os.path.exists(kc) else None, "from": frm or None, "to": to,
-                          "note": "Chat the player saw, kept by the add-on only when its chat setting is on "
-                                  "(/ac chat on). Never whispers or public channels. Quote it exactly; who = sender "
+                          "note": "Chat the player saw, kept by the add-on (on by default; /ac chat off). Private: "
+                                  "never into the page or website except lines quoted in an approved story. Never whispers or public channels. Quote it exactly; who = sender "
                                   "as Name-Realm (the realm part is the surname on this game).",
                           "chat": out or None}, indent=2, ensure_ascii=False))
         return

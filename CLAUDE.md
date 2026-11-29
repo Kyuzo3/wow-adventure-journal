@@ -62,8 +62,9 @@ install of it (`py -I scripts/addon.py install`). Never edit the installed copy.
 6. **Privacy on this machine.** Don't list all processes or windows, don't read the game's chat
    files (`chat-cache.txt`) or anything outside this folder and the add-on SavedVariables named in
    `docs/SETUP.md`. Never screenshot the desktop or other apps. Never look into the user's cloud drives.
-   Chat comes only from the add-on, and only if the player turned it on (`/ac chat on`, "My choices"):
-   `py -I scripts/wowdata.py chat "<from>" "<to>"`. It never keeps whispers or public channels.
+   Chat comes only from the add-on (on by default, `/ac chat off` turns it off):
+   `py -I scripts/wowdata.py chat "<from>" "<to>"`. It never keeps whispers or public channels. Raw chat is
+   private: it never goes into a kit file, the page or the website; only lines quoted in an approved story do.
 7. **The kit never holds personal data.** Nothing from `journal/` (names, screenshots, profiles, the
    artifact link, the WoW path or account) goes into kit files. Kit examples use made-up characters.
    Exceptions, chosen by the kit's maker: the README showcase (`docs/screenshots/`) and the style

@@ -73,11 +73,12 @@ screenshot, and takes a screenshot at big moments (boss kill, BG end, killing bl
   recent records, test button), and a **History** page under it (everything recorded, newest first,
   with filters); `/ac` opens the settings, `/ac history` the history.
 - The game's combat log is closed to add-ons on this client, so the add-on never reads it.
-- **Chat (off by default):** with `/ac chat on` (or the settings checkbox) it keeps the say, yell, emote,
-  party, raid, instance, guild and officer lines the player sees, with sender and time, up to 20,000
+- **Chat (on by default, `/ac chat off` or the settings checkbox turns it off):** it keeps the say, yell,
+  emote, party, raid, instance, guild and officer lines the player sees, with sender and time, up to 20,000
   lines per character (the oldest go first; the journal's backups keep older copies). Never whispers or
   public channels. `py -I scripts/wowdata.py chat "<from>" "<to>"` reads them for a story. The game's own
-  chat file (`chat-cache.txt`) is never read.
+  chat file (`chat-cache.txt`) is never read. Raw chat is private: it is never built into the page or the
+  website (`build.py` / `site.py` don't read it); only lines quoted in an approved story appear there.
 
 Other add-ons the scripts can read: Total RP 3 (RP profiles), GnomeLevelUp (level timeline).
 

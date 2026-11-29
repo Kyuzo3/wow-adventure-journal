@@ -33,11 +33,12 @@
 --   * every value is checked (issecretvalue / canaccessvalue) before use; unreadable ones are left
 --     out and counted per event (/ac shows the counts);
 --   * every handler runs in pcall; the first error of each kind is printed in chat and /ac shows it.
--- Player chat is kept only with the "chat" setting on (off by default; /ac chat on): say, yell, emotes,
--- party, raid, instance, guild and officer lines, in chars[...].chat. Never whispers or public channels.
+-- Player chat: say, yell, emotes, party, raid, instance, guild and officer lines are kept in chars[...].chat
+-- (setting "chat", on by default; /ac chat off). Never whispers or public channels. It stays on this PC and
+-- in the player's own private journal; it is never published.
 -- The game writes the saved file on /reload or logout.
 
-local VERSION = "0.6.0"
+local VERSION = "0.6.1"
 local MAX_EVENTS, TRIM = 10000, 1000   -- per character; the oldest TRIM go when full
 local SHOT_GAP = 20                    -- seconds between automatic screenshots of the same kind of moment
 local MIN_GAP = 4                      -- seconds between any two automatic screenshots
@@ -1081,7 +1082,8 @@ H.PLAYER_LOGIN = function()
   if db.settings.loginLine == nil then db.settings.loginLine = true end
   if db.settings.combatLog == nil then db.settings.combatLog = true end
   if db.settings.showScore == nil then db.settings.showScore = true end
-  if db.settings.chat == nil then db.settings.chat = false end
+  local chatNew = db.settings.chat == nil
+  if chatNew then db.settings.chat = true end
   db.settings.scoreWhere = type(db.settings.scoreWhere) == "table" and db.settings.scoreWhere or {}
   db.chars = db.chars or {}
   db.people = db.people or {}
@@ -1101,7 +1103,12 @@ H.PLAYER_LOGIN = function()
   local iname, ikind = instanceNow()
   if type(c.bgNow) == "table" and ikind == "pvp" and c.bgNow.n == iname then bg = c.bgNow else c.bgNow = nil end
   if c.instNow and ikind and ikind ~= "pvp" and c.instNow == iname then inst = c.instNow else c.instNow = nil end
-  if db.settings.loginLine then say(VERSION .. " is recording. Options: /ac") end
+  if chatNew then
+    say("now also keeps the chat you see (say, yell, emotes, party, raid, guild; never whispers or public " ..
+      "channels) so your journal can tell who said what. It stays on your computer and in your private journal; " ..
+      "nobody else sees it, not even on a shared journal page or website. Turn it off: /ac chat off")
+  end
+  if db.settings.loginLine then say(VERSION .. " is recording" .. (db.settings.chat and ", chat too" or "") .. ". Options: /ac") end
 end
 
 H.PLAYER_LOGOUT = function()
@@ -1232,7 +1239,7 @@ H.CHAT_MSG_SYSTEM = function(text)
   shoot("duel_end", true, 0.5)
 end
 
--- ---------- chat you witness (only with the "chat" setting on; off by default) ----------
+-- ---------- chat you witness (setting "chat": on by default, /ac chat off) ----------
 -- Say, yell, emotes, party, raid, instance, guild and officer lines, as they reach your chat. Never
 -- whispers, never public channels (General, Trade, ...). Kept apart from the events, in
 -- chars[...].chat = { { t, d, ch, n sender, m text, lang, z, sz }, ... }, the oldest dropped past MAX_CHAT.
@@ -1370,7 +1377,7 @@ local function statusLines()
   for _ in pairs(db.people) do people = people + 1 end
   lines[#lines + 1] = "Records for " .. myKey .. ": " .. #db.chars[myKey].events ..
       "     Players known: " .. people .. "     Errors: " .. errors
-  lines[#lines + 1] = "Chat for the journal: " .. (db.settings.chat and ("on, " .. chatCount .. " lines this session") or "off (/ac chat on)")
+  lines[#lines + 1] = "Chat for the journal: " .. (db.settings.chat and ("on, " .. chatCount .. " lines this session") or "off (/ac chat on to keep it)")
   lines[#lines + 1] = "Combat log file: " .. combatLogState .. "     Statistics: " .. statsState
   local st = db.chars[myKey].stats
   if st then
@@ -1710,7 +1717,7 @@ local function build()
     function() return db.settings.loginLine end, function(v) db.settings.loginLine = v end)
   checkbox(16, y - 54, "Write the game's combat log file (Logs folder, like /combatlog) every time you log in",
     function() return db.settings.combatLog end, function(v) db.settings.combatLog = v; startCombatLog() end)
-  checkbox(16, y - 78, "Keep the chat you see for your journal (say, yell, emotes, party, raid, guild; never whispers or public channels)",
+  checkbox(16, y - 78, "Keep the chat you see for your journal (say, yell, emotes, party, raid, guild; never whispers or public channels; private, never published)",
     function() return db.settings.chat end, function(v) db.settings.chat = v end)
   y = y - 24
 
