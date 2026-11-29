@@ -97,6 +97,10 @@ install of it (`py -I scripts/addon.py install`). Never edit the installed copy.
   only as the records show them.
 - Story people are in the pictures: everyone named in an adventure's story appears in its pictures, the
   main characters (the ones the story is about) in several of them; dungeon groups always.
+- Only people who were really there: a person goes into a picture only if the records or the user put
+  them in that moment. An adventure's party covers the whole adventure, not every scene (someone at
+  Tarren Mill may not have been at Ironforge). Never add a familiar face to fill a picture; when unsure
+  who was in a scene, ask the user. Each person does what they really did (a healer heals).
 - Faces are not required: pick the camera the scene needs; never force faces toward the viewer.
 - One picture at a time: make one, show it, wait for the OK or correction, then the next.
 - Bosses matter: every dungeon or raid adventure gets at least one picture of its memorable boss fight,

@@ -45,6 +45,11 @@ person must look exactly as in game; the same goes for NPCs and bosses.
   may be anonymous.
 - **Story people in the pictures:** everyone named in the story appears in the adventure's pictures;
   the main characters of the story in several of them, not just one. Dungeon groups are always drawn.
+- **Only people who were really in that moment:** the party of an adventure is everyone in the whole
+  adventure; a scene shows only those the records or the user place in it. When unsure, ask; never add a
+  recurring face just because they fit. Healers are drawn healing.
+- **Anatomy fixes name the side:** "the dwarf has two left arms and one right arm: remove the extra LEFT
+  arm and keep his right arm". Without the side, ChatGPT may remove the wrong one.
 - **NPCs and bosses:** look up their real in-game appearance (warcraft.wiki.gg model images) and
   attach/describe it. Never a generic "white-haired priestess".
 - Only anonymous crowd fillers may be invented.
