@@ -3,6 +3,8 @@ the copy in the game's AddOns folder is an install of it.
 
   py -I scripts/addon.py status    # is the game's copy the same as the kit's? (read-only)
   py -I scripts/addon.py install   # copy the kit's add-on into <wow_dir>/Interface/AddOns/AdventureChronicle
+  py -I scripts/addon.py backup    # copy the add-on's saved records into journal/addon-data/ (WoW is only read)
+  py -I scripts/addon.py restore --yes   # put that copy back into the game (only with the user's yes, game closed)
 
 Install writes only inside Interface/AddOns/AdventureChronicle (our own add-on). The game picks up a new
 add-on folder after a restart of the game, changed files after /reload.
@@ -10,7 +12,7 @@ add-on folder after a restart of the game, changed files after /reload.
 import hashlib, json, os, shutil, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from paths import ADDON, KIT, OLD_ADDON  # noqa: E402
+from paths import ADDON, KIT, OLD_ADDON, ROOT  # noqa: E402
 import wowdata  # noqa: E402
 
 SRC = os.path.join(KIT, "addon", ADDON)
@@ -60,6 +62,52 @@ def install():
                       "same": files(SRC) == files(dst)}, indent=2))
 
 
+BACKUP = os.path.join(ROOT, "addon-data")
+
+
+def saved_files():
+    cfg = wowdata.config()
+    if not cfg or not os.path.isdir(cfg.get("wow_dir", "")):
+        sys.exit("WoW folder not found on this machine (journal/config/local.json)")
+    d = wowdata.sv_dir(cfg)
+    return d, [n + ".lua" for n in (ADDON, OLD_ADDON)]
+
+
+def backup():
+    """The add-on's raw records (everyone met, every event, PvP scores) live only in the game's folder;
+    keep a copy in the journal so git and the journal's backups hold it too."""
+    d, names = saved_files()
+    os.makedirs(BACKUP, exist_ok=True)
+    out = {}
+    for n in names:
+        src, dst = os.path.join(d, n), os.path.join(BACKUP, n)
+        if not os.path.exists(src):
+            continue
+        if os.path.exists(dst) and files(BACKUP).get(n) == hashlib.sha256(open(src, "rb").read()).hexdigest():
+            out[n] = "unchanged"
+            continue
+        if os.path.exists(dst) and os.path.getsize(src) < os.path.getsize(dst) * 0.5:
+            out[n] = "NOT copied: the game's file is less than half the size of the copy (lost records?); ask the user"
+            continue
+        shutil.copy2(src, dst)
+        out[n] = "copied"
+    print(json.dumps({"backup": BACKUP.replace("\\", "/"), "files": out}, indent=2))
+
+
+def restore():
+    if "--yes" not in sys.argv:
+        sys.exit("restore writes into the game's folder: only with the user's yes, game closed (add --yes)")
+    d, names = saved_files()
+    os.makedirs(d, exist_ok=True)
+    done = []
+    for n in names:
+        src, dst = os.path.join(BACKUP, n), os.path.join(d, n)
+        if os.path.exists(src) and not os.path.exists(dst):
+            shutil.copy2(src, dst)
+            done.append(n)
+    print(json.dumps({"restored": done, "note": "existing game files are never overwritten"}, indent=2))
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "status"
-    {"status": status, "install": install}.get(cmd, lambda: sys.exit(__doc__))()
+    {"status": status, "install": install, "backup": backup, "restore": restore}.get(cmd, lambda: sys.exit(__doc__))()

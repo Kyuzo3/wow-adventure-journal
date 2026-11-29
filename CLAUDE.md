@@ -32,7 +32,8 @@ install of it (`py -I scripts/addon.py install`). Never edit the installed copy.
    details on the published page; they are stored in the artifact's database (collection `edits`). Read
    them with the ArtifactData tool, apply with `scripts/apply_edits.py` (see its header), rebuild,
    publish, commit, then delete those database documents.
-4. `py -I scripts/addon.py status`: if the installed add-on is missing or differs from the kit's, offer
+4. `py -I scripts/addon.py backup` (copies the add-on's saved records into `journal/addon-data/`; commit the
+   journal if it copied something), then `py -I scripts/addon.py status`: if the installed add-on is missing or differs from the kit's, offer
    to install it (the game then needs /reload, or a restart for a first install).
 5. `py -I scripts/shots.py new`: if there are new screenshots, say how many and offer to turn them into
    moments (skill `screenshots`). Also list entries whose `scenes[].redo` is set and offer to redo their
