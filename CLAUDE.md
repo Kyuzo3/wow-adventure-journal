@@ -64,6 +64,8 @@ install of it (`py -I scripts/addon.py install`). Never edit the installed copy.
    `docs/SETUP.md`. Never screenshot the desktop or other apps. Never look into the user's cloud drives.
 7. **The kit never holds personal data.** Nothing from `journal/` (names, screenshots, profiles, the
    artifact link, the WoW path or account) goes into kit files. Kit examples use made-up characters.
+   Exceptions, chosen by the kit's maker: the README showcase (`docs/screenshots/`) and the style
+   examples (`docs/style/`). Never add to them from a player's journal.
 
 ## Standards (keep doing)
 

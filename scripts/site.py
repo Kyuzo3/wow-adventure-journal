@@ -94,7 +94,7 @@ def export(out=OUT):
         for x in os.listdir(out):
             if x != ".git":
                 p = os.path.join(out, x)
-                shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
+                shutil.rmtree(p, ignore_errors=True) if os.path.isdir(p) else os.remove(p)  # a folder in use stays, emptied
     os.makedirs(os.path.join(out, "data"), exist_ok=True)
     with contextlib.redirect_stdout(sys.stderr):
         build.build()  # fresh site/data/journal.json
