@@ -56,6 +56,15 @@ person must look exactly as in game; the same goes for NPCs and bosses.
   profile, from far away. Often the best shots are from behind or the side. Never write poses that
   make people face the camera; asking for a face makes ChatGPT twist bodies (back turned but face to
   the viewer). Write each pose as a real action in the scene's direction.
+- **Named people face the fight, not us:** when a specific person is added (an Armory or screenshot
+  reference), ChatGPT tends to turn them toward the viewer to show the face, even with their back to the
+  enemy. Always write, for each named person: which way the enemy is ("the Horde, up the hill to the upper
+  right"), that they face it, and that they are seen from behind or the side, "like <an existing figure in
+  the picture that is drawn right>", plus "nobody looks at the viewer; recognize them by armor, beard and
+  colors". Check the result for anyone looking at nobody or at us and fix it in the same chat.
+- **Each person does what their class does in that fight:** a shaman throws lightning or fire unless the user
+  says they healed; a priest heals only if they were the healer. Take the class and role from the add-on log
+  and the user, never guess a healer.
 - **Only what the user described:** draw the moment as the user told it. Don't add your own gags or
   extra actions (someone laughing, someone flying through the air); ChatGPT exaggerates every extra
   instruction.
