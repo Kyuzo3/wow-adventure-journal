@@ -49,6 +49,8 @@ Claude already knows how to do these; say it in your own words, in any language:
 
 | Say | What happens |
 |---|---|
+| *"I have new adventures, let's update the journal"* | The main one. Claude finds your new screenshots and the add-on's records, asks what happened, writes the new pages, shows you the pictures and text, and publishes after your OK. |
+| *"edit this adventure: ..."* | Changes a story, a picture, who was there; or edit captions, order and the cover yourself on the page. |
 | *"make it a website"* | Your journal also gets a free public site on GitHub Pages with a plain link, updated on every publish. |
 | *"back up my journal"* | Help with a Google Drive / OneDrive folder, the built-in history, or a private GitHub copy. |
 | *"new computer"* | Moves your journal and sets the add-on up again. |
@@ -80,7 +82,8 @@ bir resmi, senin anlattığın hikâye, birlikte oynadığın kişiler, yerin hi
 2. **Claude masaüstü uygulamasında** **Code** sekmesini aç, o klasörü seç.
 3. **`kur`** yaz. Gerisini Claude halleder.
 
-Sonra istediğini kendi cümlelerinle söyle: *"web sitesi yap"*, *"günlüğümü yedekle"*, *"güncelle"*,
+Sonra istediğini kendi cümlelerinle söyle. En önemlisi: *"yeni maceralarım var, günlüğü güncelleyelim"*.
+Diğerleri: *"bu macerayı düzenle"*, *"web sitesi yap"*, *"günlüğümü yedekle"*, *"güncelle"*,
 *"kiti değiştirmek istiyorum"*.
 
 ---

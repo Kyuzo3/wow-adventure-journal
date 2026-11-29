@@ -1,6 +1,6 @@
 ---
 name: screenshots
-description: Turn the user's batch of WoW Forever screenshots (taken while playing, maybe over several days) into journal moments. Use when the user says things like "look at my screenshots", "I played this weekend", "there are new screenshots", "process the screenshots" (or the same in their language, e.g. "ekran görüntülerine bak", "hafta sonu oynadım"), or asks what is new in the Screenshots folder. Also offer it at the start of a session if `py -I scripts/shots.py new` lists new groups.
+description: Turn the user's batch of WoW Forever screenshots (taken while playing, maybe over several days) into journal moments. Use when the user says things like "I have new adventures, let's update the journal", "look at my screenshots", "I played this weekend", "there are new screenshots", "process the screenshots" (or the same in their language, e.g. "yeni maceralarım var, günlüğü güncelleyelim", "ekran görüntülerine bak", "hafta sonu oynadım"), or asks what is new in the Screenshots folder. Also offer it at the start of a session if `py -I scripts/shots.py new` lists new groups.
 ---
 
 # Screenshots → moments

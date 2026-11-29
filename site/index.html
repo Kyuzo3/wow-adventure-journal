@@ -131,8 +131,11 @@ button { font: inherit; color: inherit; }
 @media (max-width: 700px) { .scene.featured { aspect-ratio: 16 / 9; } }
 .scene:hover, .scene:focus-visible { transform: translateY(-3px); box-shadow: 0 0 0 2px var(--gold-hi), 0 0 0 5px #2b1d12, 0 0 0 6px var(--gem, #8a6a3c), 0 18px 36px rgba(0,0,0,.6); }
 .scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.scene .cover-cut { position: absolute; top: 0; bottom: 0; background: linear-gradient(180deg, var(--gold-hi), var(--gold) 60%, #8a5a17);
+.cover-cut { position: absolute; top: 0; bottom: 0; background: linear-gradient(180deg, var(--gold-hi), var(--gold) 60%, #8a5a17);
   clip-path: polygon(calc(100% - 3px) 0, 100% 0, 3px 100%, 0 100%); }  /* the gold line between two cover pictures, along the cut */
+.split { position: absolute; inset: 0; display: block; cursor: zoom-in; }
+.split img { position: absolute; top: 0; height: 100%; object-fit: cover; }
+.strip-pic { position: relative; }
 .scene .shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(12,7,3,.88) 100%); }
 .scene .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 18px 14px; display: grid; gap: 2px; }
 .scene .ttl { font: 800 clamp(1.3rem, 2.4vw, 1.8rem)/1.05 var(--font-display); color: var(--gold-hi); text-shadow: 0 2px 6px #000; text-wrap: balance; }
@@ -494,7 +497,7 @@ button.member:hover { background: rgba(255,255,255,.6); }
       noProfile: "No roleplay profile was shared.", noProfileShort: "no RP profile", seenWith: "Adventures together", profileP: "Profile", vw_list: "List", vw_2: "2 side by side", vw_4: "4 side by side", armory: "Armory (official profile)", fightsWith: "Fights with you", score: (w, l) => `Score: ${w}–${l} (you first)`,
       youKilled: "you killed them", theyKilled: "they killed you", fightsTogether: n => n === 1 ? "1 fight" : n + " fights", lvl: "level", currently: "Currently", about: "About",
       appearance: "Appearance", personality: "Personality", history: "History", built: "Last updated", levels: "levels",
-      people: "People met", viewSize: "Picture size", view_list: "List", view_2: "Large", view_3: "Medium", view_5: "Small", captions: "Show/hide captions", edit: "Edit pictures and captions", editText: "Edit text and details", title: "Title", flavor: "Short line", time: "Time", rarityL: "Rarity", placeNames: "Place names", partyL: "People: role and note", role: "Role", note: "Note", txtHint: "Changes show on the page right away; Claude copies them into the journal folder later.", addPic: "+ Add picture", coverPick: "Cover picture (pick 2 to 4 for a split cover)", coverHint: "★ = on the cover. Pick 2 to 4 pictures and the cover shows them side by side, cut diagonally, in this order. None or one: the first picture is the cover.", remove: "Remove", removeAsk: "Remove this picture?", yes: "Yes, remove", no: "No", uploading: "Uploading…", addFail: "Could not add the picture.", save: "Save", cancel: "Cancel", saved: "Saved.", saveFail: "Could not save.", up: "Move up", down: "Move down", drag: "Drag to reorder", scene: "Scene", scenes: "Scenes", sceneSources: "Pictures", prev: "Previous", next: "Next", zoomIn: "Zoom in", zoomOut: "Zoom out", zoomFit: "Fit to screen", fullscreen: "Full screen", find: "Find someone…", together: n => n === 1 ? "1 adventure together" : n + " adventures together",
+      people: "People met", viewSize: "Picture size", view_list: "List", view_2: "Large", view_3: "Medium", view_5: "Small", captions: "Show/hide captions", edit: "Edit pictures and captions", editText: "Edit text and details", title: "Title", flavor: "Short line", time: "Time", rarityL: "Rarity", placeNames: "Place names", partyL: "People: role and note", role: "Role", note: "Note", txtHint: "Changes show on the page right away; Claude copies them into the journal folder later.", addPic: "+ Add picture", coverL: "Cover", coverPick: "Cover picture (pick 2 to 4 for a split cover)", coverHint: "★ = on the cover. Pick 2 to 4 pictures and the cover shows them side by side, cut diagonally, in this order. None or one: the first picture is the cover.", remove: "Remove", removeAsk: "Remove this picture?", yes: "Yes, remove", no: "No", uploading: "Uploading…", addFail: "Could not add the picture.", save: "Save", cancel: "Cancel", saved: "Saved.", saveFail: "Could not save.", up: "Move up", down: "Move down", drag: "Drag to reorder", scene: "Scene", scenes: "Scenes", sceneSources: "Pictures", prev: "Previous", next: "Next", zoomIn: "Zoom in", zoomOut: "Zoom out", zoomFit: "Fit to screen", fullscreen: "Full screen", find: "Find someone…", together: n => n === 1 ? "1 adventure together" : n + " adventures together",
       screenshotArt: "Picture: in-game screenshot", loading: "Opening the journal…", failed: "The journal data could not be loaded." },
     tr: { map: "Azeroth Haritası", deck: "Kronik", moments: n => n + " macera",
       emptyH: "İlk sayfa henüz boş", emptyP: name => `${name}'in yolculuğu yazılmak üzere. Her macera burada bir sahne, haritada bir iğne olacak.`,
@@ -504,7 +507,7 @@ button.member:hover { background: rgba(255,255,255,.6); }
       noProfile: "Paylaşılmış bir RP profili yok.", noProfileShort: "RP profili yok", seenWith: "Birlikte yaşanan maceralar", profileP: "Profil", vw_list: "Liste", vw_2: "Yan yana 2", vw_4: "Yan yana 4", armory: "Armory (resmi profil)", fightsWith: "Seninle dövüşleri", score: (w, l) => `Skor: ${w}–${l} (önce sen)`,
       youKilled: "onu öldürdün", theyKilled: "seni öldürdü", fightsTogether: n => n + " dövüş", lvl: "seviye", currently: "Şu anda", about: "Hakkında",
       appearance: "Görünüş", personality: "Kişilik", history: "Geçmiş", built: "Son güncelleme", levels: "seviye",
-      people: "Tanıştıklarım", viewSize: "Resim boyutu", view_list: "Liste", view_2: "Büyük", view_3: "Orta", view_5: "Küçük", captions: "Açıklamaları göster/gizle", edit: "Resimleri ve açıklamaları düzenle", editText: "Metni ve bilgileri düzenle", title: "Başlık", flavor: "Kısa cümle", time: "Saat", rarityL: "Nadirlik", placeNames: "Yer adları", partyL: "Kişiler: rol ve not", role: "Rol", note: "Not", txtHint: "Değişiklikler sayfada hemen görünür; Claude sonra günlük klasörüne işler.", addPic: "+ Resim ekle", coverPick: "Kapak resmi (bölünmüş kapak için 2–4 tane seç)", coverHint: "★ = kapakta. 2–4 resim seçersen kapak onları bu sırayla, çapraz kesilmiş olarak yan yana gösterir. Hiç ya da bir tane seçersen kapak ilk resimdir.", remove: "Çıkar", removeAsk: "Bu resim çıkarılsın mı?", yes: "Evet, çıkar", no: "Hayır", uploading: "Yükleniyor…", addFail: "Resim eklenemedi.", save: "Kaydet", cancel: "Vazgeç", saved: "Kaydedildi.", saveFail: "Kaydedilemedi.", up: "Yukarı", down: "Aşağı", drag: "Sürükleyip sırala", scene: "Sahne", scenes: "Sahneler", sceneSources: "Resimler", prev: "Önceki", next: "Sonraki", zoomIn: "Yakınlaştır", zoomOut: "Uzaklaştır", zoomFit: "Ekrana sığdır", fullscreen: "Tam ekran", find: "Birini ara…", together: n => n + " ortak macera",
+      people: "Tanıştıklarım", viewSize: "Resim boyutu", view_list: "Liste", view_2: "Büyük", view_3: "Orta", view_5: "Küçük", captions: "Açıklamaları göster/gizle", edit: "Resimleri ve açıklamaları düzenle", editText: "Metni ve bilgileri düzenle", title: "Başlık", flavor: "Kısa cümle", time: "Saat", rarityL: "Nadirlik", placeNames: "Yer adları", partyL: "Kişiler: rol ve not", role: "Rol", note: "Not", txtHint: "Değişiklikler sayfada hemen görünür; Claude sonra günlük klasörüne işler.", addPic: "+ Resim ekle", coverL: "Kapak", coverPick: "Kapak resmi (bölünmüş kapak için 2–4 tane seç)", coverHint: "★ = kapakta. 2–4 resim seçersen kapak onları bu sırayla, çapraz kesilmiş olarak yan yana gösterir. Hiç ya da bir tane seçersen kapak ilk resimdir.", remove: "Çıkar", removeAsk: "Bu resim çıkarılsın mı?", yes: "Evet, çıkar", no: "Hayır", uploading: "Yükleniyor…", addFail: "Resim eklenemedi.", save: "Kaydet", cancel: "Vazgeç", saved: "Kaydedildi.", saveFail: "Kaydedilemedi.", up: "Yukarı", down: "Aşağı", drag: "Sürükleyip sırala", scene: "Sahne", scenes: "Sahneler", sceneSources: "Resimler", prev: "Önceki", next: "Sonraki", zoomIn: "Yakınlaştır", zoomOut: "Uzaklaştır", zoomFit: "Ekrana sığdır", fullscreen: "Tam ekran", find: "Birini ara…", together: n => n + " ortak macera",
       screenshotArt: "Görsel: oyun içi ekran görüntüsü", loading: "Günlük açılıyor…", failed: "Günlük verisi yüklenemedi." }
   };
   const ACT = { en: { dungeon: "Dungeon", raid: "Raid", battleground: "Battleground", quest: "Questing", "world-pvp": "World PvP", rp: "Roleplay",
@@ -1012,14 +1015,17 @@ button.member:hover { background: rgba(255,255,255,.6); }
     // Top: one big picture and one filmstrip of every picture of the adventure (made pictures and
     // screenshots together, in the same order as the Pictures list below and the editor).
     let cur = 0;
-    const img = el("img", { alt: tx(e.title), onclick: () => pics[cur] && lightbox(pics[cur].url, gallery) });
+    // A split cover (2 to 4 pictures picked by the owner) comes first, as a picture of its own.
+    const cv = coverPics(e), sl = cv.length ? [{ cover: cv, url: cv[0].url }, ...pics] : pics;
+    const img = el("img", { alt: tx(e.title), onclick: () => sl[cur] && lightbox(sl[cur].url, gallery) });
+    const split = el("span", { class: "split", hidden: "", onclick: () => lightbox(cv[0].url, gallery) });
     const scap = el("p", { class: "scap" });
-    const nav = (d) => { cur = (cur + d + pics.length) % pics.length; show(); };
+    const nav = (d) => { cur = (cur + d + sl.length) % sl.length; show(); };
     const ssrc = el("div", { class: "scene-src" });
     let track = null;
-    if (pics.length > 1) {
-      track = el("div", { class: "strip-track" }, pics.map((p, i) => el("button", { type: "button", class: "strip-pic", "data-i": i, title: capOf(p.url), "aria-label": capOf(p.url) || t("shots"), onclick: () => { cur = i; show(); } },
-        el("img", { src: p.url, alt: "", loading: "lazy" }))));
+    if (sl.length > 1) {
+      track = el("div", { class: "strip-track" }, sl.map((p, i) => el("button", { type: "button", class: "strip-pic", "data-i": i, title: capOf(p.url), "aria-label": capOf(p.url) || t("shots"), onclick: () => { cur = i; show(); } },
+        p.cover ? el("span", { class: "split" }, splitCover(p.cover)) : el("img", { src: p.url, alt: "", loading: "lazy" }))));
       const step = d => { const from = track.scrollLeft, to = Math.max(0, Math.min(track.scrollWidth - track.clientWidth, from + d * track.clientWidth * 0.8)), t0 = performance.now();
         const tick = now => { const k = Math.min(1, (now - t0) / 260); track.scrollLeft = from + (to - from) * (1 - Math.pow(1 - k, 3)); if (k < 1) requestAnimationFrame(tick); };
         requestAnimationFrame(tick); setTimeout(() => { track.scrollLeft = to; ends(); }, 320); };
@@ -1032,21 +1038,23 @@ button.member:hover { background: rgba(255,255,255,.6); }
       requestAnimationFrame(ends);
     }
     function show() {
-      const p = pics[cur]; if (!p) return;
-      img.src = p.url;
+      const p = sl[cur]; if (!p) return;
+      img.hidden = !!p.cover; split.hidden = !p.cover;
+      if (p.cover) split.replaceChildren(...splitCover(p.cover)); else img.src = p.url;
       const where = p.place && [p.place.name, p.place.zone].filter(Boolean).join(", ");
-      scap.textContent = [pics.length > 1 ? `${cur + 1}/${pics.length}` : null, where, tx(p.caption)].filter(Boolean).join(" · ");
+      const num = cur - (sl.length - pics.length);  // the cover is not one of the pictures
+      scap.textContent = p.cover ? t("coverL") : [pics.length > 1 ? `${num + 1}/${pics.length}` : null, where, tx(p.caption)].filter(Boolean).join(" · ");
       if (track) [...track.children].forEach((b, i) => { const on = i === cur; b.classList.toggle("on", on);
         if (on) { const x = b.offsetLeft - track.offsetLeft; if (x < track.scrollLeft || x + b.offsetWidth > track.scrollLeft + track.clientWidth) track.scrollLeft = Math.max(0, x - 40); } });
     }
     const banner = el("div", { class: "banner-art", style: `--gem:${GEM[e.rarity] || GEM.common}` },
-      pics.length ? img : null,
+      sl.length ? img : null, cv.length ? split : null,
       el("span", { class: "shade" }),
-      pics.length > 1 ? el("button", { type: "button", class: "snav prev", "aria-label": t("prev"), onclick: () => nav(-1) }, "‹") : null,
-      pics.length > 1 ? el("button", { type: "button", class: "snav next", "aria-label": t("next"), onclick: () => nav(1) }, "›") : null,
+      sl.length > 1 ? el("button", { type: "button", class: "snav prev", "aria-label": t("prev"), onclick: () => nav(-1) }, "‹") : null,
+      sl.length > 1 ? el("button", { type: "button", class: "snav next", "aria-label": t("next"), onclick: () => nav(1) }, "›") : null,
       el("div", { class: "cap" }, el("h2", null, tx(e.title)), e.flavor ? el("p", { class: "fl" }, tx(e.flavor)) : null, scap));
     show();
-    sceneKeys = pics.length > 1 ? nav : null;
+    sceneKeys = sl.length > 1 ? nav : null;
     const o = $("overlay");
     o.replaceChildren(el("button", { class: "close", type: "button", "aria-label": t("close"), onclick: closeEntry }, "✕"),
       el("div", { class: "spread" }, banner, ssrc.childNodes.length ? el("div", { class: "scene-bar" }, ssrc) : null, el("article", { class: "page" }, main, aside)));

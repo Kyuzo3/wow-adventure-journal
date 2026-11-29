@@ -150,7 +150,7 @@ Don't improvise; each of these has a ready procedure (load it only when asked):
 |---|---|
 | "set up", "kur", fresh kit | skill `setup` |
 | "update", "güncelle", new version | skill `update` |
-| "I played", "look at my screenshots" | skill `screenshots` |
+| "I have new adventures, update the journal", "I played", "look at my screenshots" | skill `screenshots` |
 | a website / web link instead of the artifact, GitHub Pages, "site" | skill `website` (`docs/WEBSITE.md`) |
 | backups: Google Drive or another cloud folder, git, GitHub, a new PC | skill `backup` (`docs/SETUP.md`) |
 | change the kit for everyone, their own version (fork), send a change (pull request) | skill `contribute` (`CONTRIBUTING.md`) |
