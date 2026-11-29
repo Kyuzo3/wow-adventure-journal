@@ -303,8 +303,7 @@ button.member:hover { background: rgba(255,255,255,.6); }
 .facts dd { margin: 0; }
 .pre { white-space: pre-line; }
 .modal.lbmode { padding: 0; place-items: center; background: rgba(6,4,2,.82); overflow: hidden; }
-.lightbox { position: relative; width: min(1100px, 80vw); height: min(72vh, calc(80vw * 9 / 16)); border-radius: 12px; overflow: hidden;
-  background: #0b0704; box-shadow: 0 0 0 2px #8a6a3c, 0 24px 60px rgba(0,0,0,.7); }
+.lightbox { position: relative; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; background: #0b0704; }  /* a picture opens filling the whole window */
 .modal.lbfull .lightbox { width: 100vw; height: 100vh; height: 100dvh; border-radius: 0; box-shadow: none; }
 @media (max-width: 700px) { .lightbox { width: 100vw; height: 100dvh; border-radius: 0; } }
 .lb-stage { position: absolute; inset: 0; overflow: hidden; cursor: zoom-in; touch-action: none; }
@@ -1214,9 +1213,11 @@ button.member:hover { background: rgba(255,255,255,.6); }
     let idleT = null; const wake = () => { box.classList.remove("idle"); clearTimeout(idleT); idleT = setTimeout(() => box.classList.add("idle"), 1800); };
     box.addEventListener("pointermove", wake); box.addEventListener("pointerdown", wake);
     m.replaceChildren(box); m.classList.add("lbmode"); m.hidden = false; show(); wake();
-    // Opens as a quick-look window over the page; the ⛶ button takes it to the screen's full screen.
+    // Opens filling the window and asks the browser for the screen's full screen (Esc or ⛶ leaves it;
+    // where the browser refuses, the picture still fills the window).
     const onFs = () => { m.classList.toggle("lbfull", !!document.fullscreenElement); setTimeout(reset, 60); if (m.hidden) document.removeEventListener("fullscreenchange", onFs); };
     document.addEventListener("fullscreenchange", onFs);
+    try { if (m.requestFullscreen && !document.fullscreenElement) m.requestFullscreen().catch(() => {}); } catch (e) {}
     requestAnimationFrame(reset);
     lbKeys = { go: all.length > 1 ? go : null, zoom: f => zoomAt(f), reset, close };
   }
