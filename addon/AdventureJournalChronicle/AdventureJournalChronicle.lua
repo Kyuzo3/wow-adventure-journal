@@ -36,7 +36,7 @@
 -- No player chat is ever read or stored: only the game's own system lines (honor, duel, your loot).
 -- The game writes the saved file on /reload or logout.
 
-local VERSION = "0.5.0"
+local VERSION = "0.5.1"
 local MAX_EVENTS, TRIM = 10000, 1000   -- per character; the oldest TRIM go when full
 local SHOT_GAP = 20                    -- seconds between automatic screenshots of the same kind of moment
 local MIN_GAP = 4                      -- seconds between any two automatic screenshots
@@ -1071,18 +1071,6 @@ local function readStats()
 end
 
 H.PLAYER_LOGIN = function()
-  -- One-time move from the add-on's old names (Adventure Chronicle 0.4.x, Kyuzo Chronicle until 0.3.x):
-  -- small stub folders under those names keep loading the old saved records; take over the newest
-  -- if this add-on has none yet. The old files are left as they are.
-  if type(AdventureJournalChronicleDB) ~= "table" then
-    local old, from = nil, nil
-    if type(AdventureChronicleDB) == "table" then old, from = AdventureChronicleDB, "Adventure Chronicle"
-    elseif type(KyuzoChronicleDB) == "table" then old, from = KyuzoChronicleDB, "Kyuzo Chronicle" end
-    if old then
-      AdventureJournalChronicleDB = old
-      C_Timer.After(5, function() say("took over the records saved under the old name (" .. from .. ").") end)
-    end
-  end
   AdventureJournalChronicleDB = type(AdventureJournalChronicleDB) == "table" and AdventureJournalChronicleDB or {}
   db = AdventureJournalChronicleDB
   db.v = 1
