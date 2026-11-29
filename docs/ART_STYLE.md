@@ -35,6 +35,11 @@ person must look exactly as in game; the same goes for NPCs and bosses.
   `py -I scripts/armory.py ref <slug>` (a trimmed copy in a temporary folder, never kept in the journal),
   attach it and write "draw <Name> exactly like attached image N" plus a precise description (race, sex,
   hair, beard, armor colors, weapon). When the pictures are done, `py -I scripts/armory.py clean`.
+- **The player's own character too:** their Armory picture (`py -I scripts/armory.py ref <slug> "First Last"`),
+  never an old character-select or login screenshot (gear changes). Pick the form per scene from the
+  records and the user: a druid resurrecting or healing is in their normal form (Armory); in a fight,
+  the form the combat log shows (Rake, Claw, Ravage, Ferocious Bite = cat; Maul, Swipe = bear) from
+  `journal/characters/<slug>/refs/*-cat.*` / `*-bear.*`; a caster-form fighter as in the Armory.
 - **Screenshot instead of Armory** when that adventure's screenshots show them looking different: a toy
   or costume transformation (furbolg, skeleton...), a druid form, other gear at the time. Then crop the
   clearest screenshot into `journal/companions/refs/<slug>.png` and use that for this adventure.
@@ -110,7 +115,11 @@ gives the "I was there and met <boss>" feeling. Research the fight on warcraft.w
   detail). Overlay the image at 1 CSS px per image px (bigger if the window is small) and capture it
   in overlapping viewport-sized tiles with `zoom` + `save_to_disk`, moving the image between tiles;
   then stitch the tiles into a 1672x941 PNG on this machine with `scripts/capture/stitch.ps1`. Check
-  a seam before using it. A direct `fetch` of the file URL fails (404), and the download button opens
+  a seam before using it. Zoom regions are in the screenshot's coordinate frame (it can be smaller than
+  CSS pixels): convert 900x520 CSS tiles into that frame. Run the stitch script in the PowerShell tool's
+  own shell (`& .\scripts\capture\stitch.ps1 -X 0,772 ...`), not through `powershell -File` or Bash:
+  those turn the -X/-Y/-Tiles lists into one string and the tiles land wrong. Delete the tiles only
+  after checking the stitched picture. A direct `fetch` of the file URL fails (404), and the download button opens
   a save window: never use it.
   Save drafts as `art/chatgpt-<n>-<style>.png`, the full-quality copy as `art/hq-scene-<n>.png`.
 - The web copy is JPEG quality 93 (`scripts/build.py`).
