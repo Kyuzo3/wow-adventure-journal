@@ -31,10 +31,10 @@ person must look exactly as in game; the same goes for NPCs and bosses.
 - **Players, Armory first:** for each party member or known companion in the scene, open their
   official Armory page (`https://worldofwarcraft.blizzard.com/en-gb/forever/<region>/armory/character/<first>-<last>`,
   region from `journal/config/journal.json` → `armory_region`). The page holds a whole-body picture,
-  `https://render.worldofwarcraft.com/forever-<region>/character/.../<id>-main-raw.png`: save it as
-  `journal/companions/refs/<slug>-armory.png` with `py -I scripts/armory.py ref <slug>` (it trims the empty space and sets `"armory_ref"` in their companion file), attach it and write
-  "draw <Name> exactly like attached image N" plus a precise description (race, sex, hair, beard, armor
-  colors, weapon). Reuse the same reference every time.
+  `https://render.worldofwarcraft.com/forever-<region>/character/.../<id>-main-raw.png`: get it with
+  `py -I scripts/armory.py ref <slug>` (a trimmed copy in a temporary folder, never kept in the journal),
+  attach it and write "draw <Name> exactly like attached image N" plus a precise description (race, sex,
+  hair, beard, armor colors, weapon). When the pictures are done, `py -I scripts/armory.py clean`.
 - **Screenshot instead of Armory** when that adventure's screenshots show them looking different: a toy
   or costume transformation (furbolg, skeleton...), a druid form, other gear at the time. Then crop the
   clearest screenshot into `journal/companions/refs/<slug>.png` and use that for this adventure.

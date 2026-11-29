@@ -72,6 +72,8 @@ The example below is made up (character "Aelwyn" does not exist); copy its shape
 - **The map shows one pin per moment, at `place`**: for a moment that moved across zones, `place` is
   where it mainly happened (or started). Other places are only named in the text and in scene
   captions, never extra pins.
+- Captions say what happens in the picture, never how it was made: no art style names (Warcraft splash art,
+  Hearthstone, hand-painted), no tool names. The style lives only in the scene's `style` and `prompt`.
 - Optional: `"hidden": true` hides an entry without deleting it.
 - The page shows **all pictures of an adventure as one list**: the made pictures (`scenes`) and the
   screenshots together, in the top filmstrip and in the "Pictures" section, no split into "scenes"
