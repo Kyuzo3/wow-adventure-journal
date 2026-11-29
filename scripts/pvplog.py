@@ -263,6 +263,16 @@ def main():
         if not slug:
             continue
         enc, duels, hk_total, hk_at = build_char(c.get("events") or [])
+        # the character's level on the page follows the game (newest login or level-up the add-on saw)
+        lv = level_at(c.get("events") or [])(9e12)
+        cp = os.path.join(ROOT, "characters", slug, "character.json")
+        if lv and not dry and os.path.exists(cp):
+            ch = rd(cp)
+            if (ch.get("level") or 0) < lv:
+                ch["level"] = lv
+                with open(cp, "w", encoding="utf-8") as fh:
+                    json.dump(ch, fh, indent=2, ensure_ascii=False)
+                    fh.write(chr(10))
         cur = store["characters"].setdefault(slug, {"encounters": [], "duels": []})
         def merge(old, new):
             by = {x["id"]: x for x in old}

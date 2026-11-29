@@ -133,6 +133,18 @@ def build():
     cfg = rd(os.path.join(ROOT, "config", "journal.json"))
     pvp_path = os.path.join(ROOT, "data", "worldpvp.json")  # made by scripts/pvplog.py
     pvp = pvp_for_page(rd(pvp_path)) if os.path.exists(pvp_path) else {}
+    # Consistency: a character is never shown below a level the journal itself records for them
+    # (an adventure's level, a World PvP fight's level). The add-on's level goes into character.json
+    # through scripts/pvplog.py; this catches anything older.
+    for ch in chars:
+        seen = [ch.get("level") or 0]
+        for e in entries:
+            if e.get("character") == ch.get("slug"):
+                seen += [x for x in (e.get("level"), e.get("level_end")) if isinstance(x, int)]
+        seen += [x.get("my_level") for x in (pvp.get(ch.get("slug")) or {}).get("encounters", []) if isinstance(x.get("my_level"), int)]
+        if max(seen) > (ch.get("level") or 0):
+            print(f"note: {ch.get('slug')} level {ch.get('level')} -> {max(seen)} (from the journal's own records)", file=sys.stderr)
+            ch["level"] = max(seen)
     wr(OUT, {"generated": datetime.datetime.now().isoformat(timespec="minutes"),
              "title": cfg.get("title", "Adventure Journal"), "armory_region": cfg.get("armory_region"), "characters": chars, "companions": comps,
              "entries": entries, "zones": zones, "worldpvp": pvp})
