@@ -26,7 +26,10 @@ Run `py -I scripts/setup.py check` (PowerShell or Bash).
   them to tick "Add python.exe to PATH". Then check again.
 - **`git` is null** → same with `winget install -e --id Git.Git`. Git keeps the journal's history (undo).
   If they refuse, go on: the journal works without history; say undo won't be possible.
-- **`journal_exists` true** → a journal is already here. Don't run setup; say so and stop.
+- **`journal_exists` true** → a journal is already here (never run `create`). If `wow_config` is false
+  (a new PC, or a journal restored from a backup), do only step 2 (the WoW folder), write
+  `journal/config/local.json` (`{"wow_dir": ..., "account": ...}`, keep any `github_user`) and the
+  add-on step; otherwise say it's already set up and stop.
 
 ## 2. The WoW folder
 
@@ -96,3 +99,5 @@ Make their empty journal page (a private claude.ai Artifact in their own account
 Say, short: "Ready. Play, take screenshots (the add-on also takes some by itself), then come back and say
 'I played, look at my screenshots' — we'll turn them into adventures together." If a step was skipped
 (git, pictures, Chrome), name it in one line and that they can say "finish setup" later.
+Add one line on extras they can ask for any time: a public website with a plain link ("make it a
+website"), backups ("back up my journal"), and changing the kit themselves ("I want to change the kit").

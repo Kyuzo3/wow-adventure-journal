@@ -111,6 +111,9 @@ install of it (`py -I scripts/addon.py install`). Never edit the installed copy.
   Plan the pictures as `scenes[]` with `redo` set and add them later.
 - Every publish also updates the World PvP tab: `py -I scripts/pvplog.py` first, upload its `to_upload`,
   and after publishing the clean-ups the user allowed (`docs/PUBLISHING.md`).
+- Every publish also updates the journal's website, if the player has one: `py -I scripts/site.py publish`
+  (it prints `"not set up"` and does nothing otherwise; never ask about it then). A website failure never
+  stops the artifact publish: report it in one line.
 - Before using any new tool or service, read its official guide first.
 - Don't ask what the add-on log or the files already answer; act on the records and report.
 - Keep messages short and plain.
@@ -137,6 +140,19 @@ Follow `docs/WORKFLOW.md` step by step. In short:
 8. Show the user the image + text → iterate → approval.
 9. Publish per `docs/PUBLISHING.md`, then save a checkpoint (below).
 
+## When the user asks for help with
+
+Don't improvise; each of these has a ready procedure (load it only when asked):
+
+| The user says (any language) | Use |
+|---|---|
+| "set up", "kur", fresh kit | skill `setup` |
+| "update", "güncelle", new version | skill `update` |
+| "I played", "look at my screenshots" | skill `screenshots` |
+| a website / web link instead of the artifact, GitHub Pages, "site" | skill `website` (`docs/WEBSITE.md`) |
+| backups: Google Drive or another cloud folder, git, GitHub, a new PC | skill `backup` (`docs/SETUP.md`) |
+| change the kit for everyone, their own version (fork), send a change (pull request) | skill `contribute` (`CONTRIBUTING.md`) |
+
 ## Where things are
 
 | Path | What |
@@ -145,25 +161,28 @@ Follow `docs/WORKFLOW.md` step by step. In short:
 | `docs/STANDARD.md` | Entry fields, writing voice, rarity, languages, sources |
 | `docs/ART_STYLE.md` | Illustration styles, prompt template, consistency rules |
 | `docs/PUBLISHING.md` | How the artifact is built, published and rebuilt elsewhere |
+| `docs/WEBSITE.md` | The optional public website (GitHub Pages) made from the same page |
 | `docs/SETUP.md` | What setup does, files read, new machine, backups, keys |
 | `addon/AdventureJournalChronicle/` | The add-on's source (the only copy that is edited) |
-| `scripts/` | `setup.py`, `addon.py`, `wowdata.py`, `shots.py`, `build.py`, `pvplog.py`, `combatlog.py`, `apply_edits.py`, `paths.py` |
+| `scripts/` | `setup.py`, `addon.py`, `wowdata.py`, `shots.py`, `build.py`, `pvplog.py`, `combatlog.py`, `apply_edits.py`, `site.py`, `armory.py`, `paths.py` |
 | `site/index.html` | The journal page (artifact). `site/data/journal.json` is built, not edited |
 | `data/zones.json` | Zone/dungeon map positions on the journal's Azeroth map |
 | `template/journal/` | The empty journal a new player starts from |
-| `.claude/skills/` | `setup`, `update`, `screenshots` |
+| `.claude/skills/` | `setup`, `update`, `screenshots`, `website`, `backup`, `contribute` |
 | `journal/JOURNAL.md` | The owner's language, character, choices and rules |
 | `journal/characters/<slug>/` | `character.json`, refs, notes |
 | `journal/companions/<slug>.json` | Other players met: TRP3 snapshot, class, guild, entries together |
 | `journal/entries/<date>-<slug>/` | `entry.json`, `sources/`, `art/`, approved pictures |
 | `journal/data/` | `screenshots.json` (used/skipped), `worldpvp.json` (World PvP log) |
-| `journal/config/` | `journal.json` (artifact link, title), `local.json` (WoW folder and account, per machine) |
+| `journal/config/` | `journal.json` (artifact link, title, website), `local.json` (WoW folder, account, GitHub login; per machine) |
 
 ## Checkpoints (git)
 
 Two separate histories:
 - **Journal** (after every approved change to the journal):
-  `git -C journal add -A && git -C journal commit -m "<what changed>"`.
+  `git -C journal add -A && git -C journal commit -m "<what changed>"`. If the journal has an online
+  backup (`git -C journal remote get-url backup` works), then `git -C journal push -q backup HEAD`; a failed
+  push never blocks anything, say it in one line.
 - **Kit** (only when the kit itself changed: scripts, add-on, docs, page):
   `git add -A && git commit -m "<what changed>"` in the kit folder. Check first that nothing personal is
   staged (rule 7).

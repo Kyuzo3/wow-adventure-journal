@@ -1,7 +1,6 @@
 {
-  "name": "Adventure Journal",
+  "name": "WoW Adventure Journal",
   "version": "1.0.0",
   "made_by": "Kyuzo Valarei",
-  "repo": null,
-  "repo_note": "GitHub address of the kit (owner/name), filled in when it is published. The update skill uses it."
+  "repo": "Kyuzo3/wow-adventure-journal"
 }

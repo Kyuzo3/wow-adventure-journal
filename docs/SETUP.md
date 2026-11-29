@@ -32,8 +32,18 @@ has its own history; the journal is ignored by it.
 
 ## Backup (optional)
 
-Back up the `journal/` folder with any sync or backup tool you like. Claude never looks into cloud
-drives or their local caches; checking backups is the user's job.
+Three ways, any mix (the `backup` skill walks the player through them):
+- **A cloud folder** (Google Drive for desktop, OneDrive, Dropbox): keep the whole kit folder, or just
+  `journal/`, inside the synced folder. Claude explains the steps; the player does them. Claude never
+  opens cloud drives, their web pages or local caches; checking backups is the player's job. Sync tools
+  can turn files into "hard links"; the artifact upload then needs one file per call (`docs/PUBLISHING.md`).
+- **Local git**: always on (above). It protects against mistakes, not against a lost disk.
+- **An online git copy**: a **private** GitHub repository as the journal's remote `backup`
+  (`git -C journal remote get-url backup`). Every journal checkpoint then also pushes there. Never a
+  public repository: the journal holds settings, profiles and drafts. A journal is a few hundred MB and
+  grows with screenshots; GitHub warns at 1 GB per repo and blocks single files over 100 MB.
+- **New PC**: copy or sync the kit folder, re-run `setup` (it keeps an existing `journal/`), or download
+  the kit and `git clone` the backup into `journal/`; then write `journal/config/local.json`.
 
 ## WoW add-on data (optional, per machine)
 

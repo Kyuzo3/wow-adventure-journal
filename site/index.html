@@ -703,7 +703,7 @@ button.member:hover { background: rgba(255,255,255,.6); }
     for (const [k, v] of Object.entries(attrs || {})) if (v != null) n.setAttribute(k, v); for (const c of kids.flat()) if (c) n.append(c); return n; };
   const tx = v => v == null ? "" : typeof v === "string" ? v : (v[lang] || v.en || v.tr || "");
   const t = k => T[lang][k];
-  const safeUrl = u => typeof u === "string" && (u.startsWith("https://") || u.startsWith("/_blob/")) ? u : null;
+  const safeUrl = u => typeof u === "string" && (u.startsWith("https://") || u.startsWith("/_blob/") || /^img\/[\w.\/-]+$/.test(u)) ? u : null;  // img/... = the website copy
   const clsColor = c => CLASS[String(c || "").toLowerCase()] || "#b9a27a";
   const fmtDate = d => { try { return new Date(d + "T12:00:00").toLocaleDateString(lang === "tr" ? "tr-TR" : "en-GB", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return d; } };
   // An adventure can span several days, levels and places: date..date_end, level..level_end, place + places.

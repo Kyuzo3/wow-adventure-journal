@@ -28,7 +28,10 @@ If it is empty, this is the journal's first publish: see "First publish" below.
 5. Tidy the WoW Screenshots folder, only if the user said yes to it (recorded in `journal/JOURNAL.md`):
    `py -I scripts/shots.py tidy` deletes the originals of screenshots the journal now holds identical
    copies of (they live in one place, the journal). Never other files.
-6. Commit the journal's own history:
+6. The website, if the player has one (`docs/WEBSITE.md`): `py -I scripts/site.py publish`. Without a
+   website it prints `{"website": "not set up"}`: skip silently. It uploads the same page with the same
+   pictures to GitHub Pages; if it fails, the artifact is still published: tell the user in one line.
+7. Commit the journal's own history:
    `git -C journal add -A && git -C journal commit -m "Publish: <what changed>"`.
    Changes to the kit itself (scripts, docs, page, add-on) are committed in the kit folder.
 

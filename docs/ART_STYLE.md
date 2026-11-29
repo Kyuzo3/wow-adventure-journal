@@ -11,7 +11,7 @@ splash art.**
 |---|---|---|---|
 | **C. Warcraft splash art** (default) | battles, epic and serious moments | "use the signature world of warcraft splash art style, painted like the third attached image: take only its painting style, not its character or layout." (the first part verbatim) | `journal/style/style-c.*` if the journal has one (style only, never its outfit, face or weapon); else no image: end with "use the signature world of warcraft splash art style" and describe it in words (bold, painterly Blizzard key art, warm light against cold light, characters close to the camera) |
 | **A. Hearthstone** | funny, light moments | "Paint it in the style of Hearthstone card art: bold, vivid, painterly Blizzard fantasy illustration with rich color and strong lighting." | none |
-| **B. Hand-painted** | calm, warm, storybook moments | "Paint it exactly like the third attached image: a traditional hand-painted fantasy illustration, as if painted with real brushes, with visible soft brush strokes, painterly textured edges, gentle color blending and a hand-crafted, storybook feel. It must look painted by hand, not a glossy digital render. Take only the painting style from the third image, not its character, setting or composition." | `docs/style/reference-dwarf.webp` |
+| **B. Hand-painted** | calm, warm, storybook moments | "Paint it exactly like the third attached image: a traditional hand-painted fantasy illustration, as if painted with real brushes, with visible soft brush strokes, painterly textured edges, gentle color blending and a hand-crafted, storybook feel. It must look painted by hand, not a glossy digital render. Take only the painting style from the third image, not its character, setting or composition." | `journal/style/style-b.*` if the journal has one (style only); else no image, describe the hand-painted look in words |
 
 The "Use for" column is only a starting suggestion; the user picks.
 
@@ -127,7 +127,7 @@ gives the "I was there and met <boss>" feeling. Research the fight on warcraft.w
 
 ## Older notes
 
-**The house style reference is `docs/style/reference-01.webp`.** Every illustration is a **wide
+**The journal's own house style reference, if it has one, is `journal/style/house-style.*`.** Every illustration is a **wide
 16:9 scene** made for a desktop monitor, never card-shaped. When talking to the user, call them
 pictures or scenes, not cards.
 

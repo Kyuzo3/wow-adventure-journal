@@ -13,3 +13,6 @@ __pycache__/
 
 # your personal Claude rules (points to journal/JOURNAL.md)
 /CLAUDE.local.md
+
+# the website copy of your journal (scripts/site.py), made from your journal
+/.website/
