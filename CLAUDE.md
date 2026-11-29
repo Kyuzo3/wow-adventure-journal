@@ -59,9 +59,11 @@ install of it (`py -I scripts/addon.py install`). Never edit the installed copy.
 5. **Never invent facts.** If a level, guild or name can't be read from the screenshot or the add-on
    data, leave it empty or ask. Lore claims come from research, with sources listed. The story contains
    only what the user said and what the screenshots show.
-6. **Privacy on this machine.** Don't list all processes or windows, don't read chat logs
-   (`chat-cache.txt`) or anything outside this folder and the add-on SavedVariables named in
+6. **Privacy on this machine.** Don't list all processes or windows, don't read the game's chat
+   files (`chat-cache.txt`) or anything outside this folder and the add-on SavedVariables named in
    `docs/SETUP.md`. Never screenshot the desktop or other apps. Never look into the user's cloud drives.
+   Chat comes only from the add-on, and only if the player turned it on (`/ac chat on`, "My choices"):
+   `py -I scripts/wowdata.py chat "<from>" "<to>"`. It never keeps whispers or public channels.
 7. **The kit never holds personal data.** Nothing from `journal/` (names, screenshots, profiles, the
    artifact link, the WoW path or account) goes into kit files. Kit examples use made-up characters.
    Exceptions, chosen by the kit's maker: the README showcase (`docs/screenshots/`) and the style
@@ -76,6 +78,8 @@ install of it (`py -I scripts/addon.py install`). Never edit the installed copy.
   scene with the user: **C. Warcraft splash art (default)**, A. Hearthstone, B. hand-painted. Prompt rules
   in `docs/ART_STYLE.md`; the journal's own references and lessons in `journal/style/` and
   `journal/notes/art-lessons.md`. Research the place's real monsters and NPCs first.
+- Who said what comes from the add-on's chat records (`wowdata.py chat`) when the player keeps them:
+  quote people word for word, only lines the records hold, never put words in anyone's mouth.
 - Names come from the add-on log, not from reading screenshots: who was in the group, exact name
   spelling, class, race, level and guild (`py -I scripts/wowdata.py chronicle` / `whois`). Screenshots
   only fill what the log lacks.

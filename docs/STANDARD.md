@@ -110,6 +110,7 @@ The user can override. Don't inflate: most entries are common or rare.
 ## Voice
 
 - **Never invent events.** The story only tells what the user said and what the screenshots show.
+  When the add-on keeps chat (`wowdata.py chat`), quote what people said word for word from it.
   No made-up actions, dialogue or details; if the user gave no story, keep it short and factual.
   Voice and wording may be in character, the facts may not be.
 - **story**: first person, in the user's character's RP voice, from their TRP3 profile and

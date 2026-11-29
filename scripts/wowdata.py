@@ -8,6 +8,9 @@ Usage (run from the repo root):
   py -I scripts/wowdata.py chronicle "2026-11-29 18:00" "2026-11-29 23:59" [--kind=pvp_fight,shot]
                                                # Adventure Journal Chronicle add-on: what happened in that time
                                                # (group joins, BGs, PvP fights, kills, bosses, screenshots)
+  py -I scripts/wowdata.py chat "2026-11-29 18:00" "2026-11-29 23:59" [--ch=say,guild]
+                                               # Adventure Journal Chronicle: the chat the player saw in that time
+                                               # (only if they turned it on with /ac chat on; never whispers)
   py -I scripts/wowdata.py whois "Name" ...    # Adventure Journal Chronicle: everyone met, exact name spelling,
                                                # class, race, level, guild, when and how met
 
@@ -280,6 +283,35 @@ def main():
                     out[key] = {"character": info, "profile": summarize_profile(prof.get("player") or prof),
                                 "profile_seen": datetime.datetime.fromtimestamp(prof["time"]).isoformat(timespec="minutes") if isinstance(prof.get("time"), (int, float)) else None}
         print(json.dumps({"data_saved": freshness(reg), "found": out or None}, indent=2, ensure_ascii=False))
+        return
+
+    if cmd == "chat":
+        kc, db = chronicle_db(cfg)
+        args = [a for a in sys.argv[2:] if not a.startswith("--")]
+        frm = args[0] if args else ""
+        to = args[1] if len(args) > 1 else "9999"
+        if len(to) == 10:
+            to += " 23:59:59"
+        chans = [a[5:].split(",") for a in sys.argv[2:] if a.startswith("--ch=")]
+        chans = set(chans[0]) if chans else None
+        out = {}
+        for char, c in (db.get("chars", {}) or {}).items():
+            lines = []
+            for x in (c.get("chat") or []):
+                if not isinstance(x, dict) or not (frm <= str(x.get("d", "")) <= to):
+                    continue
+                if chans is not None and x.get("ch") not in chans:
+                    continue
+                m = re.sub(r"\|H[^|]*\|h(.*?)\|h", r"\1", str(x.get("m", "")))
+                lines.append({k: v for k, v in (("d", x.get("d")), ("ch", x.get("ch")), ("who", x.get("n")),
+                              ("text", clean(m)), ("lang", x.get("lang")), ("zone", x.get("z")), ("sub", x.get("sz"))) if v})
+            if lines:
+                out[char] = lines
+        print(json.dumps({"data_saved": freshness(kc) if os.path.exists(kc) else None, "from": frm or None, "to": to,
+                          "note": "Chat the player saw, kept by the add-on only when its chat setting is on "
+                                  "(/ac chat on). Never whispers or public channels. Quote it exactly; who = sender "
+                                  "as Name-Realm (the realm part is the surname on this game).",
+                          "chat": out or None}, indent=2, ensure_ascii=False))
         return
 
     if cmd in ("chronicle", "whois"):

@@ -29,6 +29,8 @@ The user sends one or more screenshots and a few lines of context, for example:
      moment's time (group, BG scoreboard, PvP fights, bosses, who was around each screenshot);
      `whois "Name"` → exact spelling, class, level, guild. Only `party_kill` proves a fight;
      `you_targeted` / `targeting_you` are hints to confirm with the user.
+   - `py -I scripts/wowdata.py chat "<from>" "<to>"` → what people said around the moment (only if the
+     player keeps chat: `/ac chat on`). Quote it word for word in the story; never invent lines.
    - `py -I scripts/wowdata.py mine` → the user's own RP profile (voice, appearance, history).
    - `py -I scripts/wowdata.py player "Name1" "Name2"` → party members' TRP3 profiles.
      Save each into `journal/companions/<slug>.json` (create or update, add this entry's id to `entries`).

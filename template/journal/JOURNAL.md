@@ -16,6 +16,7 @@ Change anything here by telling Claude ("from now on ...").
   (`py -I scripts/shots.py tidy`): no
 - Read the game's combat log files and delete the finished ones (`py -I scripts/combatlog.py`): no
 - Pictures with ChatGPT Images in my Chrome (Claude in Chrome extension): no
+- The add-on keeps the chat I see for my stories (`/ac chat on` in game; never whispers): no
 
 ## My rules
 

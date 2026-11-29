@@ -67,7 +67,7 @@ personal rules load every session).
 
 ## 6. Their choices
 
-Ask these three, one message, yes/no each, explain each in one line, and write the answers into
+Ask these four, one message, yes/no each, explain each in one line, and write the answers into
 `journal/JOURNAL.md` → "My choices" (replace the `no` with `yes` where they agree, add today's date):
 1. "Once a screenshot is in your journal, may I delete the copy in the WoW Screenshots folder?" (keeps
    the folder tidy; a used screenshot then lives in one place, the journal)
@@ -76,6 +76,9 @@ Ask these three, one message, yes/no each, explain each in one line, and write t
 3. "Do you want paintings for your adventures?" Needs a **ChatGPT account** (free or paid; paid plans make
    more pictures per day) and the **Claude in Chrome** extension in Google Chrome. Without it every
    adventure still gets a page; its cover is the first screenshot, and pictures can be added later.
+4. "Shall the add-on keep the chat you see (say, yell, emotes, party, raid, guild), so your stories can
+   say who said what?" Never whispers or public channels. If yes: they type `/ac chat on` once in game
+   (or tick it in the add-on's settings); it stays on.
 
 If 3 is yes: first read the official Claude in Chrome guide (support.claude.com, "Claude in Chrome").
 Walk them through: install the extension in Chrome, sign in with the same Claude account, then check you

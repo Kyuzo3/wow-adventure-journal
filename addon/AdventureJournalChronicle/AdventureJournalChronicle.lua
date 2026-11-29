@@ -33,10 +33,11 @@
 --   * every value is checked (issecretvalue / canaccessvalue) before use; unreadable ones are left
 --     out and counted per event (/ac shows the counts);
 --   * every handler runs in pcall; the first error of each kind is printed in chat and /ac shows it.
--- No player chat is ever read or stored: only the game's own system lines (honor, duel, your loot).
+-- Player chat is kept only with the "chat" setting on (off by default; /ac chat on): say, yell, emotes,
+-- party, raid, instance, guild and officer lines, in chars[...].chat. Never whispers or public channels.
 -- The game writes the saved file on /reload or logout.
 
-local VERSION = "0.5.2"
+local VERSION = "0.6.0"
 local MAX_EVENTS, TRIM = 10000, 1000   -- per character; the oldest TRIM go when full
 local SHOT_GAP = 20                    -- seconds between automatic screenshots of the same kind of moment
 local MIN_GAP = 4                      -- seconds between any two automatic screenshots
@@ -1080,6 +1081,7 @@ H.PLAYER_LOGIN = function()
   if db.settings.loginLine == nil then db.settings.loginLine = true end
   if db.settings.combatLog == nil then db.settings.combatLog = true end
   if db.settings.showScore == nil then db.settings.showScore = true end
+  if db.settings.chat == nil then db.settings.chat = false end
   db.settings.scoreWhere = type(db.settings.scoreWhere) == "table" and db.settings.scoreWhere or {}
   db.chars = db.chars or {}
   db.people = db.people or {}
@@ -1230,6 +1232,41 @@ H.CHAT_MSG_SYSTEM = function(text)
   shoot("duel_end", true, 0.5)
 end
 
+-- ---------- chat you witness (only with the "chat" setting on; off by default) ----------
+-- Say, yell, emotes, party, raid, instance, guild and officer lines, as they reach your chat. Never
+-- whispers, never public channels (General, Trade, ...). Kept apart from the events, in
+-- chars[...].chat = { { t, d, ch, n sender, m text, lang, z, sz }, ... }, the oldest dropped past MAX_CHAT.
+local MAX_CHAT, CHAT_TRIM = 20000, 2000
+local CHAT_KINDS = {
+  CHAT_MSG_SAY = "say", CHAT_MSG_YELL = "yell", CHAT_MSG_EMOTE = "emote", CHAT_MSG_TEXT_EMOTE = "emote",
+  CHAT_MSG_PARTY = "party", CHAT_MSG_PARTY_LEADER = "party", CHAT_MSG_RAID = "raid",
+  CHAT_MSG_RAID_LEADER = "raid", CHAT_MSG_RAID_WARNING = "raid_warning",
+  CHAT_MSG_INSTANCE_CHAT = "instance", CHAT_MSG_INSTANCE_CHAT_LEADER = "instance",
+  CHAT_MSG_GUILD = "guild", CHAT_MSG_OFFICER = "officer",
+}
+local chatCount = 0
+local function chatLine(event, text, sender, lang)
+  if not db.settings.chat then return end
+  text = str(text)
+  if not text then return end
+  local c = db.chars[myKey]
+  c.chat = type(c.chat) == "table" and c.chat or {}
+  local list = c.chat
+  list[#list + 1] = {
+    t = time(), d = date("%Y-%m-%d %H:%M:%S"), ch = CHAT_KINDS[event], n = str(sender), m = text,
+    lang = str(lang), z = str((try(GetRealZoneText))), sz = str((try(GetSubZoneText))),
+  }
+  chatCount = chatCount + 1
+  if #list > MAX_CHAT then
+    local keep = {}
+    for i = CHAT_TRIM + 1, #list do keep[#keep + 1] = list[i] end
+    c.chat = keep
+  end
+end
+for event in pairs(CHAT_KINDS) do
+  H[event] = function(text, sender, lang) chatLine(event, text, sender, lang) end
+end
+
 H.PVP_MATCH_COMPLETE = function(winner, duration) bgEnd(winner, duration) end
 H.UPDATE_BATTLEFIELD_STATUS = function() later(1, bgLook, "bg status") end
 
@@ -1333,6 +1370,7 @@ local function statusLines()
   for _ in pairs(db.people) do people = people + 1 end
   lines[#lines + 1] = "Records for " .. myKey .. ": " .. #db.chars[myKey].events ..
       "     Players known: " .. people .. "     Errors: " .. errors
+  lines[#lines + 1] = "Chat for the journal: " .. (db.settings.chat and ("on, " .. chatCount .. " lines this session") or "off (/ac chat on)")
   lines[#lines + 1] = "Combat log file: " .. combatLogState .. "     Statistics: " .. statsState
   local st = db.chars[myKey].stats
   if st then
@@ -1672,6 +1710,9 @@ local function build()
     function() return db.settings.loginLine end, function(v) db.settings.loginLine = v end)
   checkbox(16, y - 54, "Write the game's combat log file (Logs folder, like /combatlog) every time you log in",
     function() return db.settings.combatLog end, function(v) db.settings.combatLog = v; startCombatLog() end)
+  checkbox(16, y - 78, "Keep the chat you see for your journal (say, yell, emotes, party, raid, guild; never whispers or public channels)",
+    function() return db.settings.chat end, function(v) db.settings.chat = v end)
+  y = y - 24
 
   local h5 = label("GameFontNormal", "PvP score")
   h5:SetPoint("TOPLEFT", 16, y - 88)
@@ -1801,8 +1842,12 @@ SlashCmdList.ADVENTUREJOURNALCHRONICLE = function(input)
     elseif cmd == "shots" then
       if arg == "on" then db.settings.shots = true elseif arg == "off" then db.settings.shots = false end
       say("automatic screenshots: " .. (db.settings.shots and "ON" or "OFF"))
+    elseif cmd == "chat" then
+      if arg == "on" then db.settings.chat = true elseif arg == "off" then db.settings.chat = false end
+      local n = type(db.chars[myKey].chat) == "table" and #db.chars[myKey].chat or 0
+      say("chat for the journal: " .. (db.settings.chat and "ON" or "OFF") .. " (" .. n .. " lines kept; never whispers or public channels)")
     else
-      say("/ac  options   |   /ac history   |   /ac status   |   /ac last [n]   |   /ac test   |   /ac shots on|off")
+      say("/ac  options   |   /ac history   |   /ac status   |   /ac last [n]   |   /ac test   |   /ac shots on|off   |   /ac chat on|off")
     end
   end)
   if not ok then report("/ac", err) end
