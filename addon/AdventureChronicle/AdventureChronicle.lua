@@ -36,7 +36,7 @@
 -- No player chat is ever read or stored: only the game's own system lines (honor, duel, your loot).
 -- The game writes the saved file on /reload or logout.
 
-local VERSION = "0.4.0"
+local VERSION = "0.4.1"
 local MAX_EVENTS, TRIM = 10000, 1000   -- per character; the oldest TRIM go when full
 local SHOT_GAP = 20                    -- seconds between automatic screenshots of the same kind of moment
 local MIN_GAP = 4                      -- seconds between any two automatic screenshots
@@ -1644,8 +1644,9 @@ local function build()
   title:SetPoint("TOPLEFT", 16, -16)
   local ver = label("GameFontDisableSmall", "version " .. VERSION)
   ver:SetPoint("LEFT", title, "RIGHT", 8, 0)
-  local by = label("GameFontDisableSmall", "Made by Kyuzo Valarei")
-  by:SetPoint("TOPRIGHT", host, "TOPRIGHT", -16, -20)
+  local by = label("GameFontNormal", "Made by Kyuzo Valarei")
+  by:SetTextColor(1, 0.486, 0.039)  -- druid orange (#FF7C0A)
+  by:SetPoint("TOPRIGHT", host, "TOPRIGHT", -16, -19)
   local desc = label("GameFontHighlightSmall", "Keeps a diary of your adventures: who was in your group, " ..
       "battlegrounds and their scoreboard, PvP fights, kills, duels, boss kills, epic loot, and who was " ..
       "around for every screenshot. The game saves it when you /reload or log out.")
