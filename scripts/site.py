@@ -147,7 +147,8 @@ def publish():
         git(out, "init", "-q")
     git(out, "config", "user.name", user)
     git(out, "config", "user.email", noreply(user, env))
-    git(out, "config", "credential.helper", "")  # only gh, signed in as <user>, gives the password
+    subprocess.run(["git", "-C", out, "config", "--unset-all", "credential.helper"], capture_output=True)
+    git(out, "config", "--add", "credential.helper", "")  # only gh, signed in as <user>, gives the password
     git(out, "config", "--add", "credential.helper", helper(user))
     git(out, "checkout", "-q", "--orphan", "publish")
     git(out, "add", "-A")
