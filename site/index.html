@@ -1,0 +1,1382 @@
+<title>WoW Journal</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@500;700;800&family=Alegreya:ital,wght@0,400;0,600;1,400&family=Alegreya+Sans+SC:wght@500;700&display=swap">
+<style>
+/* Layout: a tavern table. Character medallions on top, then the chronicle of wide painted scenes (16:9 paintings, not card shapes), the map of Azeroth and the people met. A scene opens into a wide painting over a parchment page with a side panel. Single dark tavern look by choice. */
+:root {
+  color-scheme: dark;
+  --wood: #241812;
+  --wood-2: #33231a;
+  --wood-line: #4a3324;
+  --parchment: #efe2c4;
+  --parchment-2: #e2cfa6;
+  --ink: #2b1d12;
+  --ink-soft: #5e4630;
+  --gold: #d9a441;
+  --gold-hi: #f6d57e;
+  --text: #f1e6cf;
+  --text-dim: #bba98a;
+  --sea: #1d3340;
+  --sea-2: #24414f;
+  --land: #c9b48a;
+  --land-edge: #8d7650;
+  --common: #d8d2c4;
+  --rare: #3d8bff;
+  --epic: #b04bff;
+  --legendary: #ff9a1f;
+  --font-display: "Grenze", "Palatino Linotype", Georgia, serif;
+  --font-body: "Alegreya", "Palatino Linotype", Georgia, serif;
+  --font-label: "Alegreya Sans SC", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  background:
+    radial-gradient(1200px 600px at 50% -10%, #4a2f1c 0%, transparent 60%),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.18) 0 2px, transparent 2px 140px),
+    linear-gradient(180deg, var(--wood-2), var(--wood) 40%);
+  background-color: var(--wood);
+  color: var(--text);
+  font: 17px/1.55 var(--font-body);
+  min-height: 100%;
+}
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 20px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+a { color: var(--gold-hi); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+.label { font-family: var(--font-label); letter-spacing: .08em; font-size: .78rem; text-transform: lowercase; color: var(--text-dim); }
+
+/* Header */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.brand { display: flex; align-items: baseline; gap: 12px; }
+.brand h1 { margin: 0; font: 800 2.4rem/1 var(--font-display); color: var(--gold-hi);
+  text-shadow: 0 2px 0 #6b4513, 0 0 24px rgba(246,213,126,.25); letter-spacing: .01em; }
+.brand .label { font-size: .85rem; }
+.lang { display: inline-flex; border: 1px solid var(--wood-line); border-radius: 999px; overflow: hidden; background: rgba(0,0,0,.25); }
+.lang button { border: 0; background: none; padding: 6px 14px; cursor: pointer; font-family: var(--font-label); letter-spacing: .08em; }
+.lang button[aria-pressed="true"] { background: var(--gold); color: var(--ink); }
+
+/* Character medallions */
+.tabs { display: flex; gap: 14px; margin-top: 22px; overflow-x: auto; padding-bottom: 6px; }
+.tab { display: flex; align-items: center; gap: 10px; padding: 6px 16px 6px 6px; border-radius: 999px; cursor: pointer;
+  background: linear-gradient(180deg, #3b281c, #23170f); border: 1px solid var(--wood-line); flex: none; }
+.tab[aria-selected="true"] { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 6px 18px rgba(0,0,0,.4); }
+.coin { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  font: 700 1.2rem var(--font-display); color: var(--ink); background: radial-gradient(circle at 35% 30%, var(--gold-hi), var(--gold) 55%, #8a5a17);
+  border: 3px solid var(--cls, var(--gold)); overflow: hidden; }
+.coin img { width: 100%; height: 100%; object-fit: cover; }
+.tab .nm { font: 700 1.15rem/1.1 var(--font-display); }
+.tab .sub { font-family: var(--font-label); font-size: .75rem; color: var(--text-dim); letter-spacing: .06em; }
+
+/* Hero */
+.hero { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; margin-top: 24px; }
+.hero .coin { width: 96px; height: 96px; font-size: 2.6rem; border-width: 4px; }
+.hero h2 { margin: 0; font: 800 2.1rem/1.05 var(--font-display); text-wrap: balance; }
+.hero p { margin: 4px 0 0; color: var(--text-dim); }
+.rp-btn { margin-top: 10px; padding: 6px 16px; border-radius: 999px; border: 1px solid var(--gold); background: rgba(0,0,0,.3);
+  color: var(--gold-hi); font-family: var(--font-label); letter-spacing: .06em; cursor: pointer; }
+.rp-btn:hover { background: var(--gold); color: var(--ink); }
+.hero .motto { font-style: italic; color: var(--parchment-2); }
+
+/* Main layout */
+.block { margin-top: 32px; }
+.map { max-width: 1000px; }
+@media (max-width: 900px) { .hero { grid-template-columns: 1fr; } }
+.panel-title { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 10px; }
+.panel-title h3 { margin: 0; font: 700 1.35rem var(--font-display); color: var(--gold-hi); }
+
+/* Map */
+.map { position: relative; border-radius: 14px; overflow: hidden; border: 3px solid #6b4a2a;
+  box-shadow: inset 0 0 40px rgba(0,0,0,.6), 0 10px 30px rgba(0,0,0,.45); background: var(--sea); }
+.map svg { display: block; width: 100%; height: auto; }
+.map .pin { cursor: pointer; }
+.map .pin circle.dot { stroke: #2b1d12; stroke-width: 2; }
+.map .pin:hover circle.dot, .map .pin:focus circle.dot { stroke: var(--gold-hi); stroke-width: 3; }
+.map-legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
+.map-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.gemdot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; border: 1px solid #000; }
+
+/* Chronicle: wide painted scenes */
+.chron { display: grid; grid-template-columns: 1fr; gap: 28px; }
+.scene { position: relative; display: block; width: 100%; padding: 0; border: 0; cursor: pointer; text-align: left; color: var(--text);
+  aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: radial-gradient(circle at 50% 35%, #4b3b2a, #1a120c);
+  box-shadow: 0 0 0 2px #8a6a3c, 0 0 0 5px #2b1d12, 0 0 0 6px var(--gem, #8a6a3c), 0 14px 30px rgba(0,0,0,.5);
+  transition: transform .18s ease, box-shadow .18s ease; }
+.scene.featured { grid-column: 1 / -1; aspect-ratio: 21 / 9; }
+@media (max-width: 700px) { .scene.featured { aspect-ratio: 16 / 9; } }
+.scene:hover, .scene:focus-visible { transform: translateY(-3px); box-shadow: 0 0 0 2px var(--gold-hi), 0 0 0 5px #2b1d12, 0 0 0 6px var(--gem, #8a6a3c), 0 18px 36px rgba(0,0,0,.6); }
+.scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scene .shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(12,7,3,.88) 100%); }
+.scene .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 18px 14px; display: grid; gap: 2px; }
+.scene .ttl { font: 800 clamp(1.3rem, 2.4vw, 1.8rem)/1.05 var(--font-display); color: var(--gold-hi); text-shadow: 0 2px 6px #000; text-wrap: balance; }
+.scene.featured .ttl { font-size: clamp(1.6rem, 3.4vw, 2.6rem); }
+.scene .fl { font-style: italic; color: var(--parchment); text-shadow: 0 1px 4px #000; font-size: .98rem; }
+.scene .row { display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: center; color: var(--text-dim); }
+.scene .lvl { position: absolute; top: 12px; left: 12px; min-width: 38px; height: 38px; padding: 0 6px; display: grid; place-items: center; border-radius: 50%;
+  font: 800 1.15rem var(--font-display); color: #fff; text-shadow: 0 2px 0 #0b2346; white-space: nowrap;
+  background: radial-gradient(circle at 40% 30%, #9fd0ff, #2a6fd6 60%, #123d84); border: 2px solid #d9c38a; }
+.scene .lvl.wide { border-radius: 999px; padding: 0 12px; font-size: 1rem; }
+.scene[data-rarity="legendary"] { --gem: var(--legendary); }
+@media (prefers-reduced-motion: no-preference) {
+  .scene[data-rarity="legendary"] { animation: glow 3.2s ease-in-out infinite; }
+  @keyframes glow { 50% { box-shadow: 0 0 0 2px #f6d57e, 0 0 0 5px #2b1d12, 0 0 0 6px var(--legendary), 0 0 36px rgba(255,154,31,.55); } }
+}
+.empty { border: 2px dashed var(--wood-line); border-radius: 16px; padding: 28px; text-align: center; color: var(--text-dim);
+  background: rgba(0,0,0,.18); }
+.empty h4 { margin: 0 0 6px; font: 700 1.4rem var(--font-display); color: var(--parchment-2); }
+.empty p { margin: 0 auto; max-width: 46ch; }
+
+/* Entry view: wide painting on top, parchment page with a side panel below */
+.overlay { position: fixed; inset: 0; z-index: 20; background: rgba(10,6,3,.88); backdrop-filter: blur(3px); overflow-y: auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 24px) max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 24px) max(16px, env(safe-area-inset-left, 0px)); }
+.spread { max-width: 1200px; margin: 0 auto; display: grid; gap: 0; }
+.banner-art { position: relative; aspect-ratio: 16 / 9; max-height: 72vh; width: 100%; border-radius: 12px 12px 0 0; overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #4b3b2a, #1a120c); box-shadow: 0 0 0 2px #8a6a3c, 0 0 0 5px #2b1d12, 0 0 0 6px var(--gem, #8a6a3c); }
+.banner-art img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
+.banner-art .shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 55%, rgba(12,7,3,.85) 100%); }
+.banner-art .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px clamp(18px, 4vw, 40px); pointer-events: none; }
+.banner-art h2 { margin: 0; font: 800 clamp(1.8rem, 4vw, 3rem)/1.02 var(--font-display); color: var(--gold-hi); text-shadow: 0 3px 8px #000; text-wrap: balance; }
+.banner-art .fl { margin: 4px 0 0; font-style: italic; color: var(--parchment); text-shadow: 0 1px 4px #000; }
+.banner-art .scap { margin: 6px 0 0; font-family: var(--font-label); letter-spacing: .05em; font-size: .85rem; color: var(--parchment-2); text-shadow: 0 1px 3px #000; }
+.snav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--gold);
+  background: rgba(20,12,6,.7); color: var(--gold-hi); font-size: 1.8rem; line-height: 1; cursor: pointer; z-index: 2; }
+.snav.prev { left: 12px; } .snav.next { right: 12px; }
+.scene-bar { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; padding: 10px clamp(12px, 3vw, 24px); background: #1a120c;
+  box-shadow: 0 0 0 2px #8a6a3c; }
+.scene-strip { display: flex; gap: 8px; overflow-x: auto; max-width: 100%; }
+.sthumb { flex: none; width: 112px; aspect-ratio: 16 / 9; padding: 0; border: 2px solid #4a3324; border-radius: 6px; overflow: hidden; cursor: pointer; background: #000; }
+.sthumb[aria-selected="true"] { border-color: var(--gold-hi); }
+.sthumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.scene-src { display: grid; gap: 6px; width: 100%; min-width: 0; flex: 1 1 100%; }
+.strip { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 8px; }
+.strip-track { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px; scrollbar-width: none; }
+.strip-track::-webkit-scrollbar { display: none; }
+.strip-pic { flex: none; width: 150px; aspect-ratio: 16 / 9; padding: 0; border: 2px solid #4a3324; border-radius: 8px; overflow: hidden; cursor: pointer; background: #000;
+  opacity: .72; transition: opacity .15s ease, border-color .15s ease, transform .15s ease; }
+.strip-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.strip-pic:hover { opacity: 1; transform: translateY(-2px); }
+.strip-pic.on { opacity: 1; border-color: var(--gold-hi); box-shadow: 0 0 0 1px var(--gold-hi), 0 0 14px rgba(246,213,126,.35); }
+.strip-arrow { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--gold); background: rgba(20,12,6,.85); color: var(--gold-hi); font-size: 1.6rem; line-height: 1; cursor: pointer; }
+.strip-arrow:hover:not(:disabled) { background: var(--gold); color: var(--ink); }
+.strip-arrow:disabled { opacity: .25; cursor: default; }
+@media (max-width: 600px) { .strip-pic { width: 112px; } .strip { grid-template-columns: 32px minmax(0, 1fr) 32px; } .strip-arrow { width: 32px; height: 32px; font-size: 1.3rem; } }
+.edit-btn, .ed-save, .ed-cancel { margin-top: 10px; white-space: nowrap; padding: 6px 14px; border-radius: 999px; border: 1px solid #8d7650; background: rgba(255,255,255,.4); color: var(--ink); cursor: pointer; font-family: var(--font-label); letter-spacing: .05em; }
+.ed-save { background: #7a3d12; color: var(--parchment); border-color: #7a3d12; }
+.ed-list { display: grid; gap: 10px; }
+.ed-list[data-view="2"], .ed-list[data-view="3"], .ed-list[data-view="5"] { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
+.ed-list[data-view="2"] { --cols: 2; } .ed-list[data-view="3"] { --cols: 3; } .ed-list[data-view="5"] { --cols: 5; }
+.ed-list:not([data-view="list"]) .ed-row { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "grip img move" "ta ta ta"; }
+.ed-list:not([data-view="list"]) .ed-grip { grid-area: grip; padding-top: 4px; } .ed-list:not([data-view="list"]) .ed-row img { grid-area: img; width: 100%; }
+.ed-list:not([data-view="list"]) .ed-move { grid-area: move; } .ed-list:not([data-view="list"]) .ed-row textarea { grid-area: ta; }
+.ed-list[data-view="5"] .ed-row textarea { min-height: 48px; font-size: .8rem; }
+.ed-list[data-view="list"] .ed-row { grid-template-columns: auto minmax(0, 360px) minmax(0, 1fr) auto; }
+.ed-list[data-view="list"] .ed-row img { width: 100%; }
+@media (max-width: 700px) { .ed-list[data-view="3"], .ed-list[data-view="5"] { --cols: 2; } .ed-list[data-view="2"] { --cols: 1; } }
+.ed-row { display: grid; grid-template-columns: auto 160px 1fr auto; gap: 10px; align-items: start; padding: 6px; border-radius: 8px; border: 2px solid transparent; cursor: grab; }
+.ed-row.dragging { opacity: .45; } .ed-row.over { border-color: #7a3d12; background: rgba(122,61,18,.08); }
+.ed-grip { font-size: 1.5rem; line-height: 1; color: var(--ink-soft); padding-top: 22px; cursor: grab; user-select: none; }
+.ed-row img { width: 160px; aspect-ratio: 16/9; object-fit: cover; border-radius: 6px; }
+.ed-row textarea { width: 100%; min-height: 64px; font: inherit; font-size: .9rem; padding: 6px 8px; border-radius: 6px; border: 1px solid #8d7650; background: rgba(255,255,255,.6); color: var(--ink); resize: vertical; }
+.ed-row { position: relative; }
+.ed-ask { position: absolute; inset: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; padding: 8px;
+  background: rgba(240,225,190,.94); border: 2px solid #8a1c1c; border-radius: 8px; cursor: default; font-weight: 600; text-align: center; }
+.ed-ask button { padding: 6px 14px; border-radius: 999px; border: 1px solid #8d7650; background: rgba(255,255,255,.6); color: var(--ink); cursor: pointer; }
+.ed-ask .ed-yes { background: #8a1c1c; border-color: #8a1c1c; color: #fff; }
+.ed-move { display: grid; gap: 4px; } .ed-move .ed-del { color: #8a1c1c; font-weight: 700; } .ed-move button { width: 34px; height: 30px; border-radius: 6px; border: 1px solid #8d7650; background: rgba(255,255,255,.5); cursor: pointer; }
+@media (max-width: 600px) { .ed-row { grid-template-columns: 1fr; } .ed-row img { width: 100%; } }
+/* Text editor: every field of an adventure, English and Turkish side by side */
+.tx-form { display: grid; gap: 14px; }
+.tx-form h3 { margin: 0; font: 700 1.5rem var(--font-display); }
+.tx-field { display: grid; gap: 4px; }
+.tx-field > .label { color: var(--ink-soft); font-size: .85rem; }
+.tx-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.tx-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+@media (max-width: 700px) { .tx-pair { grid-template-columns: 1fr; } }
+.tx-form input, .tx-form textarea, .tx-form select { width: 100%; font: inherit; font-size: .95rem; padding: 6px 8px; border-radius: 6px; border: 1px solid #8d7650; background: rgba(255,255,255,.6); color: var(--ink); }
+.tx-form textarea { min-height: 90px; resize: vertical; }
+.tx-form textarea.long { min-height: 220px; }
+.tx-lang { display: grid; gap: 2px; } .tx-lang > small { font-family: var(--font-label); color: var(--ink-soft); letter-spacing: .06em; }
+.tx-member { border-top: 1px solid rgba(43,29,18,.2); padding-top: 8px; display: grid; gap: 6px; }
+.tx-member b { font-weight: 600; }
+.tx-bar { position: sticky; bottom: 0; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 0; background: linear-gradient(180deg, transparent, var(--parchment-2) 30%); }
+
+.spread .page { border-radius: 0 0 12px 12px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px); gap: 0 36px; }
+.spread .page .main-col, .spread .page aside { min-width: 0; }
+.spread .page aside { border-left: 1px solid rgba(43,29,18,.2); padding-left: 28px; }
+@media (max-width: 860px) { .spread .page { grid-template-columns: 1fr; } .spread .page aside { border-left: 0; padding-left: 0; } }
+.spread .page aside .party { grid-template-columns: 1fr; }
+.close { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 12px); right: max(12px, env(safe-area-inset-right, 0px)); z-index: 21;
+  width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--gold); background: var(--wood); color: var(--gold-hi); font-size: 1.3rem; cursor: pointer; }
+.page { background: linear-gradient(180deg, var(--parchment), var(--parchment-2)); color: var(--ink); border-radius: 6px;
+  padding: 26px clamp(18px, 4vw, 40px); box-shadow: 0 20px 50px rgba(0,0,0,.6), inset 0 0 60px rgba(120,80,30,.25); min-width: 0; }
+.page h2 { margin: 0; font: 800 2rem/1.05 var(--font-display); text-wrap: balance; }
+.page .meta { display: flex; gap: 8px 18px; flex-wrap: wrap; margin: 8px 0 18px; }
+.page .meta .label { color: var(--ink-soft); }
+.page .meta b { font-weight: 600; }
+.page section { border-top: 1px solid rgba(43,29,18,.2); padding-top: 14px; margin-top: 16px; }
+.page section > .label { display: block; color: var(--ink-soft); margin-bottom: 6px; font-size: .85rem; }
+.page p { margin: 0 0 .8em; max-width: 68ch; }
+.story p:first-child::first-letter { font: 800 3.1rem/.8 var(--font-display); float: left; margin: 6px 8px 0 0; color: #7a3d12; }
+.party { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.member { display: grid; grid-template-columns: 10px 1fr; gap: 10px; text-align: left; padding: 8px 10px; border-radius: 8px;
+  background: rgba(255,255,255,.35); border: 1px solid rgba(43,29,18,.15); color: var(--ink); }
+button.member { cursor: pointer; }
+button.member:hover { background: rgba(255,255,255,.6); }
+.member .bar { border-radius: 4px; background: var(--cls, #999); }
+.member .n { font-weight: 600; }
+.member .d { font-size: .85rem; color: var(--ink-soft); }
+.member .m { font-size: .85rem; font-style: italic; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-family: var(--font-label); font-size: .8rem; letter-spacing: .05em; padding: 2px 10px; border-radius: 999px; background: rgba(43,29,18,.1); }
+.shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.shots[data-view="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.shots[data-view="5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.shots[data-view="5"] figcaption { display: none; }
+.shots[data-view="list"] { grid-template-columns: 1fr; gap: 16px; }
+.shots[data-view="list"] figure { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: center; }
+.shots[data-view="list"] figcaption { font-size: .98rem; margin: 0; }
+@media (max-width: 700px) { .shots, .shots[data-view="3"], .shots[data-view="5"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } .shots[data-view="2"], .shots[data-view="list"] { grid-template-columns: 1fr; } .shots[data-view="list"] figure { grid-template-columns: 1fr; } }
+.src-head { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 10px; }
+.src-head .label { margin: 0 !important; }
+.src-head .view-switch, .src-head .edit-btn { margin: 0; }
+.page section.ed .view-switch { margin-bottom: 10px; }
+.ed-list.sorting .ed-row { cursor: grabbing; } .ed-row.dragging { box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.view-switch { display: inline-flex; margin: 0 0 10px; border: 1px solid #8d7650; border-radius: 999px; overflow: hidden; background: rgba(255,255,255,.35); }
+.view-switch button { border: 0; background: none; padding: 5px 12px; cursor: pointer; color: var(--ink); font-family: var(--font-label); font-size: .8rem; letter-spacing: .04em; display: inline-flex; gap: 6px; align-items: center; }
+.view-switch button + button { border-left: 1px solid rgba(141,118,80,.5); }
+.view-switch button[aria-pressed="true"] { background: #7a3d12; color: var(--parchment); }
+@media (max-width: 520px) { .view-switch .vs-t { display: none; } }
+.shots figure { margin: 0; }
+.shots img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 6px; border: 2px solid #8d7650; cursor: zoom-in; }
+.shots figcaption { font-size: .82rem; color: var(--ink-soft); margin-top: 4px; }
+.links { margin: 0; padding-left: 1.1em; }
+.links a, .page a { color: #7a3d12; }
+.q-common { color: #555; } .q-uncommon { color: #1a8a1a; } .q-rare { color: #1d5fd1; } .q-epic { color: #8a2fc9; } .q-legendary { color: #c46a00; }
+
+/* Companion profile + lightbox */
+.modal { position: fixed; inset: 0; z-index: 30; background: rgba(10,6,3,.85); display: grid; place-items: center; overflow-y: auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 20px) max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 20px) max(16px, env(safe-area-inset-left, 0px)); }
+.modal .page { max-width: 720px; width: 100%; position: relative; }
+.modal .page.prof { display: flex; flex-direction: column; padding: 0; overflow: hidden;
+  max-height: calc(100dvh - 40px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+.prof-head { flex: none; position: relative; padding: 26px clamp(18px, 4vw, 40px) 14px; border-bottom: 1px solid rgba(43,29,18,.25); }
+.prof-head .seen { margin-top: 10px; }
+.prof-head .seen > .label { display: block; color: var(--ink-soft); margin-bottom: 6px; font-size: .85rem; }
+.prof-head .seen .chips { max-height: 7.5em; overflow-y: auto; }
+.prof-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px clamp(18px, 4vw, 40px) 26px; }
+.prof-body > :first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+.modal .x { position: absolute; top: 10px; right: 10px; border: 0; background: none; font-size: 1.4rem; cursor: pointer; color: var(--ink); }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; }
+.facts dt { font-family: var(--font-label); color: var(--ink-soft); letter-spacing: .05em; }
+.facts dd { margin: 0; }
+.pre { white-space: pre-line; }
+.modal.lbmode { padding: 0; place-items: center; background: rgba(6,4,2,.82); overflow: hidden; }
+.lightbox { position: relative; width: min(1100px, 80vw); height: min(72vh, calc(80vw * 9 / 16)); border-radius: 12px; overflow: hidden;
+  background: #0b0704; box-shadow: 0 0 0 2px #8a6a3c, 0 24px 60px rgba(0,0,0,.7); }
+.modal.lbfull .lightbox { width: 100vw; height: 100vh; height: 100dvh; border-radius: 0; box-shadow: none; }
+@media (max-width: 700px) { .lightbox { width: 100vw; height: 100dvh; border-radius: 0; } }
+.lb-stage { position: absolute; inset: 0; overflow: hidden; cursor: zoom-in; touch-action: none; }
+.lb-stage.zoomed { cursor: grab; }
+.lb-stage img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; user-select: none; -webkit-user-drag: none; }
+.lb-count { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); left: 50%; transform: translateX(-50%); font-family: var(--font-label); color: var(--parchment-2); letter-spacing: .08em; background: rgba(20,12,6,.6); padding: 2px 10px; border-radius: 999px; pointer-events: none; }
+.lb-tools { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); right: max(12px, env(safe-area-inset-right, 0px)); display: flex; gap: 8px; z-index: 3; }
+.lb-btn { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--gold); background: rgba(20,12,6,.8); color: var(--gold-hi); font-size: 1.25rem; line-height: 1; cursor: pointer; }
+.lb-btn:hover { background: var(--gold); color: var(--ink); }
+.lightbox .snav { z-index: 3; }
+.lb-cap { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); transform: translateX(-50%); max-width: min(960px, calc(100% - 32px));
+  padding: 12px 22px; border-radius: 10px; background: rgba(10,6,3,.9); color: var(--parchment); font-size: 1.22rem; line-height: 1.4; text-align: center; z-index: 2; pointer-events: none; }
+.lightbox .snav, .lb-tools, .lb-count { transition: opacity .25s ease; }
+@media (hover: hover) { .lightbox.idle .snav, .lightbox.idle .lb-tools, .lightbox.idle .lb-count { opacity: 0; pointer-events: none; } .lightbox.idle .lb-stage { cursor: none; } }
+.people { margin-top: 32px; }
+.people-find { width: 100%; max-width: 340px; margin: 0 0 12px; padding: 8px 12px; border-radius: 8px; font: inherit;
+  border: 1px solid var(--wood-line); background: rgba(0,0,0,.25); color: var(--parchment); }
+.people-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, auto); grid-auto-columns: 250px; gap: 10px;
+  overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 10px; scroll-snap-type: x proximity; }
+.people-grid > .person { scroll-snap-align: start; }
+@media (max-width: 700px) { .people-grid { grid-template-rows: repeat(2, auto); grid-auto-columns: 78%; } }
+.person { display: grid; grid-template-columns: 10px 1fr; gap: 10px; text-align: left; padding: 10px 12px; border-radius: 10px; cursor: pointer;
+  background: linear-gradient(180deg, var(--parchment), var(--parchment-2)); color: var(--ink); border: 2px solid #8d7650; font: inherit; }
+.person:hover, .person:focus-visible { border-color: var(--gold); }
+.person .bar { border-radius: 4px; background: var(--cls, #999); }
+.person .n { font-weight: 700; }
+.person .d { font-size: .85rem; color: var(--ink-soft); }
+.foot { margin-top: 40px; text-align: center; color: var(--text-dim); font-size: .85rem; }
+
+/* Views: Adventures | World PvP */
+.views { display: flex; gap: 0; margin-top: 26px; border-bottom: 2px solid var(--wood-line); }
+.views button { border: 0; background: none; cursor: pointer; padding: 10px 22px 12px; font: 700 1.35rem var(--font-display); color: var(--text-dim);
+  border-bottom: 3px solid transparent; margin-bottom: -2px; display: inline-flex; gap: 10px; align-items: center; }
+.views button[aria-selected="true"] { color: var(--gold-hi); border-bottom-color: var(--gold); }
+.views button:hover { color: var(--parchment); }
+.views .cnt { font: 600 .8rem var(--font-label); letter-spacing: .05em; padding: 1px 8px; border-radius: 999px; background: rgba(0,0,0,.35); color: var(--text-dim); }
+
+/* World PvP */
+:root { --win: #5fbf5a; --loss: #d9534a; --trade: #d9a441; --none: #8d7f6a; }
+.pvp-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.stat { padding: 14px 16px; border-radius: 12px; background: linear-gradient(180deg, #3a271b, #24170f); border: 1px solid var(--wood-line);
+  box-shadow: inset 0 1px 0 rgba(246,213,126,.08); }
+.stat .v { font: 800 2.3rem/1 var(--font-display); color: var(--gold-hi); font-variant-numeric: tabular-nums; }
+.stat .v.win { color: var(--win); } .stat .v.loss { color: var(--loss); }
+.stat .k { margin-top: 6px; }
+.stat .s { font-size: .8rem; color: var(--text-dim); margin-top: 2px; }
+.pvp-hl { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+.hl { padding: 12px 16px; border-radius: 12px; background: linear-gradient(180deg, var(--parchment), var(--parchment-2)); color: var(--ink); border: 2px solid #8d7650; }
+.hl .label { color: var(--ink-soft); }
+.hl .who { font: 700 1.25rem/1.15 var(--font-display); margin-top: 2px; }
+.hl .d { font-size: .85rem; color: var(--ink-soft); }
+.pvp-chart { margin-top: 12px; padding: 12px 14px 6px; border-radius: 12px; background: rgba(0,0,0,.22); border: 1px solid var(--wood-line); }
+.pvp-chart svg { display: block; width: 100%; height: auto; }
+.pvp-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 18px 0 6px; }
+.pvp-tools .people-find { margin: 0; }
+.seg { display: inline-flex; border: 1px solid var(--wood-line); border-radius: 999px; overflow: hidden; background: rgba(0,0,0,.25); }
+.seg button { border: 0; background: none; padding: 6px 14px; cursor: pointer; font-family: var(--font-label); letter-spacing: .05em; color: var(--text); }
+.seg button + button { border-left: 1px solid var(--wood-line); }
+.seg button[aria-pressed="true"] { background: var(--gold); color: var(--ink); }
+.seg .seg-n { margin-left: 6px; opacity: .7; font-size: .85em; }
+.seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; } .seg button { white-space: nowrap; flex: none; }
+@media (max-width: 520px) { .seg button { padding: 6px 10px; } }
+.night { margin-top: 26px; }
+.night-h { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; }
+.night-h h4 { margin: 0; font: 700 1.4rem var(--font-display); color: var(--parchment); }
+.strip-time { position: relative; height: 34px; margin: 10px 4px 12px; }
+.strip-time .line { position: absolute; left: 0; right: 0; top: 16px; height: 2px; background: var(--wood-line); }
+.strip-time .mk { position: absolute; top: 9px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; border: 2px solid #1a120c; cursor: pointer; padding: 0; }
+.strip-time .mk:hover, .strip-time .mk:focus-visible { transform: scale(1.3); }
+.strip-time .tk { position: absolute; top: 26px; font: .7rem var(--font-label); color: var(--text-dim); transform: translateX(-50%); white-space: nowrap; }
+.encs { display: grid; gap: 10px; }
+.enc-pics { display: flex; gap: 8px; padding: 10px 12px 10px 0; align-items: center; max-width: calc(2 * 176px + 8px + 12px); overflow-x: auto; scrollbar-width: thin; scrollbar-color: #8d7650 transparent; }
+.enc-pic { position: relative; padding: 0; border: 2px solid #8d7650; border-radius: 8px; overflow: hidden; cursor: zoom-in; background: #000; width: 176px; aspect-ratio: 16 / 9; flex: none; }
+.enc-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.enc-pic span { position: absolute; right: 4px; bottom: 4px; font: 600 .7rem var(--font-label); color: var(--parchment); background: rgba(10,6,3,.75); padding: 0 6px; border-radius: 999px; }
+.enc-pic:hover { border-color: var(--gold); }
+.enc:has(.enc-pics) { grid-template-columns: 6px minmax(0, 1fr) auto; }
+@media (max-width: 640px) { .enc:has(.enc-pics) { grid-template-columns: 6px minmax(0, 1fr); } .enc-pics { grid-column: 2; padding: 0 12px 12px; overflow-x: auto; } .enc-pic { width: 160px; } }
+.enc { display: grid; grid-template-columns: 6px minmax(0, 1fr); border-radius: 10px; overflow: hidden; color: var(--ink);
+  background: linear-gradient(180deg, var(--parchment), var(--parchment-2)); border: 1px solid #8d7650; scroll-margin-top: 20px; }
+.enc.flash { box-shadow: 0 0 0 3px var(--gold-hi); }
+.enc .rs { background: var(--res); }
+.enc .bd { padding: 10px 14px; display: grid; gap: 8px; min-width: 0; }
+.enc .top { display: grid; grid-template-columns: 8.2rem 3.4rem 3.2rem minmax(0, 1fr); gap: 0 10px; align-items: baseline; }
+.enc .top > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.enc .odds { justify-self: start; }
+@media (max-width: 520px) { .enc .top { grid-template-columns: 7rem 3rem 2.8rem; } .enc .top .where { grid-column: 1 / -1; } }
+.enc .tm { font: 700 1.05rem var(--font-display); text-align: left; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.enc .res { font: 800 1.2rem var(--font-display); color: var(--res); text-shadow: 0 1px 0 rgba(0,0,0,.25); }
+.enc .odds { font: 700 .8rem var(--font-label); letter-spacing: .06em; padding: 1px 8px; border-radius: 999px; background: rgba(43,29,18,.12); }
+.enc .where { font-size: .85rem; color: var(--ink-soft); }
+.foes { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; scrollbar-color: #8d7650 transparent; }
+.foe { flex: none; }
+.foe { display: inline-grid; grid-template-columns: 4px auto; gap: 8px; align-items: center; padding: 4px 10px 4px 4px; border-radius: 8px;
+  background: rgba(255,255,255,.45); border: 1px solid rgba(43,29,18,.15); }
+.foe .bar { align-self: stretch; border-radius: 3px; background: var(--cls); }
+.foe .n { font-weight: 700; } .foe .n.dead { text-decoration: line-through; text-decoration-color: rgba(138,28,28,.7); text-decoration-thickness: 2px; }
+.foe .d { font-size: .78rem; color: var(--ink-soft); }
+.enc .facts2 { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .85rem; color: var(--ink-soft); }
+.enc .facts2 b { color: var(--ink); font-weight: 600; }
+.pvp-map { margin-top: 12px; }
+.pvp-map .pin circle.dot { stroke: #2b1d12; stroke-width: 2; }
+.det-btn { border: 1px solid #8d7650; background: rgba(255,255,255,.45); color: var(--ink); border-radius: 999px; padding: 2px 12px; cursor: pointer; font-family: var(--font-label); letter-spacing: .04em; }
+.det-btn:hover { background: #7a3d12; color: var(--parchment); border-color: #7a3d12; }
+.det-foe { display: grid; gap: 8px; }
+.det-h { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.det-h .bar { width: 10px; height: 18px; border-radius: 3px; background: var(--cls); align-self: center; }
+.det-h b { font: 700 1.25rem var(--font-display); }
+.det-kind { margin-top: 10px; display: grid; gap: 4px; }
+.spells { display: grid; gap: 3px; }
+.sp { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr) auto 3em; gap: 8px; align-items: center; font-size: .88rem; }
+.sp-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-bar { height: 10px; border-radius: 5px; background: rgba(43,29,18,.12); overflow: hidden; }
+.sp-bar i { display: block; height: 100%; background: #7a3d12; border-radius: 5px; }
+.sp-v { font-variant-numeric: tabular-nums; font-weight: 600; } .sp-p { color: var(--ink-soft); text-align: right; font-size: .8rem; }
+.rivals { display: grid; gap: 6px; max-height: 420px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #8d7650 transparent; }
+.rival { display: grid; grid-template-columns: 6px minmax(0, 1fr) 4.2rem minmax(0, 15rem); gap: 10px; align-items: center; padding: 6px 12px 6px 6px; border-radius: 8px;
+  background: linear-gradient(180deg, var(--parchment), var(--parchment-2)); color: var(--ink); border: 1px solid #8d7650; }
+.rival .bar { align-self: stretch; border-radius: 3px; background: var(--cls); }
+.rv-n { display: grid; min-width: 0; } .rv-n b, .rv-n .d { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rv-n .d { font-size: .8rem; color: var(--ink-soft); }
+.rv-s { font: 800 1.5rem var(--font-display); font-variant-numeric: tabular-nums; text-align: center; text-shadow: 0 1px 0 rgba(0,0,0,.2); }
+.rv-t { font-size: .82rem; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 560px) { .rival { grid-template-columns: 6px minmax(0, 1fr) 3.6rem; } .rv-t { grid-column: 2 / -1; } }
+.pvp-gs { margin: 10px 2px 0; font-size: .78rem; }
+.pvp-note { margin-top: 14px; font-size: .85rem; color: var(--text-dim); }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><h1>WoW Journal</h1><span class="label">world of warcraft: forever</span></div>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" id="lang-en" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" id="lang-tr" data-lang="tr" aria-pressed="false">TR</button>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Characters"></nav>
+  <section class="hero" id="hero"></section>
+  <nav class="views" id="views" role="tablist" aria-label="Views"></nav>
+  <div id="pvp" hidden></div>
+  <div id="adv">
+  <section class="block" aria-labelledby="deck-h">
+    <div class="panel-title"><h3 id="deck-h" data-t="deck"></h3><span class="label" id="deck-count"></span></div>
+    <div id="deck"></div>
+  </section>
+  <section class="block" aria-labelledby="map-h">
+    <div class="panel-title"><h3 id="map-h" data-t="map"></h3><span class="label" id="map-count"></span></div>
+    <div class="map" id="map"></div>
+    <div class="map-legend label" id="legend"></div>
+  </section>
+  <section class="people" aria-labelledby="people-h" id="people-sec" hidden>
+    <div class="panel-title"><h3 id="people-h" data-t="people"></h3><span class="label" id="people-count"></span></div>
+    <input class="people-find" id="people-find" type="search" autocomplete="off">
+    <div class="people-grid" id="people"></div>
+  </section>
+  </div>
+  <p class="foot" id="foot"></p>
+</div>
+<div class="overlay" id="overlay" hidden></div>
+<div class="modal" id="modal" hidden></div>
+
+<script>
+(() => {
+  const T = {
+    en: { map: "Map of Azeroth", deck: "Chronicle", moments: n => n === 1 ? "1 adventure" : n + " adventures",
+      emptyH: "The first page is still blank", emptyP: name => `${name}'s journey is about to be written. Each adventure becomes a painted scene here and a pin on the map.`,
+      level: "Level", date: "Date", place: "Place", activity: "Activity", what: "What happened", story: "From the journal", party: "Companions",
+      lore: "Lore of the place", bosses: "Notable foes", loot: "Loot", sources: "Sources", shots: "Screenshots", links: "Further reading",
+      rarity: { common: "common", rare: "rare", epic: "epic", legendary: "legendary" }, close: "Close", profile: "RP profile",
+      noProfile: "No roleplay profile was shared.", noProfileShort: "no RP profile", seenWith: "Adventures together", currently: "Currently", about: "About",
+      appearance: "Appearance", personality: "Personality", history: "History", built: "Last updated", levels: "levels",
+      people: "People met", viewSize: "Picture size", view_list: "List", view_2: "Large", view_3: "Medium", view_5: "Small", captions: "Show/hide captions", edit: "Edit pictures and captions", editText: "Edit text and details", title: "Title", flavor: "Short line", time: "Time", rarityL: "Rarity", placeNames: "Place names", partyL: "People: role and note", role: "Role", note: "Note", txtHint: "Changes show on the page right away; Claude copies them into the journal folder later.", addPic: "+ Add picture", remove: "Remove", removeAsk: "Remove this picture?", yes: "Yes, remove", no: "No", uploading: "Uploading…", addFail: "Could not add the picture.", save: "Save", cancel: "Cancel", saved: "Saved.", saveFail: "Could not save.", up: "Move up", down: "Move down", drag: "Drag to reorder", scene: "Scene", scenes: "Scenes", sceneSources: "Pictures", prev: "Previous", next: "Next", zoomIn: "Zoom in", zoomOut: "Zoom out", zoomFit: "Fit to screen", fullscreen: "Full screen", find: "Find someone…", together: n => n === 1 ? "1 adventure together" : n + " adventures together",
+      screenshotArt: "Picture: in-game screenshot", loading: "Opening the journal…", failed: "The journal data could not be loaded." },
+    tr: { map: "Azeroth Haritası", deck: "Kronik", moments: n => n + " macera",
+      emptyH: "İlk sayfa henüz boş", emptyP: name => `${name}'in yolculuğu yazılmak üzere. Her macera burada bir sahne, haritada bir iğne olacak.`,
+      level: "Seviye", date: "Tarih", place: "Yer", activity: "Aktivite", what: "Ne oldu", story: "Günlükten", party: "Yol arkadaşları",
+      lore: "Mekânın hikâyesi", bosses: "Öne çıkan düşmanlar", loot: "Ganimet", sources: "Kaynaklar", shots: "Ekran görüntüleri", links: "Okumalık",
+      rarity: { common: "sıradan", rare: "nadir", epic: "destansı", legendary: "efsanevi" }, close: "Kapat", profile: "RP profili",
+      noProfile: "Paylaşılmış bir RP profili yok.", noProfileShort: "RP profili yok", seenWith: "Birlikte yaşanan maceralar", currently: "Şu anda", about: "Hakkında",
+      appearance: "Görünüş", personality: "Kişilik", history: "Geçmiş", built: "Son güncelleme", levels: "seviye",
+      people: "Tanıştıklarım", viewSize: "Resim boyutu", view_list: "Liste", view_2: "Büyük", view_3: "Orta", view_5: "Küçük", captions: "Açıklamaları göster/gizle", edit: "Resimleri ve açıklamaları düzenle", editText: "Metni ve bilgileri düzenle", title: "Başlık", flavor: "Kısa cümle", time: "Saat", rarityL: "Nadirlik", placeNames: "Yer adları", partyL: "Kişiler: rol ve not", role: "Rol", note: "Not", txtHint: "Değişiklikler sayfada hemen görünür; Claude sonra günlük klasörüne işler.", addPic: "+ Resim ekle", remove: "Çıkar", removeAsk: "Bu resim çıkarılsın mı?", yes: "Evet, çıkar", no: "Hayır", uploading: "Yükleniyor…", addFail: "Resim eklenemedi.", save: "Kaydet", cancel: "Vazgeç", saved: "Kaydedildi.", saveFail: "Kaydedilemedi.", up: "Yukarı", down: "Aşağı", drag: "Sürükleyip sırala", scene: "Sahne", scenes: "Sahneler", sceneSources: "Resimler", prev: "Önceki", next: "Sonraki", zoomIn: "Yakınlaştır", zoomOut: "Uzaklaştır", zoomFit: "Ekrana sığdır", fullscreen: "Tam ekran", find: "Birini ara…", together: n => n + " ortak macera",
+      screenshotArt: "Görsel: oyun içi ekran görüntüsü", loading: "Günlük açılıyor…", failed: "Günlük verisi yüklenemedi." }
+  };
+  const ACT = { en: { dungeon: "Dungeon", raid: "Raid", battleground: "Battleground", quest: "Questing", "world-pvp": "World PvP", rp: "Roleplay",
+      exploration: "Exploration", milestone: "Milestone", profession: "Profession", social: "Social" },
+    tr: { dungeon: "Zindan", raid: "Raid", battleground: "Savaş alanı", quest: "Görev", "world-pvp": "Açık dünya PvP", rp: "Rol yapma",
+      exploration: "Keşif", milestone: "Dönüm noktası", profession: "Meslek", social: "Sosyal" } };
+  const CLASS = { druid: "#FF7C0A", hunter: "#AAD372", mage: "#3FC7EB", paladin: "#F48CBA", priest: "#FFFFFF", rogue: "#FFF468",
+    shaman: "#0070DD", warlock: "#8788EE", warrior: "#C69B6D" };
+  const GEM = { common: "var(--common)", rare: "var(--rare)", epic: "var(--epic)", legendary: "var(--legendary)" };
+
+  let lang = "en", data = null, current = null, sceneKeys = null, db = null, canEdit = false;
+  const editDocs = {};  // the saved edits document of each adventure, so one kind of save keeps the other
+  // Edits made on the page (order + captions of an adventure's screenshots) live in the artifact's
+  // database under edits/<entry-id>; Claude copies them back into the project folder later.
+  // All pictures of an adventure in one list: the made pictures (scenes) and the screenshots, in the
+  // order the owner set (pictures_order, a list of file keys), else scenes first.
+  function picsOf(e) {
+    const sc = (e.scenes || []).filter(s => safeUrl(s.url)).map(s => ({ key: s.file || s.url, url: safeUrl(s.url), caption: s.caption, place: s.place, scene: true, ref: s }));
+    const sh = (e.sources && e.sources.screenshots || []).filter(s => safeUrl(s.url)).map(s => ({ key: s.file, url: safeUrl(s.url), caption: s.caption, ref: s }));
+    const gone = new Set(e.pictures_removed || []);
+    let all = [...sc, ...sh].filter((p, i, a) => a.findIndex(q => q.url === p.url) === i && !gone.has(p.key));
+    if (Array.isArray(e.pictures_order)) {
+      const by = Object.fromEntries(all.map(p => [p.key, p]));
+      // Pictures the saved order doesn't know yet: new made pictures go first, new screenshots last.
+      const out = e.pictures_order.map(k => by[k]).filter(Boolean);
+      all = [...all.filter(p => p.scene && !out.includes(p)), ...out, ...all.filter(p => !p.scene && !out.includes(p))];
+    }
+    return all;
+  }
+  function applyEdits(e, ed) {
+    if (!ed) return;
+    if (Array.isArray(ed.order)) e.pictures_order = ed.order.filter(k => typeof k === "string");
+    if (Array.isArray(ed.removed)) e.pictures_removed = ed.removed.filter(k => typeof k === "string");
+    // Pictures added on the page: uploaded to the artifact's own store, shown like screenshots.
+    e.sources = e.sources || {}; e.sources.screenshots = (e.sources.screenshots || []).filter(s => !String(s.file).startsWith("asset:"));
+    for (const a of Array.isArray(ed.added) ? ed.added : []) if (a && typeof a.id === "string" && /^[0-9a-f]{32}$/.test(a.id))
+      e.sources.screenshots.push({ file: "asset:" + a.id, url: "/_blob/" + a.id, added: true });
+    const by = {};
+    (e.scenes || []).forEach(s => { if (s.file) by[s.file] = s; });
+    (e.sources && e.sources.screenshots || []).forEach(s => { if (s.file) by[s.file] = s; });
+    for (const [f, c] of Object.entries(ed.captions || {})) if (by[f] && c && typeof c === "object") by[f].caption = { ...(by[f].caption || {}), ...Object.fromEntries(Object.entries(c).filter(([k, v]) => (k === "en" || k === "tr") && typeof v === "string")) };
+    applyText(e, ed.text);
+  }
+  // Text edits (title, short line, what happened, story, date, time, level, rarity, activity, place
+  // names, people's role and note) live in the same database document under "text".
+  const TXT2 = ["title", "flavor", "situation", "story"];
+  const bi = v => v && typeof v === "object" ? Object.fromEntries(["en", "tr"].filter(k => typeof v[k] === "string").map(k => [k, v[k]])) : null;
+  function applyText(e, x) {
+    if (!x || typeof x !== "object") return;
+    for (const k of TXT2) { const v = bi(x[k]); if (v) e[k] = { ...(e[k] || {}), ...v }; }
+    if (typeof x.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x.date)) e.date = x.date;
+    if (typeof x.time === "string") e.time = x.time;
+    if (x.level === null || (Number.isInteger(x.level) && x.level > 0 && x.level <= 60)) e.level = x.level;
+    if (GEM[x.rarity]) e.rarity = x.rarity;
+    if (ACT.en[x.activity]) e.activity = x.activity;
+    if (Array.isArray(x.places)) {
+      const all = [e.place, ...(e.places || [])];
+      x.places.forEach((n, i) => { if (typeof n === "string" && n.trim() && all[i]) all[i].name = n.trim(); });
+    }
+    if (x.party && typeof x.party === "object") for (const p of e.party || []) {
+      const q = x.party[p.name]; if (!q || typeof q !== "object") continue;
+      if (typeof q.role === "string") p.role = q.role;
+      const m = bi(q.mood); if (m) p.mood = { ...(p.mood || {}), ...m };
+    }
+  }
+  function editText(e) {
+    const f = {}, field = (label, ...kids) => el("div", { class: "tx-field" }, el("span", { class: "label" }, label), ...kids);
+    const pair = (k, long) => {
+      const box = l => { const a = el(long ? "textarea" : "input", { class: long ? "long" : null, "aria-label": `${t(k) || k} ${l.toUpperCase()}` }); a.value = (e[k] || {})[l] || ""; return a; };
+      f[k] = { en: box("en"), tr: box("tr") };
+      return el("div", { class: "tx-pair" }, el("label", { class: "tx-lang" }, el("small", null, "English"), f[k].en), el("label", { class: "tx-lang" }, el("small", null, "Türkçe"), f[k].tr));
+    };
+    const inp = (v, attrs) => { const a = el("input", attrs); a.value = v == null ? "" : v; return a; };
+    const sel = (opts, v) => { const s = el("select", null, opts.map(([k, n]) => el("option", { value: k }, n))); s.value = v || opts[0][0]; return s; };
+    f.date = inp(e.date, { type: "date" }); f.time = inp(e.time, { type: "time" }); f.level = inp(e.level, { type: "number", min: "1", max: "60" });
+    f.rarity = sel(Object.keys(GEM).map(k => [k, T[lang].rarity[k]]), e.rarity);
+    f.activity = sel(Object.keys(ACT[lang]).map(k => [k, ACT[lang][k]]), e.activity);
+    const allPlaces = [e.place, ...(e.places || [])].filter(Boolean);
+    f.places = allPlaces.map(p => inp(p.name, { "aria-label": t("place") }));
+    f.party = (e.party || []).map(p => {
+      const role = inp(p.role, { "aria-label": t("role"), placeholder: t("role") });
+      const en = inp((p.mood || {}).en, { "aria-label": t("note") + " EN", placeholder: t("note") + " (English)" });
+      const tr = inp((p.mood || {}).tr, { "aria-label": t("note") + " TR", placeholder: t("note") + " (Türkçe)" });
+      return { p, role, en, tr };
+    });
+    const msg = el("span", { class: "label" });
+    const save = el("button", { type: "button", class: "ed-save", onclick: async () => {
+      const x = Object.fromEntries(TXT2.map(k => [k, { en: f[k].en.value, tr: f[k].tr.value }]));
+      x.date = f.date.value || e.date; x.time = f.time.value; x.level = f.level.value ? Math.round(+f.level.value) : null;
+      x.rarity = f.rarity.value; x.activity = f.activity.value; x.places = f.places.map(i => i.value);
+      x.party = Object.fromEntries(f.party.map(r => [r.p.name, { role: r.role.value, mood: { en: r.en.value, tr: r.tr.value } }]));
+      const ed = { ...(editDocs[e.id] || {}), text: x, updated: new Date().toISOString() };
+      save.disabled = true;
+      try { await db.doc("edits/" + e.id).set(ed); editDocs[e.id] = ed; applyText(e, x); renderCharacter(); openEntry(e.id); }
+      catch (err) { msg.textContent = t("saveFail"); save.disabled = false; }
+    } }, t("save"));
+    const form = el("div", { class: "tx-form" },
+      el("h3", null, "✎ " + t("editText")), el("p", { class: "label", style: "margin:0" }, t("txtHint")),
+      field(t("title"), pair("title")), field(t("flavor"), pair("flavor")),
+      el("div", { class: "tx-row" }, field(t("date"), f.date), field(t("time"), f.time), field(t("level"), f.level), field(t("rarityL"), f.rarity), field(t("activity"), f.activity)),
+      allPlaces.length ? field(t("placeNames"), el("div", { class: "tx-row" }, f.places)) : null,
+      field(t("what"), pair("situation", true)), field(t("story"), pair("story", true)),
+      f.party.length ? field(t("partyL"), f.party.map(r => el("div", { class: "tx-member" }, el("b", null, r.p.name + (r.p.is_me ? " ★" : "")),
+        el("div", { class: "tx-row" }, r.role), el("div", { class: "tx-pair" }, r.en, r.tr)))) : null,
+      el("div", { class: "tx-bar" }, save, el("button", { type: "button", class: "ed-cancel", onclick: () => openEntry(e.id) }, t("cancel")), msg));
+    const page = document.querySelector("#overlay .page");
+    page.replaceChildren(form); page.style.gridTemplateColumns = "1fr"; page.scrollIntoView({ block: "start" });
+  }
+  function editSources(e) {
+    const rows = picsOf(e).map(x => ({ x, en: (x.caption || {}).en || "", tr: (x.caption || {}).tr || "" }));
+    const sec = el("section", { class: "ed" }, el("span", { class: "label" }, t("edit")));
+    const list = el("div", { class: "ed-list", "data-view": picView }), msg = el("span", { class: "label" });
+    sec.append(viewSwitch(() => [list]));
+    const draw = () => list.replaceChildren(...rows.map((r, k) => {
+      const ta = el("textarea", { "aria-label": t("edit") }); ta.value = lang === "tr" ? r.tr : r.en;
+      ta.addEventListener("input", () => { if (lang === "tr") r.tr = ta.value; else r.en = ta.value; });
+      // Drag a row by its picture or handle to a new place; the arrows stay for keyboard and touch.
+      const row = el("div", { class: "ed-row", "data-k": k },
+        el("span", { class: "ed-grip", title: t("drag") }, "\u2807"), el("img", { src: safeUrl(r.x.url), alt: "", draggable: "false" }), ta,
+        el("div", { class: "ed-move" }, el("button", { type: "button", class: "ed-del", "aria-label": t("remove"), title: t("remove"), onclick: () => askRemove(row, k) }, "\u2715"),
+          el("button", { type: "button", "aria-label": t("up"), onclick: () => { if (k > 0) { [rows[k - 1], rows[k]] = [rows[k], rows[k - 1]]; draw(); } } }, "\u25B2"),
+          el("button", { type: "button", "aria-label": t("down"), onclick: () => { if (k < rows.length - 1) { [rows[k + 1], rows[k]] = [rows[k], rows[k + 1]]; draw(); } } }, "\u25BC")));
+      // Pointer-based dragging (not the browser's drag and drop) so the mouse wheel keeps scrolling while
+      // a picture is held; holding it near the top or bottom edge scrolls by itself too.
+      row.addEventListener("pointerdown", ev => {
+        if (ev.button !== 0 || ev.target.closest("textarea, button, .ed-ask")) return;
+        ev.preventDefault(); drag = { from: k, row, x: ev.clientX, y: ev.clientY, x0: ev.clientX, y0: ev.clientY, on: false, over: null }; row.setPointerCapture(ev.pointerId);
+      });
+      row.addEventListener("pointermove", ev => {
+        if (!drag || drag.row !== row) return;
+        drag.x = ev.clientX; drag.y = ev.clientY;
+        if (!drag.on && Math.hypot(ev.clientX - drag.x0, ev.clientY - drag.y0) < 5) return;
+        if (!drag.on) { drag.on = true; row.classList.add("dragging"); list.classList.add("sorting"); autoScroll(); }
+        hover();
+      });
+      const finish = () => {
+        if (!drag || drag.row !== row) return;
+        const d = drag; drag = null; row.classList.remove("dragging"); list.classList.remove("sorting");
+        list.querySelectorAll(".over").forEach(n => n.classList.remove("over"));
+        if (d.on && d.over != null && d.over !== d.from) { const [m] = rows.splice(d.from, 1); rows.splice(d.over, 0, m); draw(); }
+        else if (!d.on) lightbox(safeUrl(r.x.url), rows.map(q => ({ u: safeUrl(q.x.url), cap: lang === "tr" ? q.tr : q.en })));  // a click (no drag) opens the picture
+      };
+      row.addEventListener("pointerup", finish); row.addEventListener("pointercancel", finish);
+      return row;
+    }));
+    // Removing asks first, inside the row (the page cannot show the browser's own confirm box).
+    const askRemove = (row, k) => {
+      if (row.querySelector(".ed-ask")) return;
+      const ask = el("div", { class: "ed-ask", role: "alertdialog" }, el("span", null, t("removeAsk")),
+        el("button", { type: "button", class: "ed-yes", onclick: () => { rows.splice(k, 1); draw(); } }, t("yes")),
+        el("button", { type: "button", onclick: () => ask.remove() }, t("no")));
+      row.append(ask); ask.querySelector(".ed-yes").focus();
+    };
+    let drag = null;
+    const hover = () => {
+      if (!drag) return;
+      const hit = document.elementsFromPoint(drag.x, drag.y).find(n => n.classList && n.classList.contains("ed-row") && n !== drag.row);
+      list.querySelectorAll(".over").forEach(n => { if (n !== hit) n.classList.remove("over"); });
+      if (hit) { hit.classList.add("over"); drag.over = +hit.dataset.k; }
+    };
+    const autoScroll = () => {
+      if (!drag || !drag.on) return;
+      const ov = $("overlay"), edge = 90, y = drag.y, h = window.innerHeight;
+      const v = y < edge ? -Math.ceil((edge - y) / 6) : y > h - edge ? Math.ceil((y - (h - edge)) / 6) : 0;
+      if (v) { ov.scrollTop += v; hover(); }
+      requestAnimationFrame(autoScroll);
+    };
+    list.addEventListener("wheel", () => requestAnimationFrame(hover), { passive: true });
+    draw();
+    // Add pictures: uploaded to the artifact's store (owner / editors only), saved with the edits.
+    const pick = el("input", { type: "file", accept: "image/*", multiple: "", hidden: "" });
+    const add = el("button", { type: "button", class: "ed-cancel", onclick: () => pick.click() }, t("addPic"));
+    pick.addEventListener("change", async () => {
+      const assets = await claude.use("assets");
+      if (!assets) { msg.textContent = t("addFail"); return; }
+      add.disabled = true; msg.textContent = t("uploading");
+      try {
+        for (const f of pick.files) {
+          const a = await assets.upload(f);
+          rows.push({ x: { key: "asset:" + a.id, url: "/_blob/" + a.id }, en: "", tr: "" });
+        }
+        msg.textContent = ""; draw();
+      } catch (err) { msg.textContent = t("addFail"); }
+      add.disabled = false; pick.value = "";
+    });
+    const save = el("button", { type: "button", class: "ed-save", onclick: async () => {
+      const keep = new Set(rows.map(r => r.x.key));
+      const removed = [...new Set([...(e.pictures_removed || []), ...picsOf(e).map(x => x.key)])].filter(k => !keep.has(k) && !k.startsWith("asset:"));
+      const added = rows.filter(r => r.x.key.startsWith("asset:")).map(r => ({ id: r.x.key.slice(6) }));
+      const ed = { ...(editDocs[e.id] || {}), order: rows.map(r => r.x.key), captions: Object.fromEntries(rows.map(r => [r.x.key, { en: r.en, tr: r.tr }])), removed, added, updated: new Date().toISOString() };
+      save.disabled = true;
+      try { await db.doc("edits/" + e.id).set(ed); editDocs[e.id] = ed; applyEdits(e, ed); msg.textContent = t("saved"); openEntry(e.id); }
+      catch (err) { msg.textContent = t("saveFail"); save.disabled = false; }
+    } }, t("save"));
+    sec.append(list, pick, el("div", { style: "display:flex;gap:10px;align-items:center;flex-wrap:wrap" }, save, add, el("button", { type: "button", class: "ed-cancel", onclick: () => openEntry(e.id) }, t("cancel")), msg));
+    const src = [...document.querySelectorAll("#overlay .main-col > section")].pop(); src.replaceWith(sec); sec.scrollIntoView({ block: "start" });
+  }
+  try { const l = localStorage.getItem("wowj-lang"); if (l === "tr" || l === "en") lang = l; } catch (e) {}
+
+  const $ = id => document.getElementById(id);
+  function el(tag, attrs, ...kids) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k === "class") n.className = v; else if (k === "style") n.setAttribute("style", v);
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of kids.flat()) if (c != null && c !== false) n.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    return n;
+  }
+  const svg = (tag, attrs, ...kids) => { const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [k, v] of Object.entries(attrs || {})) if (v != null) n.setAttribute(k, v); for (const c of kids.flat()) if (c) n.append(c); return n; };
+  const tx = v => v == null ? "" : typeof v === "string" ? v : (v[lang] || v.en || v.tr || "");
+  const t = k => T[lang][k];
+  const safeUrl = u => typeof u === "string" && (u.startsWith("https://") || u.startsWith("/_blob/")) ? u : null;
+  const clsColor = c => CLASS[String(c || "").toLowerCase()] || "#b9a27a";
+  const fmtDate = d => { try { return new Date(d + "T12:00:00").toLocaleDateString(lang === "tr" ? "tr-TR" : "en-GB", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return d; } };
+  // An adventure can span several days, levels and places: date..date_end, level..level_end, place + places.
+  const dateText = e => {
+    if (!e.date_end || e.date_end === e.date) return fmtDate(e.date);
+    try {
+      const a = new Date(e.date + "T12:00:00"), b = new Date(e.date_end + "T12:00:00"), loc = lang === "tr" ? "tr-TR" : "en-GB";
+      const sameM = a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
+      return sameM ? `${a.getDate()}\u2013${b.toLocaleDateString(loc, { day: "numeric", month: "long", year: "numeric" })}`
+                   : `${a.toLocaleDateString(loc, { day: "numeric", month: "long" })} \u2013 ${b.toLocaleDateString(loc, { day: "numeric", month: "long", year: "numeric" })}`;
+    } catch (err) { return `${e.date} \u2013 ${e.date_end}`; }
+  };
+  const lvlText = e => e.level == null ? "?" : (e.level_end && e.level_end !== e.level ? `${e.level}\u2013${e.level_end}` : String(e.level));
+  const placeNames = e => { const all = [e.place, ...(e.places || [])].filter(p => p && p.name).map(p => p.name); return all.filter((n, i) => all.indexOf(n) === i); };
+  // Picture size switch (list / 2 / 3 / 5 per row), remembered per viewer.
+  const VIEWS = [["list", "\u2630"], ["2", "\u25A6"], ["3", "\u25A6"], ["5", "\u25A6"]];
+  let picView = "3"; try { const v = localStorage.getItem("wowj-view"); if (VIEWS.some(x => x[0] === v)) picView = v; } catch (err) {}
+  function viewSwitch(targets) {
+    const apply = () => targets().forEach(n => { n.dataset.view = picView; });
+    const ctl = el("div", { class: "view-switch", role: "group", "aria-label": t("viewSize") }, VIEWS.map(([v, icon]) =>
+      el("button", { type: "button", "aria-pressed": v === picView, title: t("view_" + v), onclick: ev => {
+        picView = v; try { localStorage.setItem("wowj-view", v); } catch (err) {}
+        ev.currentTarget.parentNode.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === ev.currentTarget)); apply(); } },
+        el("span", { class: "vs-ico" }, icon), el("span", { class: "vs-t" }, t("view_" + v)))));
+    requestAnimationFrame(apply);
+    return ctl;
+  }
+  const paras = s => tx(s).split(/\n\s*\n/).filter(Boolean).map(p => el("p", null, p.trim()));
+
+  function applyStatic() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-t]").forEach(n => n.textContent = t(n.dataset.t));
+    $("lang-en").setAttribute("aria-pressed", lang === "en"); $("lang-tr").setAttribute("aria-pressed", lang === "tr");
+  }
+  function coin(ch, big) {
+    const c = el("span", { class: "coin", style: `--cls:${ch.color || clsColor(ch.class)}` });
+    const u = safeUrl(ch.portrait_url) || safeUrl(ch.sheet_url);
+    if (u) c.append(el("img", { src: u, alt: "" })); else c.append((ch.name || "?")[0]);
+    return c;
+  }
+  const entriesOf = slug => data.entries.filter(e => e.character === slug);
+
+  function renderTabs() {
+    const tabs = $("tabs"); tabs.replaceChildren();
+    for (const ch of data.characters) {
+      tabs.append(el("button", { class: "tab", role: "tab", type: "button", id: "tab-" + ch.slug, "aria-selected": ch.slug === current,
+        onclick: () => { location.hash = "c-" + ch.slug; } },
+        coin(ch), el("span", null, el("div", { class: "nm" }, ch.name),
+          el("div", { class: "sub" }, [[ch.race, ch.class].filter(Boolean).join(" "), ch.level].filter(Boolean).join(" · ")))));
+    }
+  }
+  function renderHero(ch) {
+    const h = $("hero"); h.replaceChildren();
+    h.append(coin(ch, true), el("div", null,
+      el("h2", null, ch.full_name || ch.name),
+      el("p", null, [ch.race, ch.class, ch.level ? `${t("level")} ${ch.level}` : null, ch.faction].filter(Boolean).join(" · ")),
+      ch.tagline ? el("p", { class: "motto" }, "“" + tx(ch.tagline) + "”") : null,
+      ch.profile ? el("button", { class: "rp-btn", type: "button", onclick: () => openOwn(ch.slug) }, t("profile")) : null));
+    h.querySelector(".coin").classList.add("big");
+  }
+
+  // Map of Azeroth: the official classic world map (game files, patch 1.1.0, via warcraft.wiki.gg), pins on top.
+  function renderMap(list) {
+    const W = 1002, H = 668;
+    const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": t("map") });
+    s.append(svg("image", { href: "img/azeroth-classic.jpg", x: 0, y: 0, width: W, height: H, preserveAspectRatio: "xMidYMid slice" }));
+    const lbl = (x, y, txt, size, op) => svg("text", { x, y, "text-anchor": "middle", fill: `rgba(43,29,18,${op})`, "font-family": "Grenze, Georgia, serif", "font-size": size, "font-weight": "700", stroke: "rgba(240,225,190,.55)", "stroke-width": "2.5", "paint-order": "stroke" }, document.createTextNode(txt));
+    const Z = data.zones;
+    for (const [id, z] of Object.entries(Z)) {
+      if (id.startsWith("_")) continue;
+      if (z.type === "city") { s.append(svg("rect", { x: z.x - 3, y: z.y - 3, width: 6, height: 6, transform: `rotate(45 ${z.x} ${z.y})`, fill: "#4a2f17", stroke: "#f0e1be", "stroke-width": "1" }), lbl(z.x, z.y - 7, z.name, 10, .85)); }
+    }
+    // Journey path, in date order
+    const placesOf = e => { const ids = [e.place && e.place.id].filter(id => Z[id]);  // one pin per moment: its main place
+      return ids.filter((id, i) => ids.indexOf(id) === i); };
+    const pts = list.flatMap(e => placesOf(e).map(id => Z[id]));
+    if (pts.length > 1) s.append(svg("polyline", { points: pts.map(p => p.x + "," + p.y).join(" "), fill: "none", stroke: "#7a3d12", "stroke-width": "2.5", "stroke-dasharray": "2 7", "stroke-linecap": "round", opacity: ".85" }));
+    const byPlace = {};
+    list.forEach(e => placesOf(e).forEach(id => (byPlace[id] = byPlace[id] || []).push(e)));
+    const rank = { common: 0, rare: 1, epic: 2, legendary: 3 };
+    for (const [id, es] of Object.entries(byPlace)) {
+      const z = Z[id], top = es.reduce((a, b) => (rank[b.rarity] || 0) > (rank[a.rarity] || 0) ? b : a);
+      const g = svg("g", { class: "pin", tabindex: "0", role: "button", "aria-label": `${z.name}: ${es.map(e => tx(e.title)).join(", ")}` });
+      g.append(svg("title", null, document.createTextNode(`${z.name} — ${es.map(e => tx(e.title)).join(" · ")}`)));
+      g.append(svg("path", { d: `M${z.x} ${z.y} l-9 -16 a10.5 10.5 0 1 1 18 0 z`, fill: "#2b1d12", opacity: ".35", transform: "translate(2 2)" }));
+      g.append(svg("path", { d: `M${z.x} ${z.y} l-9 -16 a10.5 10.5 0 1 1 18 0 z`, fill: GEM[top.rarity] || GEM.common, stroke: "#2b1d12", "stroke-width": "2", class: "dot-pin" }));
+      g.append(svg("circle", { cx: z.x, cy: z.y - 21, r: 4.5, fill: "#2b1d12" }));
+      if (es.length > 1) g.append(svg("text", { x: z.x + 12, y: z.y - 22, fill: "#fff", "font-size": "13", "font-weight": "700", "font-family": "Grenze, Georgia, serif", stroke: "#2b1d12", "stroke-width": "3", "paint-order": "stroke" }, document.createTextNode("×" + es.length)));
+      const open = () => openEntry(es[es.length - 1].id);
+      g.addEventListener("click", open); g.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); open(); } });
+      s.append(g);
+    }
+    $("map").replaceChildren(s);
+    $("legend").replaceChildren(...["common", "rare", "epic", "legendary"].map(r => el("span", null, el("i", { class: "gemdot", style: `background:${GEM[r]}` }), T[lang].rarity[r])));
+  }
+
+  function sceneEl(e, featured) {
+    // The cover is always the first picture of the adventure (the same order as inside it).
+    const u = (picsOf(e)[0] || {}).url || safeUrl(e.image_url);
+    return el("button", { class: "scene" + (featured ? " featured" : ""), type: "button", "data-rarity": e.rarity || "common",
+        style: `--gem:${GEM[e.rarity] || GEM.common}`, onclick: () => openEntry(e.id), "aria-label": tx(e.title) },
+      u ? el("img", { src: u, alt: "", loading: "lazy" }) : null,
+      el("span", { class: "shade" }),
+      el("span", { class: "lvl" + (e.level_end && e.level_end !== e.level ? " wide" : ""), title: t("level") }, lvlText(e)),
+      el("span", { class: "cap" },
+        el("span", { class: "row label" }, el("i", { class: "gemdot", style: `background:${GEM[e.rarity] || GEM.common}` }),
+          [dateText(e), placeNames(e).join(", ")].filter(Boolean).join(" · ")),
+        el("span", { class: "ttl" }, tx(e.title)),
+        e.flavor ? el("span", { class: "fl" }, tx(e.flavor)) : null));
+  }
+
+  function renderDeck(ch, list) {
+    const d = $("deck");
+    $("deck-count").textContent = T[lang].moments(list.length);
+    $("map-count").textContent = T[lang].moments(list.length);
+    if (!list.length) { d.replaceChildren(el("div", { class: "empty" }, el("h4", null, t("emptyH")), el("p", null, T[lang].emptyP(ch.name)))); return; }
+    d.replaceChildren(el("div", { class: "chron" }, [...list].reverse().map(e => sceneEl(e, true))));
+  }
+
+  function renderCharacter() {
+    const ch = data.characters.find(c => c.slug === current) || data.characters[0];
+    if (!ch) { $("deck").replaceChildren(el("div", { class: "empty" }, el("h4", null, t("emptyH")))); return; }
+    current = ch.slug;
+    const list = entriesOf(ch.slug);
+    renderTabs(); renderHero(ch); renderViews(ch);
+    if (view === "pvp") renderPvp(ch); else { renderMap(list); renderDeck(ch, list); renderPeople(list); }
+  }
+
+  // A companion's full name: the RP first + last name when the profile has both, else the in-game
+  // full name (trp3_key), never just the first name.
+  function fullName(c) {
+    const p = c.profile || {};
+    return (p.first_name && p.last_name ? p.first_name + " " + p.last_name : null) || c.trp3_key || [p.first_name || c.name, p.last_name].filter(Boolean).join(" ");
+  }
+  // Everyone met on this character's adventures, in alphabetical order, in a strip that scrolls sideways.
+  function renderPeople(list) {
+    const ids = new Set(list.map(e => e.id)), count = {};
+    for (const e of list) for (const p of e.party || []) if (p.companion && data.companions[p.companion]) count[p.companion] = (count[p.companion] || 0) + 1;
+    const slugs = Object.keys(count).sort((a, b) => fullName(data.companions[a]).localeCompare(fullName(data.companions[b]), undefined, { sensitivity: "base" }));
+    $("people-sec").hidden = !slugs.length;
+    $("people-count").textContent = slugs.length || "";
+    const find = $("people-find"); find.placeholder = t("find"); find.setAttribute("aria-label", t("find"));
+    const draw = () => {
+      const q = find.value.trim().toLowerCase();
+      $("people").replaceChildren(...slugs.filter(s => {
+        const c = data.companions[s], p = c.profile || {};
+        return !q || [c.name, c.trp3_key, p.first_name, p.last_name, c.guild].some(v => v && String(v).toLowerCase().includes(q));
+      }).map(s => {
+        const c = data.companions[s];
+        const name = fullName(c);
+        return el("button", { class: "person", type: "button", onclick: () => openCompanion(s) },
+          el("span", { class: "bar", style: `--cls:${clsColor(c.class)}` }),
+          el("span", null, el("div", { class: "n" }, name),
+            el("div", { class: "d" }, [c.race, c.class, c.guild ? "<" + c.guild + ">" : null].filter(Boolean).join(" · ")),
+            el("div", { class: "d" }, T[lang].together(count[s]) + (c.profile ? "" : " · " + t("noProfileShort")))));
+      }));
+    };
+    find.oninput = () => { draw(); $("people").scrollLeft = 0; }; draw();
+    const grid = $("people");
+    if (!grid.dataset.wheel) {  // the mouse wheel scrolls the strip sideways
+      grid.dataset.wheel = "1";
+      grid.addEventListener("wheel", ev => { if (grid.scrollWidth > grid.clientWidth && Math.abs(ev.deltaY) > Math.abs(ev.deltaX)) { ev.preventDefault(); grid.scrollBy({ left: ev.deltaY * 1.5 }); } }, { passive: false });
+    }
+  }
+
+  function member(p) {
+    const comp = p.companion && data.companions[p.companion];
+    const own = p.is_me && data.characters.find(c => c.slug === current && c.profile);
+    // Full in-game name (first + last) and guild, not just the first name.
+    const full = own ? (own.full_name || [own.profile.first_name, own.profile.last_name].filter(Boolean).join(" ") || p.name)
+      : comp ? (comp.trp3_key || [(comp.profile || {}).first_name || comp.name, (comp.profile || {}).last_name].filter(Boolean).join(" ") || p.name) : p.name;
+    const guild = p.guild || (comp && comp.guild) || (own && own.guild);
+    const kids = [el("span", { class: "bar", style: `--cls:${clsColor(p.class)}` }),
+      el("span", null, el("div", { class: "n" }, full + (p.is_me ? " ★" : "")),
+        el("div", { class: "d" }, [p.level ? `${p.level}` : null, p.race, p.class, p.role].filter(Boolean).join(" · ") + (guild ? ` · <${guild}>` : "")),
+        p.mood ? el("div", { class: "m" }, tx(p.mood)) : null)];
+    if (own) return el("button", { class: "member", type: "button", onclick: () => openOwn(own.slug), title: t("profile") }, kids);
+    return comp ? el("button", { class: "member", type: "button", onclick: () => openCompanion(p.companion), title: t("profile") }, kids)
+                : el("div", { class: "member" }, kids);
+  }
+
+  function openEntry(id) {
+    const e = data.entries.find(x => x.id === id); if (!e) return;
+    if (location.hash !== "#" + id) { location.hash = id; return; }  // route() opens it; keeps the link shareable
+    const z = data.zones[e.place && e.place.id];
+    const pics = picsOf(e);
+    const gallery = pics.map(p => ({ u: p.url, cap: tx(p.caption) || (p.scene ? tx(e.title) : "") }));
+    const capOf = u => (gallery.find(g => g.u === u) || {}).cap || "";
+    const main = el("div", { class: "main-col" },
+      e.situation ? el("section", null, el("span", { class: "label" }, t("what")), paras(e.situation)) : null,
+      e.story ? el("section", { class: "story" }, el("span", { class: "label" }, t("story")), paras(e.story)) : null,
+      e.lore ? el("section", null, el("span", { class: "label" }, t("lore") + (e.lore.level_range ? ` · ${t("levels")} ${e.lore.level_range}` : "")), paras(e.lore),
+        e.lore.bosses && e.lore.bosses.length ? el("div", null, el("span", { class: "label" }, t("bosses")), el("div", { class: "chips" }, e.lore.bosses.map(b => el("span", { class: "chip" }, b)))) : null) : null,
+      el("section", null,
+        el("div", { class: "src-head" }, el("span", { class: "label" }, t("sceneSources")),
+          pics.length ? viewSwitch(() => [...document.querySelectorAll("#overlay .shots")]) : null,
+          canEdit && pics.length ? el("button", { type: "button", class: "edit-btn", onclick: () => editSources(e) }, "✎ " + t("edit")) : null),
+        pics.length ? el("div", { class: "shots", "data-view": picView }, pics.map(p =>
+          el("figure", null, el("img", { src: p.url, alt: tx(p.caption) || t("shots"), loading: "lazy", onclick: () => lightbox(p.url, gallery) }), p.caption ? el("figcaption", null, tx(p.caption)) : null))) : null,
+        e.image_is_screenshot ? el("p", { class: "label" }, t("screenshotArt")) : null,
+        e.sources && e.sources.links && e.sources.links.length ? el("div", null, el("span", { class: "label" }, t("links")), el("ul", { class: "links" }, e.sources.links.filter(l => safeUrl(l.url)).map(l =>
+          el("li", null, el("a", { href: safeUrl(l.url), target: "_blank", rel: "noopener" }, l.title || l.url))))) : null));
+    const aside = el("aside", null,
+      canEdit ? el("button", { type: "button", class: "edit-btn", style: "margin:0 0 12px", onclick: () => editText(e) }, "✎ " + t("editText")) : null,
+      el("span", { class: "label", style: "display:block" }, T[lang].rarity[e.rarity || "common"] + " · " + (ACT[lang][e.activity] || e.activity || "")),
+      el("dl", { class: "facts", style: "margin-top:10px" },
+        el("dt", null, t("date")), el("dd", null, dateText(e) + (e.time && !e.date_end ? " " + e.time : "")),
+        el("dt", null, t("place")), el("dd", null, (e.places && e.places.length ? placeNames(e).join(", ") : [e.place && e.place.name, e.place && e.place.zone].filter(Boolean).join(", ")) || "—"),
+        el("dt", null, t("level")), el("dd", null, lvlText(e))),
+      e.party && e.party.length ? el("section", null, el("span", { class: "label" }, t("party")), el("div", { class: "party" }, e.party.map(member))) : null,
+      e.loot && e.loot.length ? el("section", null, el("span", { class: "label" }, t("loot")), el("div", { class: "chips" },
+        e.loot.map(l => { const u = safeUrl(l.url); return el("span", { class: "chip q-" + (l.quality || "common") }, u ? el("a", { href: u, target: "_blank", rel: "noopener" }, "[" + l.name + "]") : "[" + l.name + "]"); }))) : null);
+    // Top: one big picture and one filmstrip of every picture of the adventure (made pictures and
+    // screenshots together, in the same order as the Pictures list below and the editor).
+    let cur = 0;
+    const img = el("img", { alt: tx(e.title), onclick: () => pics[cur] && lightbox(pics[cur].url, gallery) });
+    const scap = el("p", { class: "scap" });
+    const nav = (d) => { cur = (cur + d + pics.length) % pics.length; show(); };
+    const ssrc = el("div", { class: "scene-src" });
+    let track = null;
+    if (pics.length > 1) {
+      track = el("div", { class: "strip-track" }, pics.map((p, i) => el("button", { type: "button", class: "strip-pic", "data-i": i, title: capOf(p.url), "aria-label": capOf(p.url) || t("shots"), onclick: () => { cur = i; show(); } },
+        el("img", { src: p.url, alt: "", loading: "lazy" }))));
+      const step = d => { const from = track.scrollLeft, to = Math.max(0, Math.min(track.scrollWidth - track.clientWidth, from + d * track.clientWidth * 0.8)), t0 = performance.now();
+        const tick = now => { const k = Math.min(1, (now - t0) / 260); track.scrollLeft = from + (to - from) * (1 - Math.pow(1 - k, 3)); if (k < 1) requestAnimationFrame(tick); };
+        requestAnimationFrame(tick); setTimeout(() => { track.scrollLeft = to; ends(); }, 320); };
+      const left = el("button", { type: "button", class: "strip-arrow l", "aria-label": t("prev"), onclick: () => step(-1) }, "‹");
+      const right = el("button", { type: "button", class: "strip-arrow r", "aria-label": t("next"), onclick: () => step(1) }, "›");
+      const ends = () => { left.disabled = track.scrollLeft <= 2; right.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2; };
+      track.addEventListener("scroll", ends, { passive: true });
+      track.addEventListener("wheel", ev => { if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX)) { ev.preventDefault(); track.scrollBy({ left: ev.deltaY * 1.5 }); } }, { passive: false });
+      ssrc.append(el("span", { class: "label strip-label" }, `${t("sceneSources")} · ${pics.length}`), el("div", { class: "strip" }, left, track, right));
+      requestAnimationFrame(ends);
+    }
+    function show() {
+      const p = pics[cur]; if (!p) return;
+      img.src = p.url;
+      const where = p.place && [p.place.name, p.place.zone].filter(Boolean).join(", ");
+      scap.textContent = [pics.length > 1 ? `${cur + 1}/${pics.length}` : null, where, tx(p.caption)].filter(Boolean).join(" · ");
+      if (track) [...track.children].forEach((b, i) => { const on = i === cur; b.classList.toggle("on", on);
+        if (on) { const x = b.offsetLeft - track.offsetLeft; if (x < track.scrollLeft || x + b.offsetWidth > track.scrollLeft + track.clientWidth) track.scrollLeft = Math.max(0, x - 40); } });
+    }
+    const banner = el("div", { class: "banner-art", style: `--gem:${GEM[e.rarity] || GEM.common}` },
+      pics.length ? img : null,
+      el("span", { class: "shade" }),
+      pics.length > 1 ? el("button", { type: "button", class: "snav prev", "aria-label": t("prev"), onclick: () => nav(-1) }, "‹") : null,
+      pics.length > 1 ? el("button", { type: "button", class: "snav next", "aria-label": t("next"), onclick: () => nav(1) }, "›") : null,
+      el("div", { class: "cap" }, el("h2", null, tx(e.title)), e.flavor ? el("p", { class: "fl" }, tx(e.flavor)) : null, scap));
+    show();
+    sceneKeys = pics.length > 1 ? nav : null;
+    const o = $("overlay");
+    o.replaceChildren(el("button", { class: "close", type: "button", "aria-label": t("close"), onclick: closeEntry }, "✕"),
+      el("div", { class: "spread" }, banner, ssrc.childNodes.length ? el("div", { class: "scene-bar" }, ssrc) : null, el("article", { class: "page" }, main, aside)));
+    o.hidden = false; o.scrollTop = 0; document.body.style.overflow = "hidden";
+    o.querySelector(".close").focus();
+  }
+  function closeEntry() {
+    $("overlay").hidden = true; document.body.style.overflow = "";
+    if (location.hash && !location.hash.startsWith("#c-")) location.hash = "c-" + current;
+  }
+
+  function openCompanion(slug) { const c = data.companions[slug]; if (c) openProfile(c, data.entries.filter(e => (c.entries || []).includes(e.id))); }
+  function openOwn(slug) { const c = data.characters.find(x => x.slug === slug); if (c) openProfile(c, []); }
+  function openProfile(c, seen) {
+    lbKeys = null;
+    const p = c.profile || {};
+    const name = data.companions[c.slug] === c ? fullName(c) : [p.first_name || c.name, p.last_name].filter(Boolean).join(" ");
+    const facts = [["race", p.race || c.race], ["class", p.class || c.class], ["guild", c.guild], ["age", p.age], ["eyes", p.eye_color],
+      ["height", p.height], ["build", p.weight], ["born", p.birthplace], ["home", p.residence], ["pronouns", p.pronouns]]
+      .concat((p.extra || []).map(x => [x.name, x.value])).filter(f => f[1]);
+    const ab = p.about || {};
+    const block = (label, txt) => txt ? el("section", null, el("span", { class: "label" }, label), el("p", { class: "pre" }, txt)) : null;
+    // Name and the adventures together stay on top; only the profile text below scrolls.
+    const head = el("div", { class: "prof-head" },
+      el("button", { class: "x", type: "button", "aria-label": t("close"), onclick: () => { $("modal").hidden = true; } }, "✕"),
+      el("span", { class: "label" }, t("profile")),
+      el("h2", null, name), p.full_title || p.title ? el("p", null, el("i", null, p.full_title || p.title)) : null,
+      seen.length ? el("div", { class: "seen" }, el("span", { class: "label" }, t("seenWith")), el("div", { class: "chips" }, seen.map(e =>
+        el("button", { class: "chip", type: "button", style: "border:0;cursor:pointer", onclick: () => { $("modal").hidden = true; openEntry(e.id); } }, tx(e.title))))) : null);
+    const body = el("div", { class: "prof-body" },
+      facts.length ? el("dl", { class: "facts" }, facts.flatMap(([k, v]) => [el("dt", null, k), el("dd", null, v)])) : null,
+      !c.profile ? el("p", null, el("i", null, t("noProfile"))) : null,
+      p.currently ? block(t("currently"), p.currently) : null,
+      block(t("about"), ab.text), (ab.blocks || []).length ? el("section", null, ab.blocks.map(b => el("p", { class: "pre" }, b))) : null,
+      block(t("appearance"), ab.appearance), block(t("personality"), ab.personality), block(t("history"), ab.history),
+      (p.personality || []).length ? el("section", null, el("span", { class: "label" }, t("personality")), el("div", { class: "chips" }, p.personality.map(x => el("span", { class: "chip" }, x.traits)))) : null);
+    const pg = el("div", { class: "page prof", role: "dialog", "aria-modal": "true", "aria-label": name }, head, body);
+    const m = $("modal"); m.replaceChildren(pg); m.hidden = false; pg.querySelector(".x").focus();
+  }
+  // Full-screen viewer: zoom (wheel, pinch, +/−, click), drag to pan, arrows (screen + keyboard) through
+  // all pictures of the open entry.
+  let lbKeys = null;
+  function lightbox(u, list) {
+    const all = (list && list.length ? list : [{ u, cap: "" }]).map(g => typeof g === "string" ? { u: g, cap: "" } : g);
+    let i = Math.max(0, all.findIndex(g => g.u === u));
+    let capsOn = true; try { capsOn = localStorage.getItem("wowj-caps") !== "off"; } catch (e) {}
+    const capBox = el("div", { class: "lb-cap" });
+    const m = $("modal");
+    const img = el("img", { alt: "", draggable: "false" }), count = el("span", { class: "lb-count" });
+    const stage = el("div", { class: "lb-stage" }, img);
+    let sc = 1, fit = 1, tx0 = 0, ty0 = 0;
+    const apply = () => { img.style.transform = `translate(${tx0}px, ${ty0}px) scale(${sc})`; stage.classList.toggle("zoomed", sc > fit * 1.01); };
+    const clampPan = () => {
+      const r = stage.getBoundingClientRect(), w = img.naturalWidth * sc, h = img.naturalHeight * sc;
+      tx0 = w <= r.width ? (r.width - w) / 2 : Math.min(0, Math.max(r.width - w, tx0));
+      ty0 = h <= r.height ? (r.height - h) / 2 : Math.min(0, Math.max(r.height - h, ty0));
+    };
+    const reset = () => { const r = stage.getBoundingClientRect(); fit = Math.min(r.width / img.naturalWidth, r.height / img.naturalHeight); sc = fit; clampPan(); apply(); };
+    const zoomAt = (f, cx, cy) => {
+      const r = stage.getBoundingClientRect(), x = (cx ?? r.left + r.width / 2) - r.left, y = (cy ?? r.top + r.height / 2) - r.top;
+      const ns = Math.min(Math.max(sc * f, fit), Math.max(fit * 8, 4));
+      tx0 = x - (x - tx0) * (ns / sc); ty0 = y - (y - ty0) * (ns / sc); sc = ns; clampPan(); apply();
+    };
+    img.addEventListener("load", reset);
+    const show = () => { img.src = all[i].u; count.textContent = all.length > 1 ? `${i + 1} / ${all.length}` : "";
+      capBox.textContent = all[i].cap || ""; capBox.hidden = !capsOn || !all[i].cap; if (img.complete && img.naturalWidth) reset(); };
+    const eye = el("button", { type: "button", class: "lb-btn", "aria-label": t("captions"), title: t("captions"), "aria-pressed": capsOn,
+      onclick: ev => { ev.stopPropagation(); capsOn = !capsOn; eye.setAttribute("aria-pressed", capsOn); eye.textContent = capsOn ? "\u{1F441}" : "\u25CC"; try { localStorage.setItem("wowj-caps", capsOn ? "on" : "off"); } catch (e) {} show(); } }, capsOn ? "\u{1F441}" : "\u25CC");
+    const go = d => { i = (i + d + all.length) % all.length; show(); };
+    const close = () => { m.hidden = true; m.classList.remove("lbmode"); lbKeys = null; try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} };
+    stage.addEventListener("wheel", ev => { ev.preventDefault(); zoomAt(ev.deltaY < 0 ? 1.2 : 1 / 1.2, ev.clientX, ev.clientY); }, { passive: false });
+    const pts = new Map(); let moved = false, startDist = 0, startSc = 1, last = null;
+    stage.addEventListener("pointerdown", ev => { stage.setPointerCapture(ev.pointerId); pts.set(ev.pointerId, [ev.clientX, ev.clientY]); moved = false; last = [ev.clientX, ev.clientY];
+      if (pts.size === 2) { const [p, q] = [...pts.values()]; startDist = Math.hypot(p[0] - q[0], p[1] - q[1]); startSc = sc; } });
+    stage.addEventListener("pointermove", ev => {
+      if (!pts.has(ev.pointerId)) return; pts.set(ev.pointerId, [ev.clientX, ev.clientY]);
+      if (pts.size === 2) { const [p, q] = [...pts.values()], d = Math.hypot(p[0] - q[0], p[1] - q[1]); zoomAt((startSc * d / startDist) / sc, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); moved = true; return; }
+      const dx = ev.clientX - last[0], dy = ev.clientY - last[1]; if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+      last = [ev.clientX, ev.clientY]; if (sc > fit * 1.01) { tx0 += dx; ty0 += dy; clampPan(); apply(); } });
+    const up = ev => { const wasTap = !moved && pts.size === 1; pts.delete(ev.pointerId);
+      if (wasTap && ev.type === "pointerup") { if (sc > fit * 1.01) reset(); else zoomAt(2.5, ev.clientX, ev.clientY); } };
+    stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
+    const btn = (cls, label, txt, fn) => el("button", { type: "button", class: "lb-btn " + cls, "aria-label": label, title: label, onclick: ev => { ev.stopPropagation(); fn(); } }, txt);
+    const tools = el("div", { class: "lb-tools" },
+      eye, btn("", t("zoomOut"), "−", () => zoomAt(1 / 1.4)), btn("", t("zoomIn"), "+", () => zoomAt(1.4)),
+      m.requestFullscreen ? btn("lb-fs", t("fullscreen"), "⛶", () => { try { (document.fullscreenElement ? document.exitFullscreen() : m.requestFullscreen()).catch(() => {}); } catch (e) {} }) : null,
+      btn("lb-close", t("close"), "✕", close));
+    const box = el("div", { class: "lightbox" }, stage, capBox, count, tools,
+      all.length > 1 ? el("button", { type: "button", class: "snav prev", "aria-label": t("prev"), onclick: ev => { ev.stopPropagation(); go(-1); } }, "‹") : null,
+      all.length > 1 ? el("button", { type: "button", class: "snav next", "aria-label": t("next"), onclick: ev => { ev.stopPropagation(); go(1); } }, "›") : null);
+    let idleT = null; const wake = () => { box.classList.remove("idle"); clearTimeout(idleT); idleT = setTimeout(() => box.classList.add("idle"), 1800); };
+    box.addEventListener("pointermove", wake); box.addEventListener("pointerdown", wake);
+    m.replaceChildren(box); m.classList.add("lbmode"); m.hidden = false; show(); wake();
+    // Opens as a quick-look window over the page; the ⛶ button takes it to the screen's full screen.
+    const onFs = () => { m.classList.toggle("lbfull", !!document.fullscreenElement); setTimeout(reset, 60); if (m.hidden) document.removeEventListener("fullscreenchange", onFs); };
+    document.addEventListener("fullscreenchange", onFs);
+    requestAnimationFrame(reset);
+    lbKeys = { go: all.length > 1 ? go : null, zoom: f => zoomAt(f), reset, close };
+  }
+  $("modal").addEventListener("click", ev => { if (ev.target === $("modal")) { if (lbKeys) lbKeys.close(); else $("modal").hidden = true; } });
+  $("overlay").addEventListener("click", ev => { if (ev.target === $("overlay")) closeEntry(); });
+  document.addEventListener("keydown", ev => { if (!$("modal").hidden && lbKeys) { if (lbKeys.go && (ev.key === "ArrowLeft" || ev.key === "ArrowRight")) { ev.preventDefault(); lbKeys.go(ev.key === "ArrowLeft" ? -1 : 1); return; } if (ev.key === "+" || ev.key === "=") { lbKeys.zoom(1.4); return; } if (ev.key === "-") { lbKeys.zoom(1 / 1.4); return; } if (ev.key === "0") { lbKeys.reset(); return; } if (ev.key === "Escape") { lbKeys.close(); return; } } if ($("modal").hidden && !$("overlay").hidden && sceneKeys && (ev.key === "ArrowLeft" || ev.key === "ArrowRight")) { sceneKeys(ev.key === "ArrowLeft" ? -1 : 1); return; } if (ev.key === "Escape") { if (!$("modal").hidden) { $("modal").hidden = true; lbKeys = null; } else if (!$("overlay").hidden) closeEntry(); } });
+
+  // ---------- World PvP: every open-world fight the Adventure Chronicle add-on recorded ----------
+  const PV = {
+    en: { adv: "Adventures", pvp: "World PvP", since: d => "killing blows on players since " + d, kills: "Kills", deaths: "Deaths", kd: "K/D", fights: "Fights", duels: "Duels",
+      hks: "Honorable kills", hksS: "the game's lifetime counter", wins: "won", losses: "lost",
+      prey: "Favourite prey", nemesis: "Nemesis", ground: "Hunting ground", odds: "Worst odds",
+      killedN: n => n === 1 ? "killed once" : `killed ${n} times`, diedN: n => n === 1 ? "killed you once" : `killed you ${n} times`,
+      fightsN: n => n === 1 ? "1 fight" : n + " fights", oddsD: (a, b) => `${a} against ${b}`,
+      perNight: "Kills and deaths per night", all: "All", winF: "Victories", tradeF: "Trades", lossF: "Defeats", trades: "traded",
+      res: { win: "Victory", loss: "Defeat", trade: "Trade", none: "No one fell" },
+      killedYou: "killed you", resets: n => n === 1 ? "1 reset" : n + " resets", dealt: "Damage dealt", took: "Damage taken", partial: "(part of the fight)",
+      with: "with", by: "by", nightSum: (k, d) => `${k} ${k === 1 ? "kill" : "kills"} · ${d} ${d === 1 ? "death" : "deaths"}`,
+      emptyH: "No world PvP recorded yet", emptyP: "Fights in the open world appear here by themselves, from the Adventure Chronicle add-on.",
+      none: "Nothing matches.", map: "Where the fights were", note: "Recorded in game by the Adventure Chronicle add-on. Big battles (more than six on a side) are adventures of their own and are not listed here.",
+      duelW: "beat", fled: "fled", shot: "Screenshot", healed: "Healing done", details: "Combat details", tookAll: "Total damage taken",
+      others: "Damage from others", yourSpells: "Your abilities", theirSpells: "Their abilities", yourTotals: "Your totals",
+      rivals: "Rivals", rivalsHint: "you first · ☠ = since your last kill on them", beatYou: "beat you", kbTotal: "Killing blows", kbWorld: "World killing blows", gameStats: "Game statistics",
+      combatLog: "Combat log", ability: "Ability", amount: "Amount", hitsCrit: "Hits · crit",
+      partialNote: "The game's meter could not be read for every part of this fight: these numbers are only part of it.",
+      meterNote: "From the game's own damage meter, read after the fight (this fight has no combat log file).",
+      logNote: "Combat log: from the game's own combat log file, every hit added up per ability. Per-player totals: the game's damage meter." },
+    tr: { adv: "Maceralar", pvp: "Açık Dünya PvP", since: d => d + " tarihinden beri oyunculara son vuruş", kills: "Öldürme", deaths: "Ölüm", kd: "Ö/Ö", fights: "Dövüş", duels: "Düello",
+      hks: "Onurlu öldürme", hksS: "oyunun toplam sayacı", wins: "kazanılan", losses: "kaybedilen",
+      prey: "Gözde av", nemesis: "Baş düşman", ground: "Av sahası", odds: "En zor dövüş",
+      killedN: n => `${n} kez öldürüldü`, diedN: n => `seni ${n} kez öldürdü`,
+      fightsN: n => n + " dövüş", oddsD: (a, b) => `${a}'e karşı ${b}`,
+      perNight: "Gece gece öldürme ve ölümler", all: "Hepsi", winF: "Zaferler", tradeF: "Karşılıklı", lossF: "Yenilgiler", trades: "karşılıklı",
+      res: { win: "Zafer", loss: "Yenilgi", trade: "Karşılıklı", none: "Kimse düşmedi" },
+      killedYou: "seni öldürdü", resets: n => n + " reset", dealt: "Verilen hasar", took: "Alınan hasar", partial: "(dövüşün bir kısmı)",
+      with: "yanında", by: "öldüren", nightSum: (k, d) => `${k} öldürme · ${d} ölüm`,
+      emptyH: "Henüz açık dünya PvP kaydı yok", emptyP: "Açık dünyadaki dövüşler Adventure Chronicle eklentisinden kendiliğinden buraya gelir.",
+      none: "Eşleşen bir şey yok.", map: "Dövüşlerin yeri", note: "Oyunda Adventure Chronicle eklentisi kaydetti. Büyük savaşlar (bir tarafta altıdan fazla kişi) ayrı macera olarak yazılır, burada yer almaz.",
+      duelW: "yendi", fled: "kaçtı", shot: "Ekran görüntüsü", healed: "İyileştirme", details: "Dövüş ayrıntıları", tookAll: "Toplam aldığı hasar",
+      others: "Diğerlerinin hasarı", yourSpells: "Senin yeteneklerin", theirSpells: "Onun yetenekleri", yourTotals: "Senin toplamların",
+      rivals: "Rakipler", rivalsHint: "önce sen · ☠ = onu en son ne zaman öldürdün", beatYou: "seni yendi", kbTotal: "Son vuruş", kbWorld: "Açık dünyada son vuruş", gameStats: "Oyun istatistikleri",
+      combatLog: "Dövüş kaydı", ability: "Yetenek", amount: "Miktar", hitsCrit: "Vuruş · kritik",
+      partialNote: "Oyunun sayacı bu dövüşün her parçasında okunamadı: bu sayılar dövüşün sadece bir kısmı.",
+      meterNote: "Oyunun kendi hasar sayacından, dövüşten sonra okundu (bu dövüşün dövüş kaydı dosyası yok).",
+      logNote: "Dövüş kaydı: oyunun kendi combat log dosyasından, her vuruş yetenek başına toplandı. Kişi başı toplamlar: oyunun hasar sayacı." } };
+  const pv = k => PV[lang][k];
+  const RACE = { scourge: "Undead", skyborne: "Skyborne" };
+  const raceName = r => r ? (RACE[String(r).toLowerCase()] || r) : null;
+  const cap1 = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+  const RES = { win: "var(--win)", loss: "var(--loss)", trade: "var(--trade)", none: "var(--none)" };
+  let view = "adv", pvpFilter = "all", pvpQuery = "";
+  const pvpOf = slug => (data.worldpvp && data.worldpvp[slug]) || { encounters: [], duels: [] };
+  const nightDate = d => { try { return new Date(d + "T12:00:00").toLocaleDateString(lang === "tr" ? "tr-TR" : "en-GB", { weekday: "long", day: "numeric", month: "long" }); } catch (e) { return d; } };
+
+  function renderViews(ch) {
+    const n = pvpOf(ch.slug).encounters.length;
+    const b = (id, label, count) => el("button", { type: "button", role: "tab", "aria-selected": view === id,
+      onclick: () => { location.hash = (id === "pvp" ? "pvp-" : "c-") + ch.slug; } }, label, count != null ? el("span", { class: "cnt" }, count) : null);
+    $("views").replaceChildren(b("adv", pv("adv"), entriesOf(ch.slug).length), b("pvp", pv("pvp"), n));
+    $("adv").hidden = view !== "adv"; $("pvp").hidden = view !== "pvp";
+  }
+
+  function foeChip(p, dead) {
+    const d = [p.level, raceName(p.race), cap1(p.class)].filter(Boolean).join(" ") + (p.guild ? ` · <${p.guild}>` : "");
+    // Damage from the game's meter: what you did to them, what they did to you.
+    const dm = [p.dmg_by_me ? `⚔ ${p.dmg_by_me.toLocaleString()}` : null, p.dmg_to_me ? `🩸 ${p.dmg_to_me.toLocaleString()}` : null].filter(Boolean).join("  ");
+    return el("span", { class: "foe", style: `--cls:${clsColor(p.class)}` }, el("span", { class: "bar" }),
+      el("span", null, el("div", { class: "n" + (dead ? " dead" : "") }, p.name), d ? el("div", { class: "d" }, d) : null,
+        dm ? el("div", { class: "d", title: `${pv("dealt")} / ${pv("took")}` }, dm) : null));
+  }
+
+  function encCard(e) {
+    const dead = new Set((e.kills || []).map(k => k.victim));
+    const facts = [];
+    if (e.resets) facts.push(pv("resets")(e.resets));
+    const [mn, sc] = lang === "tr" ? ["dk", "sn"] : ["min", "s"];
+    if (e.dur) facts.push(e.dur >= 60 ? `${Math.floor(e.dur / 60)} ${mn} ${e.dur % 60} ${sc}` : `${e.dur} ${sc}`);
+    const dealt = e.enemies.reduce((a, p) => a + (p.dmg_by_me || 0), 0), took = e.enemies.reduce((a, p) => a + (p.dmg_to_me || 0), 0);
+    if (dealt) facts.push(el("span", null, pv("dealt") + " ", el("b", null, dealt.toLocaleString()), e.damage === "partial" ? " " + pv("partial") : ""));
+    if (took) facts.push(el("span", null, pv("took") + " ", el("b", null, took.toLocaleString())));
+    if (e.died && e.killed_by) facts.push(el("span", null, pv("by") + ": ", el("b", null, e.killed_by)));
+    (e.kills || []).filter(k => k.by !== "me").forEach(k => facts.push(`${k.victim} ← ${k.by}`));
+    if (e.allies && e.allies.length) facts.push(pv("with") + " " + e.allies.join(", "));
+    const heal = e.me && (e.me.HealingDone || e.me.Healing);
+    if (heal && heal.total) facts.push(el("span", null, pv("healed") + " ", el("b", null, heal.total.toLocaleString())));
+    if (hasDetails(e)) facts.push(el("button", { type: "button", class: "det-btn", onclick: () => combatDetails(e) }, "📜 " + pv("details")));
+    return el("article", { class: "enc", id: e.id, style: `--res:${RES[e.result] || RES.none}` }, el("span", { class: "rs" }),
+      el("div", { class: "bd" },
+        el("div", { class: "top" }, el("span", { class: "res" }, PV[lang].res[e.result] || ""), el("span", { class: "tm" }, e.time),
+          el("span", { class: "odds" }, `${1 + (e.allies || []).length}v${e.enemies.length}`),
+          el("span", { class: "where" }, [e.subzone, e.zone].filter(Boolean).join(", "))),
+        el("div", { class: "foes" }, e.enemies.map(p => foeChip(p, dead.has(p.name)))),
+        facts.length ? el("div", { class: "facts2" }, facts.map(f => el("span", null, f))) : null),
+      shotsOf(e).length ? el("div", { class: "enc-pics" }, shotsOf(e).map(s => el("button", { type: "button", class: "enc-pic", title: s.time, "aria-label": `${pv("shot")} ${s.time}`,
+        onclick: () => lightbox(s.url, pvpGallery()) }, el("img", { src: s.url, alt: "", loading: "lazy" }), el("span", null, s.time.slice(0, 5))))) : null);
+  }
+  const shotsOf = e => (e.shots || []).filter(s => safeUrl(s.url));
+  const hasDetails = e => !!(e.me || e.enemies.some(p => p.dmg_taken != null || p.dmg_to_me || p.spells_by_me || p.spells_to_me));
+  const KIND = {
+    en: { DamageDone: "Damage done", HealingDone: "Healing done", Healing: "Healing done", DamageTaken: "Damage taken (everything)", Absorbs: "Absorbed",
+      Interrupts: "Interrupts", Dispels: "Dispels", Deaths: "Deaths" },
+    tr: { DamageDone: "Verilen hasar", HealingDone: "İyileştirme", Healing: "İyileştirme", DamageTaken: "Alınan hasar (hepsi)", Absorbs: "Emilen hasar",
+      Interrupts: "Kesmeler", Dispels: "Arındırmalar", Deaths: "Ölümler" } };
+  const kindName = k => KIND[lang][k] || k.replace(/([a-z])([A-Z])/g, "$1 $2");
+  // Spells as bars, biggest first.
+  function spellTable(spells) {
+    const rows = Object.entries(spells || {}).sort((a, b) => b[1] - a[1]);
+    if (!rows.length) return null;
+    const max = rows[0][1] || 1, sum = rows.reduce((a, r) => a + r[1], 0);
+    return el("div", { class: "spells" }, rows.map(([n, v]) => el("div", { class: "sp" },
+      el("span", { class: "sp-n" }, n), el("span", { class: "sp-bar" }, el("i", { style: `width:${Math.max(2, v / max * 100)}%` })),
+      el("span", { class: "sp-v" }, v.toLocaleString()), el("span", { class: "sp-p" }, Math.round(v / sum * 100) + "%"))));
+  }
+  // The fight's combat details: per enemy what you did to them and what they did to you, spell by spell,
+  // and your own totals for everything the game's damage meter counts.
+  function combatDetails(e) {
+    lbKeys = null;
+    const sec = (title, ...kids) => el("section", null, el("span", { class: "label" }, title), ...kids);
+    const enemyBlocks = e.enemies.map(p => {
+      const others = Object.entries(p.dmg_by_others || {}).sort((a, b) => b[1] - a[1]);
+      return el("section", { class: "det-foe" },
+        el("div", { class: "det-h", style: `--cls:${clsColor(p.class)}` }, el("span", { class: "bar" }), el("b", null, p.name),
+          el("span", { class: "label" }, [p.level, raceName(p.race), cap1(p.class)].filter(Boolean).join(" "))),
+        el("dl", { class: "facts" },
+          p.dmg_by_me != null ? [el("dt", null, pv("dealt")), el("dd", null, p.dmg_by_me.toLocaleString())] : null,
+          p.dmg_to_me != null ? [el("dt", null, pv("took")), el("dd", null, p.dmg_to_me.toLocaleString())] : null,
+          p.dmg_taken != null ? [el("dt", null, pv("tookAll")), el("dd", null, p.dmg_taken.toLocaleString())] : null,
+          others.length ? [el("dt", null, pv("others")), el("dd", null, others.map(([n, v]) => `${n} ${v.toLocaleString()}`).join(", "))] : null),
+        p.spells_by_me ? el("div", null, el("span", { class: "label" }, pv("yourSpells")), spellTable(p.spells_by_me)) : null,
+        p.spells_to_me ? el("div", null, el("span", { class: "label" }, pv("theirSpells")), spellTable(p.spells_to_me)) : null);
+    });
+    // From the game's combat log file (hit by hit, grouped per ability like Warcraft Logs).
+    const lg = e.log || null;
+    const abTable = obj => {
+      const rows = Object.entries(obj || {}).sort((a, b) => b[1][0] - a[1][0]);
+      if (!rows.length) return null;
+      const max = rows[0][1][0] || 1, sum = rows.reduce((a, r) => a + r[1][0], 0);
+      return el("div", { class: "spells" }, el("div", { class: "sp sp-head label" }, el("span", null, pv("ability")), el("span"), el("span", null, pv("amount")), el("span", null, pv("hitsCrit"))),
+        rows.map(([n, [amt, hits, crits]]) => el("div", { class: "sp", title: `${n}: ${amt.toLocaleString()} · ${hits} × · ${Math.round(amt / sum * 100)}%` },
+          el("span", { class: "sp-n" }, n), el("span", { class: "sp-bar" }, el("i", { style: `width:${Math.max(2, amt / max * 100)}%` })),
+          el("span", { class: "sp-v" }, amt.toLocaleString()), el("span", { class: "sp-p" }, `${hits} · ${hits ? Math.round(crits / hits * 100) : 0}%`))));
+    };
+    const logSec = lg ? el("section", null, el("span", { class: "label" }, pv("combatLog")),
+      lg.dealt ? el("div", { class: "det-kind" }, el("div", { class: "det-h" }, el("b", null, pv("dealt")),
+        el("span", { class: "sp-v" }, Object.values(lg.dealt).reduce((a, r) => a + r[0], 0).toLocaleString())), abTable(lg.dealt)) : null,
+      Object.entries(lg.taken || {}).map(([who, abs]) => el("div", { class: "det-kind" }, el("div", { class: "det-h" }, el("b", null, `${pv("took")} · ${who}`),
+        el("span", { class: "sp-v" }, Object.values(abs).reduce((a, r) => a + r[0], 0).toLocaleString())), abTable(abs))),
+      lg.healing ? el("div", { class: "det-kind" }, el("div", { class: "det-h" }, el("b", null, pv("healed")),
+        el("span", { class: "sp-v" }, Object.values(lg.healing).reduce((a, r) => a + r[0], 0).toLocaleString())), abTable(lg.healing)) : null) : null;
+    if (lg) enemyBlocks.forEach(b => b.querySelectorAll(".spells").forEach(n => n.parentNode.remove()));  // the log's tables replace the meter's
+    const me = Object.entries(lg ? {} : e.me || {}).sort((a, b) => (b[0] === "DamageDone") - (a[0] === "DamageDone") || b[1].total - a[1].total);
+    const page = el("div", { class: "page prof", role: "dialog", "aria-modal": "true", "aria-label": pv("details") },
+      el("div", { class: "prof-head" },
+        el("button", { class: "x", type: "button", "aria-label": t("close"), onclick: () => { $("modal").hidden = true; } }, "✕"),
+        el("span", { class: "label" }, pv("details")),
+        el("h2", null, `${PV[lang].res[e.result]} · ${1 + (e.allies || []).length}v${e.enemies.length}`),
+        el("p", { style: "margin:4px 0 0" }, `${cap1(nightDate(e.night))} ${e.time} · ${[e.subzone, e.zone].filter(Boolean).join(", ")}`),
+        e.died && e.killed_by ? el("p", { style: "margin:4px 0 0" }, `☠ ${pv("killedYou")}: `, el("b", null, e.killed_by), e.killing_spell ? ` (${e.killing_spell})` : "") : null),
+      el("div", { class: "prof-body" },
+        logSec, enemyBlocks,
+        me.length ? sec(pv("yourTotals"), me.map(([k, v]) => el("div", { class: "det-kind" },
+          el("div", { class: "det-h" }, el("b", null, kindName(k)), el("span", { class: "sp-v" }, v.total.toLocaleString())), spellTable(v.spells)))) : null,
+        e.damage === "partial" ? el("p", { class: "label" }, pv("partialNote")) : null,
+        el("p", { class: "label", style: "margin-top:14px" }, pv(lg ? "logNote" : "meterNote"))));
+    const m = $("modal"); m.classList.remove("lbmode"); m.replaceChildren(page); m.hidden = false; page.querySelector(".x").focus();
+  }
+  // Every fight picture of the open character, newest first, so the viewer can step through them all.
+  const pvpGallery = () => [...(pvpOf(current).encounters || [])].reverse().flatMap(e => shotsOf(e).map(s => ({ u: s.url,
+    cap: `${nightDate(e.night)} ${s.time.slice(0, 5)} · ${PV[lang].res[e.result]} · ${e.enemies.map(p => p.name).join(", ")}` })));
+
+  // Kills (up, green) and deaths (down, red) per play night.
+  function nightChart(nights) {
+    const W = 900, H = 170, mid = 82, pad = 30, n = nights.length;
+    const max = Math.max(1, ...nights.map(x => Math.max(x.k, x.d)));
+    const bw = Math.min(46, (W - pad * 2) / n * 0.6), step = (W - pad * 2) / n;
+    const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": pv("perNight") });
+    s.append(svg("line", { x1: pad, x2: W - pad, y1: mid, y2: mid, stroke: "#4a3324", "stroke-width": 2 }));
+    nights.forEach((x, i) => {
+      const cx = pad + step * i + step / 2, hk = x.k / max * 62, hd = x.d / max * 62;
+      const g = svg("g", null, svg("title", null, document.createTextNode(`${x.night}: ${PV[lang].nightSum(x.k, x.d)}`)));
+      if (x.k) g.append(svg("rect", { x: cx - bw / 2, y: mid - hk, width: bw, height: hk, rx: 3, fill: "var(--win)" }),
+        svg("text", { x: cx, y: mid - hk - 5, "text-anchor": "middle", fill: "#cfe8c9", "font-size": 13, "font-weight": 700 }, document.createTextNode(x.k)));
+      if (x.d) g.append(svg("rect", { x: cx - bw / 2, y: mid + 1, width: bw, height: hd, rx: 3, fill: "var(--loss)" }),
+        svg("text", { x: cx, y: mid + hd + 15, "text-anchor": "middle", fill: "#f0c4bf", "font-size": 13, "font-weight": 700 }, document.createTextNode(x.d)));
+      g.append(svg("text", { x: cx, y: H - 4, "text-anchor": "middle", fill: "#bba98a", "font-size": 12 }, document.createTextNode(x.night.slice(5).split("-").reverse().join("."))));
+      s.append(g);
+    });
+    return el("div", { class: "pvp-chart" }, el("span", { class: "label" }, pv("perNight")), s);
+  }
+
+  // A night's encounters on one line from its first to its last fight; a dot opens the card.
+  function timeStrip(list) {
+    const t0 = list[0].t, t1 = list[list.length - 1].t, span = Math.max(1, t1 - t0);
+    const box = el("div", { class: "strip-time" }, el("span", { class: "line" }));
+    const pos = t => list.length === 1 ? 50 : 2 + (t - t0) / span * 96;
+    list.forEach(e => box.append(el("button", { type: "button", class: "mk", style: `left:${pos(e.t)}%;background:${RES[e.result]}`,
+      title: `${e.time} · ${PV[lang].res[e.result]} · ${e.enemies.map(p => p.name).join(", ")}`, "aria-label": `${e.time} ${PV[lang].res[e.result]}`,
+      onclick: () => { const c = $(e.id); if (c) { c.scrollIntoView({ behavior: "smooth", block: "center" }); c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 1400); } } })));
+    box.append(el("span", { class: "tk", style: `left:${pos(t0)}%` }, list[0].time));
+    if (list.length > 1) box.append(el("span", { class: "tk", style: `left:${pos(t1)}%` }, list[list.length - 1].time));
+    return box;
+  }
+
+  // Score with every player fought, same rules as the add-on: a win is your killing blow or a duel you
+  // won; a loss is a death to them (the meter's killing hit, else the one enemy who hurt you, else the
+  // one enemy there) or a duel you lost.
+  function rivalsOf(all, duels) {
+    const R = {}, get = (n, p) => (R[n] = R[n] || { name: n, w: 0, l: 0, dw: 0, dl: 0, p: p || {} });
+    const foe = (e, n) => e.enemies.find(p => p.name === n || p.name.split(" ")[0] === n);
+    for (const e of all) {
+      for (const k of e.kills || []) if (k.by === "me") { const r = get(k.victim, foe(e, k.victim)); r.w++; r.lastW = Math.max(r.lastW || 0, e.t); r.last = Math.max(r.last || 0, e.t); }
+      if (e.died) {
+        let p = e.killed_by && foe(e, e.killed_by);
+        const hurt = e.enemies.filter(x => (x.dmg_to_me || 0) > 0);
+        if (!p && hurt.length === 1) p = hurt[0];
+        if (!p && e.enemies.length === 1) p = e.enemies[0];
+        if (p) { const r = get(p.name, p); r.l++; r.lastL = Math.max(r.lastL || 0, e.t); r.last = Math.max(r.last || 0, e.t); }
+      }
+      for (const p of e.enemies) if (R[p.name]) { R[p.name].p = { ...p, ...R[p.name].p }; R[p.name].last = Math.max(R[p.name].last || 0, e.t); }
+    }
+    for (const d of duels) {
+      const won = d.won, other = won ? d.loser : d.winner; if (!other) continue;
+      const r = get(other); if (won) { r.w++; r.dw++; r.lastW = Math.max(r.lastW || 0, d.t); } else { r.l++; r.dl++; r.lastL = Math.max(r.lastL || 0, d.t); }
+      r.last = Math.max(r.last || 0, d.t);
+    }
+    return Object.values(R).sort((a, b) => b.last - a.last);
+  }
+  const agoText = t => { const s = Math.max(0, Date.now() / 1000 - t); const [m, h, d] = lang === "tr" ? ["dk", "sa", "g"] : ["m", "h", "d"];
+    return s < 3600 ? Math.max(1, Math.floor(s / 60)) + m : s < 86400 ? Math.floor(s / 3600) + h : Math.floor(s / 86400) + d; };
+  // Same colours as in game: red = you beat them under an hour ago, orange under a day, yellow under a week.
+  const freshCol = r => { if (!r.lastW) return "var(--none)"; const a = Date.now() / 1000 - r.lastW; return a < 3600 ? "#ff3b30" : a < 86400 ? "#ff9500" : a < 604800 ? "#e6b800" : "var(--ink)"; };
+  function rivalsBlock(rows) {
+    if (!rows.length) return null;
+    return el("div", { class: "block" }, el("div", { class: "panel-title" }, el("h3", null, pv("rivals")), el("span", { class: "label" }, pv("rivalsHint"))),
+      el("div", { class: "rivals" }, rows.map(r => el("div", { class: "rival" },
+        el("span", { class: "bar", style: `--cls:${clsColor(r.p.class)}` }),
+        el("span", { class: "rv-n" }, el("b", null, r.name), el("span", { class: "d" }, [r.p.level, raceName(r.p.race), cap1(r.p.class)].filter(Boolean).join(" ") + (r.p.guild ? ` · <${r.p.guild}>` : ""))),
+        el("span", { class: "rv-s", style: `color:${freshCol(r)}` }, `${r.w}–${r.l}`),
+        el("span", { class: "rv-t" }, r.lastW ? el("span", { style: `color:${freshCol(r)}` }, `☠ ${agoText(r.lastW)}`) : "",
+          r.lastL ? el("span", null, `${r.lastW ? " · " : ""}${pv("beatYou")} ${agoText(r.lastL)}`) : "", r.dw + r.dl ? ` · ${pv("duels")} ${r.dw}–${r.dl}` : "")))));
+  }
+
+  function pvpMap(list) {
+    const Z = data.zones, byZone = {};
+    for (const e of list) { const id = Object.keys(Z).find(k => Z[k].name === e.zone); if (id) (byZone[id] = byZone[id] || []).push(e); }
+    if (!Object.keys(byZone).length) return null;
+    const W = 1002, H = 668, s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": pv("map") });
+    s.append(svg("image", { href: "img/azeroth-classic.jpg", x: 0, y: 0, width: W, height: H, preserveAspectRatio: "xMidYMid slice" }));
+    for (const [id, es] of Object.entries(byZone)) {
+      const z = Z[id], k = es.reduce((a, e) => a + (e.my_kills || 0), 0), d = es.filter(e => e.died).length, r = 9 + Math.min(16, es.length * 2.2);
+      const g = svg("g", { class: "pin" }, svg("title", null, document.createTextNode(`${z.name}: ${pv("fightsN")(es.length)} · ${PV[lang].nightSum(k, d)}`)));
+      g.append(svg("circle", { cx: z.x, cy: z.y, r: r + 6, fill: "rgba(217,83,74,.25)" }),
+        svg("circle", { class: "dot", cx: z.x, cy: z.y, r, fill: "#8a1c1c" }),
+        svg("text", { x: z.x, y: z.y + 5, "text-anchor": "middle", fill: "#fff", "font-size": 14, "font-weight": 700, "font-family": "Grenze, Georgia, serif" }, document.createTextNode(es.length)),
+        svg("text", { x: z.x, y: z.y + r + 18, "text-anchor": "middle", fill: "#2b1d12", "font-size": 13, "font-weight": 700, stroke: "rgba(240,225,190,.8)", "stroke-width": 3, "paint-order": "stroke", "font-family": "Grenze, Georgia, serif" }, document.createTextNode(z.name)));
+      s.append(g);
+    }
+    return el("div", { class: "block" }, el("div", { class: "panel-title" }, el("h3", null, pv("map"))), el("div", { class: "map pvp-map" }, s));
+  }
+
+  function renderPvp(ch) {
+    const P = pvpOf(ch.slug), all = P.encounters || [], duels = P.duels || [], box = $("pvp");
+    if (!all.length && !duels.length) { box.replaceChildren(el("div", { class: "block" }, el("div", { class: "empty" }, el("h4", null, pv("emptyH")), el("p", null, pv("emptyP"))))); return; }
+    const kills = all.reduce((a, e) => a + (e.my_kills || 0), 0), deaths = all.filter(e => e.died).length;
+    const dw = duels.filter(d => d.won).length;
+    const tile = (v, k, sub, cls) => el("div", { class: "stat" }, el("div", { class: "v" + (cls ? " " + cls : "") }, v), el("div", { class: "label k" }, k), sub ? el("div", { class: "s" }, sub) : null);
+    const stats = el("div", { class: "pvp-stats" },
+      tile(kills, pv("kills"), PV[lang].since(nightDate(all[0].night)), "win"), tile(deaths, pv("deaths"), null, "loss"),
+      tile(deaths ? (kills / deaths).toFixed(1) : kills ? "∞" : "0", pv("kd")),
+      tile(all.length, pv("fights"), [["win", "wins"], ["trade", "trades"], ["loss", "losses"]].map(([r, w]) => [all.filter(e => e.result === r).length, pv(w)]).filter(x => x[0]).map(x => x.join(" ")).join(" · ")),
+      duels.length ? tile(`${dw}–${duels.length - dw}`, pv("duels")) : null,
+      P.hk_total != null ? tile(Number(P.hk_total).toLocaleString(), pv("hks"), pv("hksS")) : null,
+      // The game's own lifetime killing blows (its Statistics tab), when this client keeps them.
+    );
+    // The game's honorable-kill statistics on one quiet line. Its "Killing Blows" statistics are left out:
+    // they count mobs too (the owner has killed some 50-60 players, the game says 1,879), so they say
+    // nothing about PvP. Player kills are only what Adventure Chronicle saw itself (the Kills tile).
+    const gs = Object.entries(P.game_stats || {}).filter(([k, v]) => typeof v === "number" && /honorable kills/i.test(k) && !/with the most|^Total /.test(k)).sort((a, b) => b[1] - a[1]);
+    const gsLine = gs.length ? el("p", { class: "pvp-gs label" }, pv("gameStats") + ": " + gs.map(([k, v]) => `${k} ${v.toLocaleString()}`).join(" · ")) : null;
+    // Highlights: the most killed, the one who killed you most, the busiest zone, the worst odds.
+    const count = (arr) => { const m = {}; arr.forEach(x => { if (x) m[x] = (m[x] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1])[0]; };
+    const foeBy = n => { for (const e of all) for (const p of e.enemies) if (p.name === n) return p; return { name: n }; };
+    const prey = count(all.flatMap(e => (e.kills || []).filter(k => k.by === "me").map(k => k.victim)));
+    const nem = count(all.filter(e => e.died).flatMap(e => e.killed_by ? [e.killed_by] : e.enemies.map(p => p.name)));
+    const zone = count(all.map(e => e.zone));
+    const worst = [...all].sort((a, b) => (b.enemies.length - (b.allies || []).length) - (a.enemies.length - (a.allies || []).length))[0];
+    const hl = (k, who, d, cls) => el("div", { class: "hl" }, el("span", { class: "label" }, k), el("div", { class: "who", style: cls ? `color:${clsColor(cls)};text-shadow:0 1px 0 #2b1d12` : null }, who), el("div", { class: "d" }, d));
+    const fp = prey && foeBy(prey[0]), fn = nem && foeBy(nem[0]);
+    const hls = el("div", { class: "pvp-hl" },
+      prey ? hl(pv("prey"), prey[0], [fp.level, raceName(fp.race), cap1(fp.class)].filter(Boolean).join(" ") + " · " + pv("killedN")(prey[1]), fp.class) : null,
+      nem ? hl(pv("nemesis"), nem[0], [fn.level, raceName(fn.race), cap1(fn.class)].filter(Boolean).join(" ") + " · " + pv("diedN")(nem[1]), fn.class) : null,
+      zone ? hl(pv("ground"), zone[0], pv("fightsN")(zone[1])) : null,
+      worst && worst.enemies.length > 1 + (worst.allies || []).length ? hl(pv("odds"), `${1 + (worst.allies || []).length}v${worst.enemies.length}`, `${nightDate(worst.night)} ${worst.time} · ${PV[lang].res[worst.result]}`) : null);
+    const nightsAll = [...new Set(all.map(e => e.night))].sort().map(n => ({ night: n, k: all.filter(e => e.night === n).reduce((a, e) => a + (e.my_kills || 0), 0), d: all.filter(e => e.night === n && e.died).length }));
+    // Filter and search
+    const list = el("div");
+    const find = el("input", { class: "people-find", type: "search", placeholder: t("find"), "aria-label": t("find"), autocomplete: "off" });
+    find.value = pvpQuery;
+    const nOf = k => k === "all" ? all.length : all.filter(e => e.result === k).length;
+    const seg = el("div", { class: "seg", role: "group" }, [["all", pv("all")], ["win", pv("winF")], ["trade", pv("tradeF")], ["loss", pv("lossF")]].filter(([k]) => k === "all" || nOf(k)).map(([k, l]) =>
+      el("button", { type: "button", "aria-pressed": pvpFilter === k, onclick: ev => { pvpFilter = k; seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === ev.currentTarget)); draw(); } }, l, el("span", { class: "seg-n" }, nOf(k)))));
+    const draw = () => {
+      const q = pvpQuery.trim().toLowerCase();
+      const shown = all.filter(e => (pvpFilter === "all" || e.result === pvpFilter)
+        && (!q || e.enemies.some(p => [p.name, p.guild, p.class, raceName(p.race)].some(v => v && String(v).toLowerCase().includes(q))) || [e.zone, e.subzone].some(v => v && v.toLowerCase().includes(q))));
+      const nights = [...new Set([...shown.map(e => e.night), ...duels.map(d => d.night)])].sort().reverse();
+      const out = nights.map(n => {
+        const es = shown.filter(e => e.night === n), ds = pvpFilter === "all" && !q ? duels.filter(d => d.night === n) : [];
+        if (!es.length && !ds.length) return null;
+        const k = es.reduce((a, e) => a + (e.my_kills || 0), 0), d = es.filter(e => e.died).length;
+        return el("section", { class: "night" },
+          el("div", { class: "night-h" }, el("h4", null, cap1(nightDate(n))), el("span", { class: "label" }, PV[lang].nightSum(k, d))),
+          es.length ? timeStrip(es) : null,
+          el("div", { class: "encs" }, [...es].reverse().map(encCard),
+            ds.map(x => el("article", { class: "enc", style: `--res:${x.won ? RES.win : RES.loss}` }, el("span", { class: "rs" }),
+              el("div", { class: "bd" }, el("div", { class: "top" }, el("span", { class: "res" }, pv("duels")), el("span", { class: "tm" }, x.time),
+                el("span", { class: "odds" }, "1v1"), el("span", { class: "where" }, [x.subzone, x.zone].filter(Boolean).join(", "))),
+                el("div", { class: "facts2" }, `${x.winner || "?"} ${pv("duelW")} ${x.loser || "?"}${x.fled ? " (" + pv("fled") + ")" : ""}`))))));
+      }).filter(Boolean);
+      list.replaceChildren(...(out.length ? out : [el("p", { class: "label", style: "margin-top:16px" }, pv("none"))]));
+    };
+    find.oninput = () => { pvpQuery = find.value; draw(); };
+    draw();
+    box.replaceChildren(el("div", { class: "block" }, stats, gsLine, hls, nightChart(nightsAll)), rivalsBlock(rivalsOf(all, duels)) || "", pvpMap(all) || "",
+      el("div", { class: "block" }, el("div", { class: "pvp-tools" }, seg, find), list, el("p", { class: "pvp-note" }, pv("note"))));
+  }
+
+  function route() {
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (h.startsWith("pvp-")) { current = h.slice(4); view = "pvp"; $("overlay").hidden = true; document.body.style.overflow = ""; renderCharacter(); return; }
+    if (h.startsWith("c-")) { current = h.slice(2); view = "adv"; $("overlay").hidden = true; document.body.style.overflow = ""; renderCharacter(); return; }
+    const e = h && data.entries.find(x => x.id === h);
+    if (e) { if (current !== e.character) { current = e.character; renderCharacter(); } openEntry(e.id); }
+    else renderCharacter();
+  }
+  function setLang(l) {
+    lang = l; try { localStorage.setItem("wowj-lang", l); } catch (e) {}
+    applyStatic(); renderCharacter();
+    const h = location.hash.slice(1); if (h && !h.startsWith("c-") && !$("overlay").hidden) openEntry(h);
+  }
+  document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+
+  applyStatic();
+  $("deck").textContent = t("loading");
+  fetch("data/journal.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+    data = d; data.entries = data.entries || []; data.companions = data.companions || {}; data.zones = data.zones || {};
+    current = (data.characters[0] || {}).slug;
+    $("foot").textContent = `${t("built")}: ${(data.generated || "").replace("T", " ")}`;
+    route();
+    // Page edits: everyone sees saved edits; the owner / editors also get the edit button.
+    (async () => {
+      try {
+        db = await claude.use("db"); if (!db) return;
+        const user = await claude.use("user");
+        const snap = await db.collection("edits").get();
+        snap.docs.forEach(d => { const e = data.entries.find(x => x.id === d.id); if (e && d.exists) { editDocs[d.id] = d.data(); applyEdits(e, d.data()); } });
+        canEdit = !!(user && await user.canEdit());
+        const h = location.hash.slice(1); if (h && !h.startsWith("c-") && !$("overlay").hidden) openEntry(h); else renderCharacter();
+      } catch (err) { /* no database here: the page stays read-only */ }
+    })();
+  }).catch(() => { $("deck").replaceChildren(el("div", { class: "empty" }, el("h4", null, t("failed")))); });
+  window.addEventListener("hashchange", () => data && route());
+})();
+</script>

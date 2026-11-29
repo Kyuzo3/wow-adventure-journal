@@ -1,0 +1,218 @@
+# Art style
+
+## Current method: ChatGPT Images, three styles to choose from
+
+This replaces everything below it where they conflict. Pictures are made in **ChatGPT Images**
+(chatgpt.com/images, the user's own ChatGPT account in their Chrome, through the Claude in Chrome
+extension). For every scene, Claude proposes a style and the user decides. **Default: C, Warcraft
+splash art.**
+
+| Style | Use for | Style sentence (last words of the prompt) | 3rd attached image |
+|---|---|---|---|
+| **C. Warcraft splash art** (default) | battles, epic and serious moments | "use the signature world of warcraft splash art style, painted like the third attached image: take only its painting style, not its character or layout." (the first part verbatim) | `journal/style/style-c.*` if the journal has one (style only, never its outfit, face or weapon); else no image: end with "use the signature world of warcraft splash art style" and describe it in words (bold, painterly Blizzard key art, warm light against cold light, characters close to the camera) |
+| **A. Hearthstone** | funny, light moments | "Paint it in the style of Hearthstone card art: bold, vivid, painterly Blizzard fantasy illustration with rich color and strong lighting." | none |
+| **B. Hand-painted** | calm, warm, storybook moments | "Paint it exactly like the third attached image: a traditional hand-painted fantasy illustration, as if painted with real brushes, with visible soft brush strokes, painterly textured edges, gentle color blending and a hand-crafted, storybook feel. It must look painted by hand, not a glossy digital render. Take only the painting style from the third image, not its character, setting or composition." | `docs/style/reference-dwarf.webp` |
+
+The "Use for" column is only a starting suggestion; the user picks.
+
+**Each journal's own references and lessons.** A journal may keep its own style references and
+approved example pictures in `journal/style/`, and its own lessons (what worked, what failed, look
+rules for its characters) in `journal/notes/art-lessons.md`. Read both before writing a prompt and
+copy the shape of approved prompts.
+
+What failed, so don't repeat it: the style C phrase without a style image can come out cartoonish;
+a "photorealistic film still" block looked flat and plastic; style B without "hand-painted, visible
+brush strokes" looked like a glossy render.
+
+### Everyone looks like themselves (hard rule)
+
+Other players will open the journal and look for their own characters, so every recognizable
+person must look exactly as in game; the same goes for NPCs and bosses.
+- **Players:** for each party member or known companion in the scene, find the screenshot where
+  they are clearest, crop them into `journal/companions/refs/<slug>.png` (and set `"ref"` in their
+  companion file), attach the crop and write "draw <Name> exactly like attached image N" plus a
+  precise description (race, sex, hair, beard, armor colors, weapon). Reuse the same crop every time.
+- **NPCs and bosses:** look up their real in-game appearance (warcraft.wiki.gg model images) and
+  attach/describe it. Never a generic "white-haired priestess".
+- Only anonymous crowd fillers may be invented.
+- **Check every result before showing it:** each person matches their reference, bodies are whole
+  and natural (no twisted necks, missing torsos, extra limbs), sexes and beards right. If not, fix
+  it in the same chat or redo it.
+- **One picture at a time:** show it, wait for the user's OK or correction, then the next.
+- **Faces are not required:** choose the camera the scene needs: from behind, from the side, in
+  profile, from far away. Often the best shots are from behind or the side. Never write poses that
+  make people face the camera; asking for a face makes ChatGPT twist bodies (back turned but face to
+  the viewer). Write each pose as a real action in the scene's direction.
+- **Only what the user described:** draw the moment as the user told it. Don't add your own gags or
+  extra actions (someone laughing, someone flying through the air); ChatGPT exaggerates every extra
+  instruction.
+
+### Boss scenes
+
+Every dungeon or raid adventure gets at least one boss scene: the memorable boss(es) as they look in
+game, doing what the fight is known for (Scarlet Monastery Cathedral: High Inquisitor Whitemane
+raising Scarlet Commander Mograine while Scarlet soldiers pour in), with the party fighting them. It
+gives the "I was there and met <boss>" feeling. Research the fight on warcraft.wiki.gg first.
+
+### Writing the scene prompt
+
+1. **Research first.** Read the place's and enemies' pages (warcraft.wiki.gg) and describe the real
+   monsters of that place by their look (e.g. Gnomeregan: troggs and leper gnomes). Never generic
+   "monsters". Named NPCs by their real name.
+2. **Images, in this order, and say which is which:** 1) the user's character in game
+   (`journal/characters/<slug>/refs/*-front.webp`), 2) the party screenshot of the moment, 3) the
+   style image if the style needs one. Tell it to leave out name labels and stray pets.
+3. **Everyone in words too:** each person's race, class, hair, beard, outfit colors and weapon,
+   exactly as in game, including transformations (a druid in bear or cat form). Fixed traits of the
+   user's character (from `look.en` and `journal/notes/art-lessons.md`): say them every time.
+4. **The moment:** place, what happens, who does what, from what the user said. The user's
+   character doing their real role (a healer heals, a tank holds the enemies).
+5. **A pose and feeling for each person**, all different; never let a group share one pose.
+6. For crowded or tricky scenes, the exact number of figures and "each appears once".
+7. Describe what you want, not what you don't ("an empty street", not "no cars"); the one exception
+   that works is the closing line "The picture shows only the scene, with no written names or labels."
+8. Start the prompt with "Create a wide landscape image (16:9) of ..." and end with the style sentence.
+
+### Running it
+
+- One new ChatGPT chat per picture (open chatgpt.com/images fresh); one picture at a time, shown
+  to the user before the next.
+- Upload with the "Attach photos or videos" file input, paste the prompt, press Enter, wait for the
+  img with alt "Generated image" (about 1 to 2 minutes).
+- Capture at **full quality** without a download window (a single viewport-sized capture loses
+  detail). Overlay the image at 1 CSS px per image px (bigger if the window is small) and capture it
+  in overlapping viewport-sized tiles with `zoom` + `save_to_disk`, moving the image between tiles;
+  then stitch the tiles into a 1672x941 PNG on this machine with `scripts/capture/stitch.ps1`. Check
+  a seam before using it. A direct `fetch` of the file URL fails (404), and the download button opens
+  a save window: never use it.
+  Save drafts as `art/chatgpt-<n>-<style>.png`, the full-quality copy as `art/hq-scene-<n>.png`.
+- The web copy is JPEG quality 93 (`scripts/build.py`).
+- Fixes go in the **same chat** ("keep everything else the same, only ..."), not from scratch.
+- ChatGPT accounts have a daily image allowance. At the limit, stop and tell the user; no paid
+  upgrade or API without the user's yes.
+- Approved picture → `scene-N.png` in the entry, listed in `scenes` with its `prompt`, then publish.
+
+## Older notes
+
+**The house style reference is `docs/style/reference-01.webp`.** Every illustration is a **wide
+16:9 scene** made for a desktop monitor, never card-shaped. When talking to the user, call them
+pictures or scenes, not cards.
+
+Every illustration must look like it belongs to the same set, and every character must look the
+same from scene to scene: same style block, same style reference, character reference images, and
+the fixed look descriptions.
+
+## What the reference image does well (learn this, don't copy the picture)
+
+1. **It tells a moment.** The people are *doing something* that explains the situation (in it: two
+   friends planning a battle over a war map). Nobody looks at the camera, nobody stands in a line.
+2. **Everyone around them belongs to the same moment**, busy with their own part of it, so the
+   viewer understands the situation from the crowd alone.
+3. **Cinematic camera:** close and low, inside the action, framed by out-of-focus foreground
+   figures and objects; shallow depth of field; layers of people receding into haze.
+4. **Props that carry the story** (map with red arrows, banners, tents, lanterns, tankards).
+5. **Light:** warm firelight/lantern light on faces against a cold moonlit purple-blue world, glowing
+   eyes, strong contrast.
+6. **Rendering:** highly detailed, semi-realistic digital painting; real textures (feathers, worn
+   leather, metal, skin), believable faces, painterly but not cartoon.
+
+**Copy only 5 and 6 from the image itself.** For 1-4, invent a *new* composition that fits the new
+moment. A picture that re-stages the reference almost exactly gets rejected: the user wants the
+*method*, not the same picture.
+
+## Fixed style block (older Gemini method, superseded by the styles above)
+
+Words like "digital painting", "World of Warcraft artwork", "heroic proportions", "glowing magic"
+made Gemini fall back to the stylized Warcraft/Hearthstone illustration look. This block asked for a
+**photorealistic movie still** instead. It was later found to look flat and plastic (see "What
+failed" above); kept here for reference only.
+
+```
+STYLE: Photorealistic cinematic film still, like a frame from a big-budget live-action fantasy
+movie, matching the look of the style reference image (the last attached image): realistic human
+anatomy and proportions, realistic faces with skin pores, individual hair strands, real worn leather,
+cloth and steel, volumetric light and smoke, warm firelight against cold blue-purple moonlight, shallow
+depth of field with bokeh, subtle film grain, dark and moody. Absolutely NOT an illustration, NOT
+stylized, NOT cartoon, NOT comic, NOT game art, NOT painterly, no exaggerated proportions, no outlines.
+Take only the look from the style reference, not its composition, people or props. 16:9, no text,
+no logos, no user interface, no frame.
+```
+
+The page draws the title, date and other details itself; the image is only the painting.
+
+## Prompt template (older Gemini method; `journal/entries/<id>/art/prompt.txt`, sent as one line)
+
+```
+Create a cinematic 16:9 illustration of a moment from World of Warcraft.
+<STYLE block>
+REFERENCES: Image 1 is <Name> in game: use it only for his face, hair, skin, outfit colors and
+weapon. The last image is the style reference (style only).
+THE MOMENT: <where, what is happening and why, from the user's words>
+ACTION (candid, nobody looks at the camera, nobody poses):
+- <Name>: <look.en>. <a concrete action and expression that fits the moment>
+- <Companion>: <look.en>. <action>
+- <the crowd: several groups, each busy with a specific part of the moment>
+- <props that tell the story>
+CAMERA: <a NEW composition for this moment: angle, distance, foreground framing, depth>
+MOOD: <tone>
+```
+
+- Images: the user's character reference first, a companion's reference if any, the style
+  reference **last**. Don't upload the moment's screenshots: they make Gemini line people up.
+  Read them yourself and describe the place and crowd in words.
+- The depicted action may be staging that fits what the user said happened; the written story
+  may not invent events.
+- Describe each person's look the same way every time (copy `look.en`).
+- Keep the user's character the focal point unless the moment is about someone else.
+
+## Character sheets
+
+Each of the user's characters gets one canonical reference picture,
+`journal/characters/<slug>/sheet.jpg`: a full-body front three-quarter view, neutral pose, plain
+softly lit background, same style (this one may be portrait 3:4, it is a reference, not a journal
+scene; the page shows it as a small round portrait). Generate it from the user's in-game screenshot
++ TRP3 appearance, get the user's approval, then never change it unless the character's look changes
+in game (new armor set → new sheet, note the date). Companions met often get a sheet too
+(`journal/companions/<slug>.jpg`).
+
+## Alternative: Gemini in the user's Chrome (older method)
+
+The Gemini **API** free tier gives 0 images (see `docs/SETUP.md`), so this route used the Gemini
+web app with the user's own Google account, in the user's **Chrome** through the Claude in Chrome
+extension (`mcp__claude-in-chrome__*` tools), only with the user's yes. (The Claude app's built-in
+browser pane can generate, but it cannot upload reference images, so it's not used.)
+
+1. `tabs_context_mcp` (createIfEmpty) → use only the tab Claude's own group gets; never touch the
+   user's other tabs. `navigate` it to `https://gemini.google.com/app` (a new chat each time).
+2. Upload references: click **"Upload & tools"**, then `find` "file input element" and use
+   `file_upload` with absolute paths (character sheet first, then the screenshot). `.webp`, `.png`,
+   `.jpg` all upload.
+   **Before uploading, switch on the image tool** (this is what makes it work; plain chat mode errors):
+   "Upload & tools" → **"Create image"**, then the **aspect ratio** button under the prompt → **16:9**.
+   The upload button then becomes the "+" at the left of the prompt box.
+3. Click the prompt box, type the prompt as ONE line (a newline sends it early), press Enter.
+   Wait ~30 s; the result is 1376×768.
+4. Check the result with a small `javascript_exec` that reads only `model-response` elements
+   (text of the last answer, sizes of its images). **Never `get_page_text` / `read_page` the whole
+   Gemini page:** its sidebar lists the user's private chats. Screenshots only of the Gemini answer area.
+5. **Never click Gemini's download button** (Chrome opens a save window on the user's screen).
+   Instead capture the image without downloading:
+   - `javascript_exec`: put the result image (the `model-response img` with naturalWidth > 300) in a
+     full-window black overlay at `left:0;top:0;width:<naturalWidth>px;height:<naturalHeight>px`,
+     await `img.decode()`, return `[innerWidth, innerHeight]`.
+   - `computer` `zoom` with `save_to_disk: true`, `scale: 1`, region `[0, 0, W*f, H*f]` where
+     f = screenshot frame width / innerWidth (e.g. 1456/1940 = 0.75). The saved PNG path is in the
+     tool result (under the session's tool-results folder); copy it to `art/scene-vN.png`.
+     Result ≈ 1360×760, good enough for the page.
+6. Close the tab (`tabs_close_mcp`) when done.
+
+The free account has a daily image limit. When it's used up, "Create image" is greyed out in the
+Upload & tools menu and shows "Upgrade plan · Limit resets at <time>". Stop, tell the user the reset
+time, never upgrade.
+
+If Gemini answers with an error ("image generation service is currently unavailable", "I seem to be
+encountering an error"): try once more in a new chat, then stop and tell the user; try again later.
+Don't keep retrying, each try leaves a chat in the user's Gemini history.
+
+Free Gemini images can carry a small Gemini sparkle mark in a corner; that's acceptable.
+Never use a paid option (Gemini API billing, buying a plan) without the user's yes in chat.
