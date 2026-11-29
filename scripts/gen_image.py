@@ -5,7 +5,7 @@ billing, which needs the user's yes in chat. Images are made in the Gemini web a
 Chrome instead (docs/ART_STYLE.md). Cloudflare was tried as a backup and removed at the user's request.
 
 Usage (only after the user approved the cost):
-  py -I scripts/gen_image.py --prompt-file <prompt.txt> --out <png> --ref <character> --ref journal/style/house-style.webp --allow-paid
+  py -I scripts/gen_image.py --prompt-file <prompt.txt> --out <png> --ref <character> --ref docs/style/reference-01.webp --allow-paid
 
 The key (GEMINI_API_KEY) is read from the environment or the Windows user environment, never printed.
 """
