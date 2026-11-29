@@ -79,6 +79,10 @@ The example below is made up (character "Aelwyn" does not exist); copy its shape
   screenshots together, in the top filmstrip and in the "Pictures" section, no split into "scenes"
   and "sources". Optional `pictures_order` (list of scene images and screenshot files) sets that
   order; without it, scenes come first. The owner's on-page reordering writes it.
+- **Cover**: the first picture, or a **split cover**: optional `cover` = 2 to 4 picture keys (scene
+  images or screenshot files) shown side by side, cut diagonally, in the picture order. Good for an
+  adventure that moved through several places (one picture per place). The owner picks them on the
+  page (★ in the picture editor); Claude sets it only when asked.
 - `scenes[].redo` = `{reason, since}` marks a temporary picture to regenerate later. At the start of a
   session, list entries with `art.redo` and offer to redo them (uses the ChatGPT account's daily
   image allowance).

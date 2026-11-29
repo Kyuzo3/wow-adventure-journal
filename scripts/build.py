@@ -146,7 +146,7 @@ def build():
             print(f"note: {ch.get('slug')} level {ch.get('level')} -> {max(seen)} (from the journal's own records)", file=sys.stderr)
             ch["level"] = max(seen)
     wr(OUT, {"generated": datetime.datetime.now().isoformat(timespec="minutes"),
-             "title": cfg.get("title", "Adventure Journal"), "armory_region": cfg.get("armory_region"), "characters": chars, "companions": comps,
+             "title": cfg.get("title", "Adventure Journal"), "armory_region": cfg.get("armory_region"), "author": cfg.get("author"), "characters": chars, "companions": comps,
              "entries": entries, "zones": zones, "worldpvp": pvp})
     print(json.dumps({"written": os.path.relpath(OUT, KIT), "entries": len(entries),
                       "characters": len(chars), "companions": len(comps), "to_upload": pending}, indent=2, ensure_ascii=False))

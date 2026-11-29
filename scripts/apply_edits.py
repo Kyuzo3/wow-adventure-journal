@@ -5,6 +5,7 @@ The page saves edits in the artifact's database, collection "edits", one documen
   {"order": ["scene-1.png", "sources/03.jpg", "asset:<id>", ...],
    "captions": {"sources/03.jpg": {"en": "...", "tr": "..."}},
    "removed": ["sources/05.webp", ...],          # pictures the owner took out
+   "cover": ["scene-1.png", "scene-2.png", ...],  # 2 to 4 pictures for a split cover ([] = first picture)
    "added": [{"id": "<32 hex>"}, ...],            # pictures the owner uploaded on the page
    "text": {"title": {"en","tr"}, "flavor": {...}, "situation": {...}, "story": {...},
             "date": "YYYY-MM-DD", "time": "HH:MM", "level": 32|null, "rarity": "...", "activity": "...",
@@ -20,7 +21,7 @@ names it "<id>.<ext>". Then:
 
   py -I scripts/apply_edits.py <edits.json> [<dir with added pictures>]
 
-This writes the order to entries/<id>/entry.json -> pictures_order (and reorders sources.screenshots),
+This writes the cover choice to entry.json -> cover, the order to entries/<id>/entry.json -> pictures_order (and reorders sources.screenshots),
 updates captions, marks removed pictures "hidden": true (files are kept; set it back to false to undo),
 and copies added pictures into sources/NN.<ext> as new screenshots (their uploaded copy is reused, no
 second upload). Afterwards rebuild, publish, commit, and delete the applied database documents
@@ -80,6 +81,14 @@ def main(path, asset_dir=None):
             out = [by[f] for f in order if f in by]
             out += [s for s in shots if s not in out]
             d["sources"]["screenshots"] = out
+        if isinstance(ed.get("cover"), list):
+            cover = [k for k in (rename.get(k, k) for k in ed["cover"] if isinstance(k, str)) if k in allp and not allp[k].get("hidden")][:4]
+            if cover != (d.get("cover") or []):
+                if cover:
+                    d["cover"] = cover
+                else:
+                    d.pop("cover", None)
+                print(f"{eid}: cover -> {cover or 'first picture'}")
         n = 0
         for f, cap in caps_in.items():
             if f in allp and isinstance(cap, dict):

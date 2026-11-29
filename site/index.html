@@ -47,37 +47,49 @@ button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
 .label { font-family: var(--font-label); letter-spacing: .08em; font-size: .78rem; text-transform: lowercase; color: var(--text-dim); }
 
-/* Header */
-.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.brand { display: flex; align-items: baseline; gap: 12px; }
-.brand h1 { margin: 0; font: 800 2.4rem/1 var(--font-display); color: var(--gold-hi);
-  text-shadow: 0 2px 0 #6b4513, 0 0 24px rgba(246,213,126,.25); letter-spacing: .01em; }
-.brand .label { font-size: .85rem; }
+/* Header: one slim bar (title, characters, language), then the selected character's card */
+.top { display: flex; align-items: center; gap: 14px 18px; flex-wrap: wrap; }
+.brand { display: flex; align-items: baseline; gap: 10px; margin-right: auto; }
+.brand h1 { margin: 0; font: 800 1.75rem/1 var(--font-display); color: var(--gold-hi);
+  text-shadow: 0 2px 0 #6b4513, 0 0 20px rgba(246,213,126,.2); letter-spacing: .01em; }
+.byline { font: italic 1rem var(--font-body); color: var(--parchment-2); }
 .lang { display: inline-flex; border: 1px solid var(--wood-line); border-radius: 999px; overflow: hidden; background: rgba(0,0,0,.25); }
-.lang button { border: 0; background: none; padding: 6px 14px; cursor: pointer; font-family: var(--font-label); letter-spacing: .08em; }
+.lang button { border: 0; background: none; padding: 5px 12px; cursor: pointer; font-family: var(--font-label); font-size: .8rem; letter-spacing: .08em; }
 .lang button[aria-pressed="true"] { background: var(--gold); color: var(--ink); }
 
-/* Character medallions */
-.tabs { display: flex; gap: 14px; margin-top: 22px; overflow-x: auto; padding-bottom: 6px; }
-.tab { display: flex; align-items: center; gap: 10px; padding: 6px 16px 6px 6px; border-radius: 999px; cursor: pointer;
-  background: linear-gradient(180deg, #3b281c, #23170f); border: 1px solid var(--wood-line); flex: none; }
-.tab[aria-selected="true"] { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 6px 18px rgba(0,0,0,.4); }
+/* Character switcher (always shown, so people see the journal holds several characters) */
+.tabs { display: flex; gap: 8px; margin-top: 12px; overflow-x: auto; padding-bottom: 4px;
+  scrollbar-width: thin; scrollbar-color: var(--wood-line) transparent; }  /* side by side; scrolls sideways when full */
+.tab { display: flex; align-items: center; gap: 8px; padding: 3px 12px 3px 3px; border-radius: 999px; cursor: pointer;
+  background: rgba(0,0,0,.25); border: 1px solid var(--wood-line); flex: none; }
+.tab[aria-selected="true"] { border-color: var(--gold); background: rgba(212,175,55,.14); }
+.tab:hover { border-color: var(--gold); }
 .coin { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; flex: none;
   font: 700 1.2rem var(--font-display); color: var(--ink); background: radial-gradient(circle at 35% 30%, var(--gold-hi), var(--gold) 55%, #8a5a17);
   border: 3px solid var(--cls, var(--gold)); overflow: hidden; }
 .coin img { width: 100%; height: 100%; object-fit: cover; }
-.tab .nm { font: 700 1.15rem/1.1 var(--font-display); }
-.tab .sub { font-family: var(--font-label); font-size: .75rem; color: var(--text-dim); letter-spacing: .06em; }
+.tab .coin { width: 28px; height: 28px; border-width: 2px; font-size: .9rem; }
+.tab .nm { font: 700 .95rem/1.1 var(--font-display); }
+.tab .sub { font-family: var(--font-label); font-size: .68rem; color: var(--text-dim); letter-spacing: .05em; }
 
-/* Hero */
-.hero { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; margin-top: 24px; }
-.hero .coin { width: 96px; height: 96px; font-size: 2.6rem; border-width: 4px; }
-.hero h2 { margin: 0; font: 800 2.1rem/1.05 var(--font-display); text-wrap: balance; }
-.hero p { margin: 4px 0 0; color: var(--text-dim); }
-.rp-btn { margin-top: 10px; padding: 6px 16px; border-radius: 999px; border: 1px solid var(--gold); background: rgba(0,0,0,.3);
+/* The selected character: a slim card */
+.hero { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; margin-top: 16px;
+  padding: 12px 16px; border-radius: 16px; border: 1px solid rgba(212,175,55,.28);
+  background: linear-gradient(120deg, rgba(212,175,55,.12), rgba(0,0,0,.28) 55%), rgba(20,12,6,.35);
+  box-shadow: inset 0 1px 0 rgba(255,235,180,.06), 0 8px 24px rgba(0,0,0,.25); }
+.hero .coin { width: 64px; height: 64px; font-size: 1.8rem; border-width: 3px; box-shadow: 0 0 0 3px rgba(0,0,0,.35); }
+.hero h2 { margin: 0; font: 800 1.6rem/1.1 var(--font-display); text-wrap: balance; }
+.hero p { margin: 2px 0 0; color: var(--text-dim); font-size: .95rem; }
+.hero .motto { font-style: italic; color: var(--parchment-2); }
+.hero .motto::before { content: "·"; margin: 0 8px; color: var(--text-dim); font-style: normal; }
+.rp-btn { padding: 7px 16px; border-radius: 999px; border: 1px solid var(--gold); background: rgba(0,0,0,.3); white-space: nowrap;
   color: var(--gold-hi); font-family: var(--font-label); letter-spacing: .06em; cursor: pointer; }
 .rp-btn:hover { background: var(--gold); color: var(--ink); }
-.hero .motto { font-style: italic; color: var(--parchment-2); }
+@media (max-width: 640px) {
+  .hero { grid-template-columns: auto minmax(0, 1fr); }
+  .hero .rp-btn { grid-column: 1 / -1; justify-self: start; }
+  .hero .motto { display: block; } .hero .motto::before { content: none; }
+}
 
 [hidden] { display: none !important; }  /* the artifact's frame adds this; a plain website needs it too */
 
@@ -119,6 +131,8 @@ button { font: inherit; color: inherit; }
 @media (max-width: 700px) { .scene.featured { aspect-ratio: 16 / 9; } }
 .scene:hover, .scene:focus-visible { transform: translateY(-3px); box-shadow: 0 0 0 2px var(--gold-hi), 0 0 0 5px #2b1d12, 0 0 0 6px var(--gem, #8a6a3c), 0 18px 36px rgba(0,0,0,.6); }
 .scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scene .cover-cut { position: absolute; top: 0; bottom: 0; background: linear-gradient(180deg, var(--gold-hi), var(--gold) 60%, #8a5a17);
+  clip-path: polygon(calc(100% - 3px) 0, 100% 0, 3px 100%, 0 100%); }  /* the gold line between two cover pictures, along the cut */
 .scene .shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(12,7,3,.88) 100%); }
 .scene .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 18px 14px; display: grid; gap: 2px; }
 .scene .ttl { font: 800 clamp(1.3rem, 2.4vw, 1.8rem)/1.05 var(--font-display); color: var(--gold-hi); text-shadow: 0 2px 6px #000; text-wrap: balance; }
@@ -195,6 +209,8 @@ button { font: inherit; color: inherit; }
   background: rgba(240,225,190,.94); border: 2px solid #8a1c1c; border-radius: 8px; cursor: default; font-weight: 600; text-align: center; }
 .ed-ask button { padding: 6px 14px; border-radius: 999px; border: 1px solid #8d7650; background: rgba(255,255,255,.6); color: var(--ink); cursor: pointer; }
 .ed-ask .ed-yes { background: #8a1c1c; border-color: #8a1c1c; color: #fff; }
+.ed-cover { width: 34px; height: 30px; border-radius: 6px; border: 1px solid #8d7650; background: rgba(255,255,255,.5); cursor: pointer; color: #8d7650; font-size: 1rem; }
+.ed-cover[aria-pressed="true"] { background: #7a3d12; color: var(--gold-hi); border-color: #7a3d12; }
 .ed-move { display: grid; gap: 4px; } .ed-move .ed-del { color: #8a1c1c; font-weight: 700; } .ed-move button { width: 34px; height: 30px; border-radius: 6px; border: 1px solid #8d7650; background: rgba(255,255,255,.5); cursor: pointer; }
 @media (max-width: 600px) { .ed-row { grid-template-columns: 1fr; } .ed-row img { width: 100%; } }
 /* Text editor: every field of an adventure, English and Turkish side by side */
@@ -316,8 +332,8 @@ button.member:hover { background: rgba(255,255,255,.6); }
 .foot { margin-top: 40px; text-align: center; color: var(--text-dim); font-size: .85rem; }
 
 /* Views: Adventures | World PvP */
-.views { display: flex; gap: 0; margin-top: 26px; border-bottom: 2px solid var(--wood-line); }
-.views button { border: 0; background: none; cursor: pointer; padding: 10px 22px 12px; font: 700 1.35rem var(--font-display); color: var(--text-dim);
+.views { display: flex; gap: 0; margin-top: 18px; border-bottom: 2px solid var(--wood-line); }
+.views button { border: 0; background: none; cursor: pointer; padding: 8px 18px 10px; font: 700 1.2rem var(--font-display); color: var(--text-dim);
   border-bottom: 3px solid transparent; margin-bottom: -2px; display: inline-flex; gap: 10px; align-items: center; }
 .views button[aria-selected="true"] { color: var(--gold-hi); border-bottom-color: var(--gold); background: rgba(212,175,55,.14); border-radius: 8px 8px 0 0; }
 .scroll-body { max-height: min(78vh, 980px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #8d7650 transparent; padding: 14px 14px 14px 10px; position: relative; }
@@ -436,7 +452,7 @@ button.member:hover { background: rgba(255,255,255,.6); }
 
 <div class="wrap">
   <header class="top">
-    <div class="brand"><h1>WoW Journal</h1><span class="label">world of warcraft: forever</span></div>
+    <div class="brand"><h1>WoW Journal</h1><span class="byline" id="byline"></span></div>
     <div class="lang" role="group" aria-label="Language">
       <button type="button" id="lang-en" data-lang="en" aria-pressed="true">EN</button>
       <button type="button" id="lang-tr" data-lang="tr" aria-pressed="false">TR</button>
@@ -478,7 +494,7 @@ button.member:hover { background: rgba(255,255,255,.6); }
       noProfile: "No roleplay profile was shared.", noProfileShort: "no RP profile", seenWith: "Adventures together", profileP: "Profile", vw_list: "List", vw_2: "2 side by side", vw_4: "4 side by side", armory: "Armory (official profile)", fightsWith: "Fights with you", score: (w, l) => `Score: ${w}–${l} (you first)`,
       youKilled: "you killed them", theyKilled: "they killed you", fightsTogether: n => n === 1 ? "1 fight" : n + " fights", lvl: "level", currently: "Currently", about: "About",
       appearance: "Appearance", personality: "Personality", history: "History", built: "Last updated", levels: "levels",
-      people: "People met", viewSize: "Picture size", view_list: "List", view_2: "Large", view_3: "Medium", view_5: "Small", captions: "Show/hide captions", edit: "Edit pictures and captions", editText: "Edit text and details", title: "Title", flavor: "Short line", time: "Time", rarityL: "Rarity", placeNames: "Place names", partyL: "People: role and note", role: "Role", note: "Note", txtHint: "Changes show on the page right away; Claude copies them into the journal folder later.", addPic: "+ Add picture", remove: "Remove", removeAsk: "Remove this picture?", yes: "Yes, remove", no: "No", uploading: "Uploading…", addFail: "Could not add the picture.", save: "Save", cancel: "Cancel", saved: "Saved.", saveFail: "Could not save.", up: "Move up", down: "Move down", drag: "Drag to reorder", scene: "Scene", scenes: "Scenes", sceneSources: "Pictures", prev: "Previous", next: "Next", zoomIn: "Zoom in", zoomOut: "Zoom out", zoomFit: "Fit to screen", fullscreen: "Full screen", find: "Find someone…", together: n => n === 1 ? "1 adventure together" : n + " adventures together",
+      people: "People met", viewSize: "Picture size", view_list: "List", view_2: "Large", view_3: "Medium", view_5: "Small", captions: "Show/hide captions", edit: "Edit pictures and captions", editText: "Edit text and details", title: "Title", flavor: "Short line", time: "Time", rarityL: "Rarity", placeNames: "Place names", partyL: "People: role and note", role: "Role", note: "Note", txtHint: "Changes show on the page right away; Claude copies them into the journal folder later.", addPic: "+ Add picture", coverPick: "Cover picture (pick 2 to 4 for a split cover)", coverHint: "★ = on the cover. Pick 2 to 4 pictures and the cover shows them side by side, cut diagonally, in this order. None or one: the first picture is the cover.", remove: "Remove", removeAsk: "Remove this picture?", yes: "Yes, remove", no: "No", uploading: "Uploading…", addFail: "Could not add the picture.", save: "Save", cancel: "Cancel", saved: "Saved.", saveFail: "Could not save.", up: "Move up", down: "Move down", drag: "Drag to reorder", scene: "Scene", scenes: "Scenes", sceneSources: "Pictures", prev: "Previous", next: "Next", zoomIn: "Zoom in", zoomOut: "Zoom out", zoomFit: "Fit to screen", fullscreen: "Full screen", find: "Find someone…", together: n => n === 1 ? "1 adventure together" : n + " adventures together",
       screenshotArt: "Picture: in-game screenshot", loading: "Opening the journal…", failed: "The journal data could not be loaded." },
     tr: { map: "Azeroth Haritası", deck: "Kronik", moments: n => n + " macera",
       emptyH: "İlk sayfa henüz boş", emptyP: name => `${name}'in yolculuğu yazılmak üzere. Her macera burada bir sahne, haritada bir iğne olacak.`,
@@ -488,7 +504,7 @@ button.member:hover { background: rgba(255,255,255,.6); }
       noProfile: "Paylaşılmış bir RP profili yok.", noProfileShort: "RP profili yok", seenWith: "Birlikte yaşanan maceralar", profileP: "Profil", vw_list: "Liste", vw_2: "Yan yana 2", vw_4: "Yan yana 4", armory: "Armory (resmi profil)", fightsWith: "Seninle dövüşleri", score: (w, l) => `Skor: ${w}–${l} (önce sen)`,
       youKilled: "onu öldürdün", theyKilled: "seni öldürdü", fightsTogether: n => n + " dövüş", lvl: "seviye", currently: "Şu anda", about: "Hakkında",
       appearance: "Görünüş", personality: "Kişilik", history: "Geçmiş", built: "Son güncelleme", levels: "seviye",
-      people: "Tanıştıklarım", viewSize: "Resim boyutu", view_list: "Liste", view_2: "Büyük", view_3: "Orta", view_5: "Küçük", captions: "Açıklamaları göster/gizle", edit: "Resimleri ve açıklamaları düzenle", editText: "Metni ve bilgileri düzenle", title: "Başlık", flavor: "Kısa cümle", time: "Saat", rarityL: "Nadirlik", placeNames: "Yer adları", partyL: "Kişiler: rol ve not", role: "Rol", note: "Not", txtHint: "Değişiklikler sayfada hemen görünür; Claude sonra günlük klasörüne işler.", addPic: "+ Resim ekle", remove: "Çıkar", removeAsk: "Bu resim çıkarılsın mı?", yes: "Evet, çıkar", no: "Hayır", uploading: "Yükleniyor…", addFail: "Resim eklenemedi.", save: "Kaydet", cancel: "Vazgeç", saved: "Kaydedildi.", saveFail: "Kaydedilemedi.", up: "Yukarı", down: "Aşağı", drag: "Sürükleyip sırala", scene: "Sahne", scenes: "Sahneler", sceneSources: "Resimler", prev: "Önceki", next: "Sonraki", zoomIn: "Yakınlaştır", zoomOut: "Uzaklaştır", zoomFit: "Ekrana sığdır", fullscreen: "Tam ekran", find: "Birini ara…", together: n => n + " ortak macera",
+      people: "Tanıştıklarım", viewSize: "Resim boyutu", view_list: "Liste", view_2: "Büyük", view_3: "Orta", view_5: "Küçük", captions: "Açıklamaları göster/gizle", edit: "Resimleri ve açıklamaları düzenle", editText: "Metni ve bilgileri düzenle", title: "Başlık", flavor: "Kısa cümle", time: "Saat", rarityL: "Nadirlik", placeNames: "Yer adları", partyL: "Kişiler: rol ve not", role: "Rol", note: "Not", txtHint: "Değişiklikler sayfada hemen görünür; Claude sonra günlük klasörüne işler.", addPic: "+ Resim ekle", coverPick: "Kapak resmi (bölünmüş kapak için 2–4 tane seç)", coverHint: "★ = kapakta. 2–4 resim seçersen kapak onları bu sırayla, çapraz kesilmiş olarak yan yana gösterir. Hiç ya da bir tane seçersen kapak ilk resimdir.", remove: "Çıkar", removeAsk: "Bu resim çıkarılsın mı?", yes: "Evet, çıkar", no: "Hayır", uploading: "Yükleniyor…", addFail: "Resim eklenemedi.", save: "Kaydet", cancel: "Vazgeç", saved: "Kaydedildi.", saveFail: "Kaydedilemedi.", up: "Yukarı", down: "Aşağı", drag: "Sürükleyip sırala", scene: "Sahne", scenes: "Sahneler", sceneSources: "Resimler", prev: "Önceki", next: "Sonraki", zoomIn: "Yakınlaştır", zoomOut: "Uzaklaştır", zoomFit: "Ekrana sığdır", fullscreen: "Tam ekran", find: "Birini ara…", together: n => n + " ortak macera",
       screenshotArt: "Görsel: oyun içi ekran görüntüsü", loading: "Günlük açılıyor…", failed: "Günlük verisi yüklenemedi." }
   };
   const ACT = { en: { dungeon: "Dungeon", raid: "Raid", battleground: "Battleground", quest: "Questing", "world-pvp": "World PvP", rp: "Roleplay",
@@ -522,6 +538,7 @@ button.member:hover { background: rgba(255,255,255,.6); }
     if (!ed) return;
     if (Array.isArray(ed.order)) e.pictures_order = ed.order.filter(k => typeof k === "string");
     if (Array.isArray(ed.removed)) e.pictures_removed = ed.removed.filter(k => typeof k === "string");
+    if (Array.isArray(ed.cover)) e.cover = ed.cover.filter(k => typeof k === "string").slice(0, 4);
     // Pictures added on the page: uploaded to the artifact's own store, shown like screenshots.
     e.sources = e.sources || {}; e.sources.screenshots = (e.sources.screenshots || []).filter(s => !String(s.file).startsWith("asset:"));
     for (const a of Array.isArray(ed.added) ? ed.added : []) if (a && typeof a.id === "string" && /^[0-9a-f]{32}$/.test(a.id))
@@ -598,8 +615,9 @@ button.member:hover { background: rgba(255,255,255,.6); }
     page.replaceChildren(form); page.style.gridTemplateColumns = "1fr"; page.scrollIntoView({ block: "start" });
   }
   function editSources(e) {
-    const rows = picsOf(e).map(x => ({ x, en: (x.caption || {}).en || "", tr: (x.caption || {}).tr || "" }));
-    const sec = el("section", { class: "ed" }, el("span", { class: "label" }, t("edit")));
+    const onCover = new Set(Array.isArray(e.cover) ? e.cover : []);
+    const rows = picsOf(e).map(x => ({ x, en: (x.caption || {}).en || "", tr: (x.caption || {}).tr || "", cover: onCover.has(x.key) }));
+    const sec = el("section", { class: "ed" }, el("span", { class: "label" }, t("edit")), el("p", { class: "label", style: "margin:4px 0 8px" }, t("coverHint")));
     const list = el("div", { class: "ed-list", "data-view": picView }), msg = el("span", { class: "label" });
     sec.append(viewSwitch(() => [list]));
     const draw = () => list.replaceChildren(...rows.map((r, k) => {
@@ -609,6 +627,8 @@ button.member:hover { background: rgba(255,255,255,.6); }
       const row = el("div", { class: "ed-row", "data-k": k },
         el("span", { class: "ed-grip", title: t("drag") }, "\u2807"), el("img", { src: safeUrl(r.x.url), alt: "", draggable: "false" }), ta,
         el("div", { class: "ed-move" }, el("button", { type: "button", class: "ed-del", "aria-label": t("remove"), title: t("remove"), onclick: () => askRemove(row, k) }, "\u2715"),
+          el("button", { type: "button", class: "ed-cover", "aria-pressed": r.cover, "aria-label": t("coverPick"), title: t("coverPick"),
+            onclick: () => { if (!r.cover && rows.filter(q => q.cover).length >= 4) return; r.cover = !r.cover; draw(); } }, r.cover ? "\u2605" : "\u2606"),
           el("button", { type: "button", "aria-label": t("up"), onclick: () => { if (k > 0) { [rows[k - 1], rows[k]] = [rows[k], rows[k - 1]]; draw(); } } }, "\u25B2"),
           el("button", { type: "button", "aria-label": t("down"), onclick: () => { if (k < rows.length - 1) { [rows[k + 1], rows[k]] = [rows[k], rows[k + 1]]; draw(); } } }, "\u25BC")));
       // Pointer-based dragging (not the browser's drag and drop) so the mouse wheel keeps scrolling while
@@ -678,7 +698,7 @@ button.member:hover { background: rgba(255,255,255,.6); }
       const keep = new Set(rows.map(r => r.x.key));
       const removed = [...new Set([...(e.pictures_removed || []), ...picsOf(e).map(x => x.key)])].filter(k => !keep.has(k) && !k.startsWith("asset:"));
       const added = rows.filter(r => r.x.key.startsWith("asset:")).map(r => ({ id: r.x.key.slice(6) }));
-      const ed = { ...(editDocs[e.id] || {}), order: rows.map(r => r.x.key), captions: Object.fromEntries(rows.map(r => [r.x.key, { en: r.en, tr: r.tr }])), removed, added, updated: new Date().toISOString() };
+      const ed = { ...(editDocs[e.id] || {}), order: rows.map(r => r.x.key), cover: rows.filter(r => r.cover).map(r => r.x.key), captions: Object.fromEntries(rows.map(r => [r.x.key, { en: r.en, tr: r.tr }])), removed, added, updated: new Date().toISOString() };
       save.disabled = true;
       try { await db.doc("edits/" + e.id).set(ed); editDocs[e.id] = ed; applyEdits(e, ed); msg.textContent = t("saved"); openEntry(e.id); }
       catch (err) { msg.textContent = t("saveFail"); save.disabled = false; }
@@ -750,6 +770,10 @@ button.member:hover { background: rgba(255,255,255,.6); }
 
   function renderTabs() {
     const tabs = $("tabs"); tabs.replaceChildren();
+    const by = data.author || (data.characters[0] || {}).full_name;  // who keeps the journal
+    $("byline").textContent = by ? (lang === "tr" ? "yazan: " : "by ") + by : "";
+    if (!tabs.dataset.wheel) { tabs.dataset.wheel = "1";  // the mouse wheel scrolls the row sideways
+      tabs.addEventListener("wheel", ev => { if (tabs.scrollWidth > tabs.clientWidth && Math.abs(ev.deltaY) > Math.abs(ev.deltaX)) { tabs.scrollLeft += ev.deltaY; ev.preventDefault(); } }, { passive: false }); }
     for (const ch of data.characters) {
       tabs.append(el("button", { class: "tab", role: "tab", type: "button", id: "tab-" + ch.slug, "aria-selected": ch.slug === current,
         onclick: () => { location.hash = "c-" + ch.slug; } },
@@ -761,9 +785,9 @@ button.member:hover { background: rgba(255,255,255,.6); }
     const h = $("hero"); h.replaceChildren();
     h.append(coin(ch, true), el("div", null,
       el("h2", null, ch.full_name || ch.name),
-      el("p", null, [ch.race, ch.class, ch.level ? `${t("level")} ${ch.level}` : null, ch.faction].filter(Boolean).join(" · ")),
-      ch.tagline ? el("p", { class: "motto" }, "“" + tx(ch.tagline) + "”") : null,
-      el("button", { class: "rp-btn", type: "button", onclick: () => openOwn(ch.slug) }, t("profile"))));
+      el("p", null, [ch.race, ch.class, ch.level ? `${t("level")} ${ch.level}` : null, ch.faction].filter(Boolean).join(" · "),
+        ch.tagline ? el("span", { class: "motto" }, "“" + tx(ch.tagline) + "”") : null)),
+      el("button", { class: "rp-btn", type: "button", onclick: () => openOwn(ch.slug) }, t("profile")));
     h.querySelector(".coin").classList.add("big");
   }
 
@@ -821,12 +845,33 @@ button.member:hover { background: rgba(255,255,255,.6); }
     $("legend").replaceChildren(...["common", "rare", "epic", "legendary"].map(r => el("span", null, el("i", { class: "gemdot", style: `background:${GEM[r]}` }), T[lang].rarity[r])));
   }
 
+  // The cover pictures the owner picked (cover: 2 to 4 picture keys, shown in the adventure's picture order).
+  function coverPics(e) {
+    if (!Array.isArray(e.cover) || e.cover.length < 2) return [];
+    const want = new Set(e.cover);
+    return picsOf(e).filter(p => want.has(p.key)).slice(0, 4);
+  }
+  // Two to four pictures side by side, cut diagonally (each one centred in its own slice).
+  function splitCover(pics) {
+    const n = pics.length, sl = 0.09, out = [];  // sl = how far each cut leans, as a share of the width
+    pics.forEach((p, i) => {
+      const L = i / n, R = (i + 1) / n, a = i ? L - sl / 2 : 0, b = i < n - 1 ? R + sl / 2 : 1, w = b - a;
+      const x = v => ((v - a) / w * 100).toFixed(2) + "%";
+      const tl = i ? L + sl / 2 : 0, bl = i ? L - sl / 2 : 0, tr = i < n - 1 ? R + sl / 2 : 1, br = i < n - 1 ? R - sl / 2 : 1;
+      out.push(el("img", { src: p.url, alt: "", loading: "lazy", style: `left:${(a * 100).toFixed(2)}%;width:${(w * 100).toFixed(2)}%;` +
+        `clip-path:polygon(${x(tl)} 0,${x(tr)} 0,${x(br)} 100%,${x(bl)} 100%)` }));
+      if (i) out.push(el("span", { class: "cover-cut", style: `left:calc(${((L - sl / 2) * 100).toFixed(2)}% - 1.5px);width:calc(${(sl * 100).toFixed(2)}% + 3px)` }));
+    });
+    return out;
+  }
   function sceneEl(e, featured) {
-    // The cover is always the first picture of the adventure (the same order as inside it).
+    // The cover is the first picture of the adventure (the same order as inside it), or the 2 to 4
+    // pictures the owner picked for a split cover.
+    const multi = coverPics(e);
     const u = (picsOf(e)[0] || {}).url || safeUrl(e.image_url);
     return el("button", { class: "scene" + (featured ? " featured" : ""), type: "button", "data-rarity": e.rarity || "common",
         style: `--gem:${GEM[e.rarity] || GEM.common}`, onclick: () => openEntry(e.id), "aria-label": tx(e.title) },
-      u ? el("img", { src: u, alt: "", loading: "lazy" }) : null,
+      multi.length ? splitCover(multi) : u ? el("img", { src: u, alt: "", loading: "lazy" }) : null,
       el("span", { class: "shade" }),
       el("span", { class: "lvl" + (e.level_end && e.level_end !== e.level ? " wide" : ""), title: t("level") }, lvlText(e)),
       el("span", { class: "cap" },
