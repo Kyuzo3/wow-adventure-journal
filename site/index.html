@@ -814,7 +814,7 @@ button.member:hover { background: rgba(255,255,255,.6); }
   const DECK_VIEWS = ["list", "2", "4"], PVP_VIEWS = ["list", "2"];
   const loadView = (key, all, def) => { try { const v = localStorage.getItem(key); return all.includes(v) ? v : def; } catch (e) { return def; } };
   const saveView = (key, v) => { try { localStorage.setItem(key, v); } catch (e) {} };
-  let deckView = loadView("wowj-deck", DECK_VIEWS, "list"), pvpView = loadView("wowj-pvpview", PVP_VIEWS, "list");
+  let deckView = loadView("wowj-deck2", DECK_VIEWS, "2"), pvpView = loadView("wowj-pvpview2", PVP_VIEWS, "2");
   function viewSeg(all, cur, pick) {
     const seg = el("div", { class: "seg", role: "group", "aria-label": t("viewSize") }, all.map(v =>
       el("button", { type: "button", "aria-pressed": v === cur, title: t("vw_" + v), onclick: () => pick(v) }, v === "list" ? "☰ " + t("vw_list") : "▦ " + v)));
@@ -839,7 +839,7 @@ button.member:hover { background: rgba(255,255,255,.6); }
     $("deck-count").textContent = T[lang].moments(list.length);
     $("map-count").textContent = T[lang].moments(list.length);
     if (!list.length) { d.replaceChildren(el("div", { class: "empty" }, el("h4", null, t("emptyH")), el("p", null, T[lang].emptyP(ch.name)))); return; }
-    $("deck-views").replaceChildren(viewSeg(DECK_VIEWS, deckView, v => { deckView = v; saveView("wowj-deck", v); renderDeck(ch, list); }));
+    $("deck-views").replaceChildren(viewSeg(DECK_VIEWS, deckView, v => { deckView = v; saveView("wowj-deck2", v); renderDeck(ch, list); }));
     d.replaceChildren(el("div", { class: "chron" + (deckView === "list" ? "" : " v" + deckView) }, [...list].reverse().map(e => sceneEl(e, deckView === "list"))));
     fitScroll(d, ".scene");
   }
@@ -1382,7 +1382,7 @@ button.member:hover { background: rgba(255,255,255,.6); }
       usual ? hl(pv("odds"), usual[0], pv("oddsU")(usual[1], all.length)) : null);
     // Filter and search
     const list = el("div", { class: "scroll-body" });
-    const vseg = viewSeg(PVP_VIEWS, pvpView, v => { pvpView = v; saveView("wowj-pvpview", v); vseg.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", PVP_VIEWS[i] === v)); draw(); });
+    const vseg = viewSeg(PVP_VIEWS, pvpView, v => { pvpView = v; saveView("wowj-pvpview2", v); vseg.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", PVP_VIEWS[i] === v)); draw(); });
     const find = el("input", { class: "people-find", type: "search", placeholder: t("find"), "aria-label": t("find"), autocomplete: "off" });
     find.value = pvpQuery;
     const nOf = k => k === "all" ? all.length : all.filter(e => e.result === k).length;
