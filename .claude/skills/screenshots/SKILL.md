@@ -35,7 +35,7 @@ World PvP tab (`scripts/pvplog.py` copies them into `journal/pvp/shots/` as
 `<date>_<time>_world-pvp_<why>_<who>.jpg`), never to an adventure. Add-on boss / battleground / duel /
 loot pictures stay in the groups: they are adventure material.
 
-**Adventure Chronicle add-on log** (if installed): `py -I scripts/wowdata.py chronicle "<first shot time>"
+**Adventure Journal Chronicle add-on log** (if installed): `py -I scripts/wowdata.py chronicle "<first shot time>"
 "<last shot time>"` lists what the game recorded then: group joins/leaves, dungeons, boss kills,
 battlegrounds with the scoreboard, PvP fights, kills, duels, epic loot, and a `shot` record for every
 screenshot (same clock as the file name) with the target, the group and the players around. Use it to

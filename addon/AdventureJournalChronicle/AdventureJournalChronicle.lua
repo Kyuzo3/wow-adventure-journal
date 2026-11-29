@@ -1,6 +1,6 @@
--- Adventure Chronicle: a diary of the moments that matter, for the WoW Adventure Journal.
+-- Adventure Journal Chronicle: a diary of the moments that matter, for the Adventure Journal.
 --
--- What it keeps (per character, in AdventureChronicleDB.chars["Name-Realm"].events):
+-- What it keeps (per character, in AdventureJournalChronicleDB.chars["Name-Realm"].events):
 --   login / logout, group / group_start / join / leave / group_end (who was in your group, when),
 --   instance_enter / instance_exit (dungeon or raid, with the group), boss_kill / wipe,
 --   bg_enter / bg_end (winner, the whole scoreboard if the game lets us read it) / bg_left,
@@ -10,7 +10,7 @@
 --   your group), honor (the game's honorable-kill line), hk (your honorable kills counter went up),
 --   duel_request / duel, death, level, loot (epic and better, your own), shot (every screenshot,
 --   yours or automatic, with your target, your group and the players around you).
--- And everyone met, by name: AdventureChronicleDB.people["Name-Realm"] = { c class, r race, l level,
+-- And everyone met, by name: AdventureJournalChronicleDB.people["Name-Realm"] = { c class, r race, l level,
 --   g guild, f faction, first, last, lz last zone, src = { group = n, pvp = n, ... } }.
 --
 -- Every record has t (time()), d (local "YYYY-MM-DD HH:MM:SS", the same clock as the screenshot file
@@ -36,7 +36,7 @@
 -- No player chat is ever read or stored: only the game's own system lines (honor, duel, your loot).
 -- The game writes the saved file on /reload or logout.
 
-local VERSION = "0.4.1"
+local VERSION = "0.5.0"
 local MAX_EVENTS, TRIM = 10000, 1000   -- per character; the oldest TRIM go when full
 local SHOT_GAP = 20                    -- seconds between automatic screenshots of the same kind of moment
 local MIN_GAP = 4                      -- seconds between any two automatic screenshots
@@ -56,7 +56,7 @@ local fired, secrets, regFailed = {}, {}, {}
 local current = "load"
 local errors, lastError, warned = 0, nil, {}
 
-local function say(text) print("|cffd4af37Adventure Chronicle|r " .. text) end
+local function say(text) print("|cffd4af37Adventure Journal Chronicle|r " .. text) end
 
 local function report(where, err)
   errors = errors + 1
@@ -1071,15 +1071,20 @@ local function readStats()
 end
 
 H.PLAYER_LOGIN = function()
-  -- One-time move from the add-on's old name (Kyuzo Chronicle, until 0.3.x): a small "KyuzoChronicle"
-  -- stub folder keeps loading the old saved records; take them over if this add-on has none yet.
-  -- The old file is left as it is.
-  if type(AdventureChronicleDB) ~= "table" and type(KyuzoChronicleDB) == "table" then
-    AdventureChronicleDB = KyuzoChronicleDB
-    C_Timer.After(5, function() say("took over the records saved under the old name (Kyuzo Chronicle).") end)
+  -- One-time move from the add-on's old names (Adventure Chronicle 0.4.x, Kyuzo Chronicle until 0.3.x):
+  -- small stub folders under those names keep loading the old saved records; take over the newest
+  -- if this add-on has none yet. The old files are left as they are.
+  if type(AdventureJournalChronicleDB) ~= "table" then
+    local old, from = nil, nil
+    if type(AdventureChronicleDB) == "table" then old, from = AdventureChronicleDB, "Adventure Chronicle"
+    elseif type(KyuzoChronicleDB) == "table" then old, from = KyuzoChronicleDB, "Kyuzo Chronicle" end
+    if old then
+      AdventureJournalChronicleDB = old
+      C_Timer.After(5, function() say("took over the records saved under the old name (" .. from .. ").") end)
+    end
   end
-  AdventureChronicleDB = type(AdventureChronicleDB) == "table" and AdventureChronicleDB or {}
-  db = AdventureChronicleDB
+  AdventureJournalChronicleDB = type(AdventureJournalChronicleDB) == "table" and AdventureJournalChronicleDB or {}
+  db = AdventureJournalChronicleDB
   db.v = 1
   db.settings = type(db.settings) == "table" and db.settings or {}
   if db.settings.shots == nil then db.settings.shots = true end
@@ -1375,7 +1380,7 @@ local function runTest()
   return out
 end
 
--- ---------- History page (Esc > Options > AddOns > Adventure Chronicle > History) ----------
+-- ---------- History page (Esc > Options > AddOns > Adventure Journal Chronicle > History) ----------
 -- Everything recorded, newest first, in plain sentences: who you fought, who was in your group,
 -- which dungeon and with whom, bosses, battlegrounds, duels, epic loot, levels.
 local FILTERS = {
@@ -1502,8 +1507,8 @@ local function describe(e)
   return nil
 end
 
-local hist = CreateFrame("Frame", "AdventureChronicleHistory")
-hist.name, hist.parent = "History", "Adventure Chronicle"
+local hist = CreateFrame("Frame", "AdventureJournalChronicleHistory")
+hist.name, hist.parent = "History", "Adventure Journal Chronicle"
 local histBuilt, histText, histChild, histScroll, histFilter, filterButtons = false, nil, nil, nil, 1, {}
 local histRefresh
 
@@ -1512,7 +1517,7 @@ local function histBuild()
   histBuilt = true
   local title = hist:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
   title:SetPoint("TOPLEFT", 16, -16)
-  title:SetText("Adventure Chronicle - History")
+  title:SetText("Adventure Journal Chronicle - History")
   local sub = hist:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
   sub:SetPoint("TOPLEFT", 16, -40)
   sub:SetText("Everything recorded for this character, newest first.")
@@ -1586,9 +1591,9 @@ hist:SetScript("OnUpdate", function(_, elapsed)
   if histSince > 5 then histSince = 0; pcall(histRefresh) end
 end)
 
--- ---------- options panel (Esc > Options > AddOns > Adventure Chronicle) ----------
-local panel = CreateFrame("Frame", "AdventureChronicleOptions")
-panel.name = "Adventure Chronicle"
+-- ---------- options panel (Esc > Options > AddOns > Adventure Journal Chronicle) ----------
+local panel = CreateFrame("Frame", "AdventureJournalChronicleOptions")
+panel.name = "Adventure Journal Chronicle"
 local category, built, refresh, lastTest = nil, false, nil, nil
 local boxes, statusText, recentText = {}, nil, nil
 -- Everything on the page sits in a scrolling area, so a long status or record list never runs off it.
@@ -1640,7 +1645,7 @@ local function build()
   host:SetSize(640, 800)
   scroll:SetScrollChild(host)
   panel.scroll = scroll
-  local title = label("GameFontNormalLarge", "Adventure Chronicle")
+  local title = label("GameFontNormalLarge", "Adventure Journal Chronicle")
   title:SetPoint("TOPLEFT", 16, -16)
   local ver = label("GameFontDisableSmall", "version " .. VERSION)
   ver:SetPoint("LEFT", title, "RIGHT", 8, 0)
@@ -1732,7 +1737,7 @@ refresh = function()
     if ok and s then recent[#recent + 1] = "|cffaaaaaa" .. (events[i].d or ""):sub(12, 16) .. "|r  " .. s end
   end
   recentText:SetText((#recent > 0 and table.concat(recent, "\n") or "Nothing recorded yet.") ..
-      "\n\n|cff888888Everything: the History page under Adventure Chronicle, or /ac history.|r")
+      "\n\n|cff888888Everything: the History page under Adventure Journal Chronicle, or /ac history.|r")
   -- the scrolling area is as tall as its content
   local top, bottom = host:GetTop(), recentText:GetBottom()
   if top and bottom then host:SetHeight(math.max(200, top - bottom + 24)) end
@@ -1755,7 +1760,7 @@ local histCategory
 do
   local ok, err = pcall(function()
     if Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory then
-      category = Settings.RegisterCanvasLayoutCategory(panel, "Adventure Chronicle")
+      category = Settings.RegisterCanvasLayoutCategory(panel, "Adventure Journal Chronicle")
       if Settings.RegisterCanvasLayoutSubcategory then
         histCategory = Settings.RegisterCanvasLayoutSubcategory(category, hist, "History")
       end
@@ -1782,9 +1787,9 @@ local function openOptions(which)
 end
 
 -- ---------- /ac ----------
-SLASH_ADVENTURECHRONICLE1 = "/ac"
-SLASH_ADVENTURECHRONICLE2 = "/chronicle"
-SlashCmdList.ADVENTURECHRONICLE = function(input)
+SLASH_ADVENTUREJOURNALCHRONICLE1 = "/ac"
+SLASH_ADVENTUREJOURNALCHRONICLE2 = "/chronicle"
+SlashCmdList.ADVENTUREJOURNALCHRONICLE = function(input)
   local ok, err = pcall(function()
     local cmd, arg = (input or ""):lower():match("^%s*(%S*)%s*(.-)%s*$")
     if not db then say("not ready yet.") return end

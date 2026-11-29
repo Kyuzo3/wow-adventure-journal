@@ -1,18 +1,18 @@
-"""The Adventure Chronicle add-on: the kit's copy (addon/AdventureChronicle) is the only one ever edited;
+"""The Adventure Journal Chronicle add-on: the kit's copy (addon/AdventureJournalChronicle) is the only one ever edited;
 the copy in the game's AddOns folder is an install of it.
 
   py -I scripts/addon.py status    # is the game's copy the same as the kit's? (read-only)
-  py -I scripts/addon.py install   # copy the kit's add-on into <wow_dir>/Interface/AddOns/AdventureChronicle
+  py -I scripts/addon.py install   # copy the kit's add-on into <wow_dir>/Interface/AddOns/AdventureJournalChronicle
   py -I scripts/addon.py backup    # copy the add-on's saved records into journal/addon-data/ (WoW is only read)
   py -I scripts/addon.py restore --yes   # put that copy back into the game (only with the user's yes, game closed)
 
-Install writes only inside Interface/AddOns/AdventureChronicle (our own add-on). The game picks up a new
+Install writes only inside Interface/AddOns/AdventureJournalChronicle (our own add-on). The game picks up a new
 add-on folder after a restart of the game, changed files after /reload.
 """
 import hashlib, json, os, shutil, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from paths import ADDON, KIT, OLD_ADDON, ROOT  # noqa: E402
+from paths import ADDON, KIT, OLD_ADDONS, ROOT  # noqa: E402
 import wowdata  # noqa: E402
 
 SRC = os.path.join(KIT, "addon", ADDON)
@@ -43,17 +43,18 @@ def status():
     state = "not installed" if not b else ("same" if a == b else "different")
     print(json.dumps({"addon": ADDON, "installed": state,
                       "differs": sorted(n for n in set(a) | set(b) if a.get(n) != b.get(n)) if b else [],
-                      "old_name_folder": os.path.isdir(os.path.join(addons, OLD_ADDON))}, indent=2))
+                      "old_name_folders": [n for n, _ in OLD_ADDONS if os.path.isdir(os.path.join(addons, n))]}, indent=2))
 
 
 def install():
     addons = target()
     if not os.path.isdir(addons):
         sys.exit("no Interface/AddOns folder in the WoW folder: start the game once, then try again")
-    old = os.path.join(addons, OLD_ADDON)
-    if os.path.exists(os.path.join(old, OLD_ADDON + ".lua")) and os.path.getsize(os.path.join(old, OLD_ADDON + ".lua")) > 1000:
-        sys.exit(f"the full old add-on ({OLD_ADDON}) is still installed; both would record everything twice. "
-                 "Replace it with the small stub first (it only keeps the old records loadable), then install.")
+    for name, _ in OLD_ADDONS:
+        lua = os.path.join(addons, name, name + ".lua")
+        if os.path.exists(lua) and os.path.getsize(lua) > 1000:
+            sys.exit(f"the full old add-on ({name}) is still installed; both would record everything twice. "
+                     "Replace it with the small stub first (it only keeps the old records loadable), then install.")
     dst = os.path.join(addons, ADDON)
     os.makedirs(dst, exist_ok=True)
     for n in files(SRC):
@@ -70,7 +71,7 @@ def saved_files():
     if not cfg or not os.path.isdir(cfg.get("wow_dir", "")):
         sys.exit("WoW folder not found on this machine (journal/config/local.json)")
     d = wowdata.sv_dir(cfg)
-    return d, [n + ".lua" for n in (ADDON, OLD_ADDON)]
+    return d, [n + ".lua" for n in [ADDON] + [o for o, _ in OLD_ADDONS]]
 
 
 def backup():

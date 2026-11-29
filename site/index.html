@@ -1023,7 +1023,7 @@ button.member:hover { background: rgba(255,255,255,.6); }
   $("overlay").addEventListener("click", ev => { if (ev.target === $("overlay")) closeEntry(); });
   document.addEventListener("keydown", ev => { if (!$("modal").hidden && lbKeys) { if (lbKeys.go && (ev.key === "ArrowLeft" || ev.key === "ArrowRight")) { ev.preventDefault(); lbKeys.go(ev.key === "ArrowLeft" ? -1 : 1); return; } if (ev.key === "+" || ev.key === "=") { lbKeys.zoom(1.4); return; } if (ev.key === "-") { lbKeys.zoom(1 / 1.4); return; } if (ev.key === "0") { lbKeys.reset(); return; } if (ev.key === "Escape") { lbKeys.close(); return; } } if ($("modal").hidden && !$("overlay").hidden && sceneKeys && (ev.key === "ArrowLeft" || ev.key === "ArrowRight")) { sceneKeys(ev.key === "ArrowLeft" ? -1 : 1); return; } if (ev.key === "Escape") { if (!$("modal").hidden) { $("modal").hidden = true; lbKeys = null; } else if (!$("overlay").hidden) closeEntry(); } });
 
-  // ---------- World PvP: every open-world fight the Adventure Chronicle add-on recorded ----------
+  // ---------- World PvP: every open-world fight the Adventure Journal Chronicle add-on recorded ----------
   const PV = {
     en: { adv: "Adventures", pvp: "World PvP", since: d => "killing blows on players since " + d, kills: "Kills", deaths: "Deaths", kd: "K/D", fights: "Fights", duels: "Duels",
       hks: "Honorable kills", hksS: "the game's lifetime counter", wins: "won", losses: "lost",
@@ -1034,8 +1034,8 @@ button.member:hover { background: rgba(255,255,255,.6); }
       res: { win: "Victory", loss: "Defeat", trade: "Trade", none: "No one fell" },
       killedYou: "killed you", resets: n => n === 1 ? "1 reset" : n + " resets", dealt: "Damage dealt", took: "Damage taken", partial: "(part of the fight)",
       with: "with", by: "by", nightSum: (k, d) => `${k} ${k === 1 ? "kill" : "kills"} · ${d} ${d === 1 ? "death" : "deaths"}`,
-      emptyH: "No world PvP recorded yet", emptyP: "Fights in the open world appear here by themselves, from the Adventure Chronicle add-on.",
-      none: "Nothing matches.", map: "Where the fights were", note: "Recorded in game by the Adventure Chronicle add-on. Big battles (more than six on a side) are adventures of their own and are not listed here.",
+      emptyH: "No world PvP recorded yet", emptyP: "Fights in the open world appear here by themselves, from the Adventure Journal Chronicle add-on.",
+      none: "Nothing matches.", map: "Where the fights were", note: "Recorded in game by the Adventure Journal Chronicle add-on. Big battles (more than six on a side) are adventures of their own and are not listed here.",
       duelW: "beat", fled: "fled", shot: "Screenshot", healed: "Healing done", details: "Combat details", tookAll: "Total damage taken",
       others: "Damage from others", yourSpells: "Your abilities", theirSpells: "Their abilities", yourTotals: "Your totals",
       rivals: "Rivals", rivalsHint: "you first · ☠ = since your last kill on them", beatYou: "beat you", kbTotal: "Killing blows", kbWorld: "World killing blows", gameStats: "Game statistics",
@@ -1052,8 +1052,8 @@ button.member:hover { background: rgba(255,255,255,.6); }
       res: { win: "Zafer", loss: "Yenilgi", trade: "Karşılıklı", none: "Kimse düşmedi" },
       killedYou: "seni öldürdü", resets: n => n + " reset", dealt: "Verilen hasar", took: "Alınan hasar", partial: "(dövüşün bir kısmı)",
       with: "yanında", by: "öldüren", nightSum: (k, d) => `${k} öldürme · ${d} ölüm`,
-      emptyH: "Henüz açık dünya PvP kaydı yok", emptyP: "Açık dünyadaki dövüşler Adventure Chronicle eklentisinden kendiliğinden buraya gelir.",
-      none: "Eşleşen bir şey yok.", map: "Dövüşlerin yeri", note: "Oyunda Adventure Chronicle eklentisi kaydetti. Büyük savaşlar (bir tarafta altıdan fazla kişi) ayrı macera olarak yazılır, burada yer almaz.",
+      emptyH: "Henüz açık dünya PvP kaydı yok", emptyP: "Açık dünyadaki dövüşler Adventure Journal Chronicle eklentisinden kendiliğinden buraya gelir.",
+      none: "Eşleşen bir şey yok.", map: "Dövüşlerin yeri", note: "Oyunda Adventure Journal Chronicle eklentisi kaydetti. Büyük savaşlar (bir tarafta altıdan fazla kişi) ayrı macera olarak yazılır, burada yer almaz.",
       duelW: "yendi", fled: "kaçtı", shot: "Ekran görüntüsü", healed: "İyileştirme", details: "Dövüş ayrıntıları", tookAll: "Toplam aldığı hasar",
       others: "Diğerlerinin hasarı", yourSpells: "Senin yeteneklerin", theirSpells: "Onun yetenekleri", yourTotals: "Senin toplamların",
       rivals: "Rakipler", rivalsHint: "önce sen · ☠ = onu en son ne zaman öldürdün", beatYou: "seni yendi", kbTotal: "Son vuruş", kbWorld: "Açık dünyada son vuruş", gameStats: "Oyun istatistikleri",
@@ -1292,7 +1292,7 @@ button.member:hover { background: rgba(255,255,255,.6); }
     );
     // The game's honorable-kill statistics on one quiet line. Its "Killing Blows" statistics are left out:
     // they count mobs too (the owner has killed some 50-60 players, the game says 1,879), so they say
-    // nothing about PvP. Player kills are only what Adventure Chronicle saw itself (the Kills tile).
+    // nothing about PvP. Player kills are only what Adventure Journal Chronicle saw itself (the Kills tile).
     const gs = Object.entries(P.game_stats || {}).filter(([k, v]) => typeof v === "number" && /honorable kills/i.test(k) && !/with the most|^Total /.test(k)).sort((a, b) => b[1] - a[1]);
     const gsLine = gs.length ? el("p", { class: "pvp-gs label" }, pv("gameStats") + ": " + gs.map(([k, v]) => `${k} ${v.toLocaleString()}`).join(" · ")) : null;
     // Highlights: the most killed, the one who killed you most, the busiest zone, the worst odds.

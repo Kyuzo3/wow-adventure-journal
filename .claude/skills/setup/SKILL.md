@@ -1,6 +1,6 @@
 ---
 name: setup
-description: First-time setup of the WoW Adventure Journal for a new player - checks Python and git, finds the WoW Forever folder, makes the player's empty journal, installs the Adventure Chronicle add-on, asks their choices, optionally connects pictures (ChatGPT + Claude in Chrome), and publishes their empty journal page. Use automatically when journal/JOURNAL.md does not exist, or when the user says "kur", "setup", "install", "set up my journal", "başlat".
+description: First-time setup of the Adventure Journal for a new player - checks Python and git, finds the WoW Forever folder, makes the player's empty journal, installs the Adventure Journal Chronicle add-on, asks their choices, optionally connects pictures (ChatGPT + Claude in Chrome), and publishes their empty journal page. Use automatically when journal/JOURNAL.md does not exist, or when the user says "kur", "setup", "install", "set up my journal", "başlat".
 ---
 
 # Setting up a new journal
@@ -54,10 +54,10 @@ personal rules load every session).
 
 ## 5. The add-on
 
-`py -I scripts/addon.py install` copies Adventure Chronicle into the game's `Interface/AddOns`. Tell them:
+`py -I scripts/addon.py install` copies Adventure Journal Chronicle into the game's `Interface/AddOns`. Tell them:
 - If the game is running, exit it and start it again (a new add-on needs a restart); at the character
-  screen, the AddOns button should show "Adventure Chronicle" ticked.
-- In game it is at Esc > Options > AddOns > Adventure Chronicle, or `/ac`. It takes screenshots at big
+  screen, the AddOns button should show "Adventure Journal Chronicle" ticked.
+- In game it is at Esc > Options > AddOns > Adventure Journal Chronicle, or `/ac`. It takes screenshots at big
   moments by itself and remembers who was there.
 - Optional: **Total RP 3** (free, from CurseForge) lets the journal show other players' RP profiles.
   Without it, people show as "no RP profile". Mention it once; don't push.

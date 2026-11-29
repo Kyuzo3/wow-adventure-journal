@@ -1,4 +1,4 @@
-"""Read WoW Forever add-on data (Total RP 3, GnomeLevelUp, Adventure Chronicle) from SavedVariables. Read-only.
+"""Read WoW Forever add-on data (Total RP 3, GnomeLevelUp, Adventure Journal Chronicle) from SavedVariables. Read-only.
 
 Usage (run from the repo root):
   py -I scripts/wowdata.py status              # where the data is and how fresh it is
@@ -6,9 +6,9 @@ Usage (run from the repo root):
   py -I scripts/wowdata.py player "Name" ...   # other players from the TRP3 register (name or "Name Realm")
   py -I scripts/wowdata.py search "text"       # register entries whose name/title contains text
   py -I scripts/wowdata.py chronicle "2026-11-29 18:00" "2026-11-29 23:59" [--kind=pvp_fight,shot]
-                                               # Adventure Chronicle add-on: what happened in that time
+                                               # Adventure Journal Chronicle add-on: what happened in that time
                                                # (group joins, BGs, PvP fights, kills, bosses, screenshots)
-  py -I scripts/wowdata.py whois "Name" ...    # Adventure Chronicle: everyone met, exact name spelling,
+  py -I scripts/wowdata.py whois "Name" ...    # Adventure Journal Chronicle: everyone met, exact name spelling,
                                                # class, race, level, guild, when and how met
 
 Paths come from journal/config/local.json (per machine):
@@ -130,21 +130,26 @@ def config():
 
 
 def chronicle_file(cfg):
-    """The Adventure Chronicle add-on's saved file, or the one from before the rename (Kyuzo Chronicle)."""
-    from paths import ADDON, OLD_ADDON
+    """The Adventure Journal Chronicle add-on's saved file, or the newest one under an earlier name."""
+    from paths import ADDON, OLD_ADDONS
     d = sv_dir(cfg)
-    new, old = os.path.join(d, ADDON + ".lua"), os.path.join(d, OLD_ADDON + ".lua")
-    return new if os.path.exists(new) or not os.path.exists(old) else old
+    for name in [ADDON] + [n for n, _ in OLD_ADDONS]:
+        if os.path.exists(os.path.join(d, name + ".lua")):
+            return os.path.join(d, name + ".lua")
+    return os.path.join(d, ADDON + ".lua")
 
 
 def chronicle_db(cfg):
-    """(path, saved records) of the Adventure Chronicle add-on; ({} when the game has not saved any yet)."""
-    from paths import ADDON_DB, OLD_ADDON_DB
+    """(path, saved records) of the add-on; ({} when the game has not saved any yet)."""
+    from paths import ADDON_DB, OLD_ADDONS
     p = chronicle_file(cfg)
     if not os.path.exists(p):
         return p, {}
     sv = load_sv(p)
-    return p, sv.get(ADDON_DB) or sv.get(OLD_ADDON_DB) or {}
+    for var in [ADDON_DB] + [v for _, v in OLD_ADDONS]:
+        if sv.get(var):
+            return p, sv[var]
+    return p, {}
 
 
 def sv_dir(cfg):
@@ -280,7 +285,7 @@ def main():
     if cmd in ("chronicle", "whois"):
         kc, db = chronicle_db(cfg)
         if not os.path.exists(kc):
-            print(json.dumps({"available": False, "reason": "No Adventure Chronicle data yet (add-on not installed, "
+            print(json.dumps({"available": False, "reason": "No Adventure Journal Chronicle data yet (add-on not installed, "
                               "or the game has not saved it: /reload or log out)."}, indent=2))
             return
         if cmd == "whois":

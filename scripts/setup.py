@@ -122,9 +122,9 @@ def create(a):
     if run(["git", "--version"]):
         subprocess.run(["git", "-C", ROOT, "init", "-q"], check=True)
         subprocess.run(["git", "-C", ROOT, "add", "-A"], check=True)
-        subprocess.run(["git", "-C", ROOT, "-c", "user.name=WoW Adventure Journal", "-c", "user.email=journal@localhost",
+        subprocess.run(["git", "-C", ROOT, "-c", "user.name=Adventure Journal", "-c", "user.email=journal@localhost",
                         "commit", "-q", "-m", "New journal"], check=True)
-        subprocess.run(["git", "-C", ROOT, "config", "user.name", "WoW Adventure Journal"], check=True)
+        subprocess.run(["git", "-C", ROOT, "config", "user.name", "Adventure Journal"], check=True)
         subprocess.run(["git", "-C", ROOT, "config", "user.email", "journal@localhost"], check=True)
         made["git"] = "history started"
     print(json.dumps(made, indent=2))

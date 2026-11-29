@@ -43,23 +43,23 @@ drives or their local caches; checking backups is the user's job.
 ```
 `account` is the folder name under `<wow_dir>/WTF/Account/`. Without this file (or without WoW on
 the machine) `scripts/wowdata.py` reports `available: false` and the workflow uses screenshots only.
-Files read: `totalRP3.lua`, `totalRP3_Data.lua`, `GnomeLevelUp.lua`, `AdventureChronicle.lua` in that
+Files read: `totalRP3.lua`, `totalRP3_Data.lua`, `GnomeLevelUp.lua`, `AdventureJournalChronicle.lua` in that
 account's `SavedVariables`. Nothing else under WTF is read. The WoW folder is read-only for Claude,
 with the few exceptions the user says yes to (recorded in `journal/JOURNAL.md`).
 
 **Combat logging:** the game's combat log files `<wow_dir>/Logs/WoWCombatLog*.txt` are read by
 `scripts/combatlog.py` for per-ability totals in the World PvP tab. Deleting the finished files once
-read (they grow fast; the journal keeps the totals) needs the user's yes. Adventure Chronicle turns
+read (they grow fast; the journal keeps the totals) needs the user's yes. Adventure Journal Chronicle turns
 combat logging on at every login.
 
-**Adventure Chronicle** is the kit's own add-on (source in `addon/AdventureChronicle/`). It records
+**Adventure Journal Chronicle** is the kit's own add-on (source in `addon/AdventureJournalChronicle/`). It records
 group members, battlegrounds, PvP fights, kills, duels, boss kills, epic loot and who was around each
 screenshot, and takes a screenshot at big moments (boss kill, BG end, killing blow, duel end, epic loot).
 - Install or update: `py -I scripts/addon.py install` (copies the kit's copy into
-  `<wow_dir>/Interface/AddOns/AdventureChronicle`, only with the user's yes); `py -I scripts/addon.py status`
+  `<wow_dir>/Interface/AddOns/AdventureJournalChronicle`, only with the user's yes); `py -I scripts/addon.py status`
   checks whether the game's copy matches. The kit's copy is the only one ever edited; the game's copy
   is an install. Restart the game once for a new add-on folder; changed files need only `/reload`.
-- Settings: Esc > Options > AddOns > Adventure Chronicle (screenshot switches per moment, status,
+- Settings: Esc > Options > AddOns > Adventure Journal Chronicle (screenshot switches per moment, status,
   recent records, test button), and a **History** page under it (everything recorded, newest first,
   with filters); `/ac` opens the settings, `/ac history` the history.
 - The game's combat log is closed to add-ons on this client, so the add-on never reads it.

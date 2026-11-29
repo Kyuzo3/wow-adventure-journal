@@ -25,7 +25,7 @@ The user sends one or more screenshots and a few lines of context, for example:
    - If `available: false` (another machine), skip and rely on screenshots + the user.
    - If the files were last written well before the screenshot time, ask the user to `/reload` in game
      (add-on data is saved only on /reload or logout), then read again.
-   - `py -I scripts/wowdata.py chronicle "<from>" "<to>"` → the Adventure Chronicle add-on's log for the
+   - `py -I scripts/wowdata.py chronicle "<from>" "<to>"` → the Adventure Journal Chronicle add-on's log for the
      moment's time (group, BG scoreboard, PvP fights, bosses, who was around each screenshot);
      `whois "Name"` → exact spelling, class, level, guild. Only `party_kill` proves a fight;
      `you_targeted` / `targeting_you` are hints to confirm with the user.

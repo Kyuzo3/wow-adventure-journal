@@ -1,6 +1,6 @@
 ---
 name: update
-description: Update the WoW Adventure Journal kit (scripts, add-on, page, rules) to the newest version without touching the player's own journal. Use when the user says "güncelle", "update", "update the journal", "is there a new version", or when a session finds the kit is outdated.
+description: Update the Adventure Journal kit (scripts, add-on, page, rules) to the newest version without touching the player's own journal. Use when the user says "güncelle", "update", "update the journal", "is there a new version", or when a session finds the kit is outdated.
 ---
 
 # Updating the kit

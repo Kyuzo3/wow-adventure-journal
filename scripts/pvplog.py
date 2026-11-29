@@ -1,4 +1,4 @@
-"""World PvP log: copy the open-world PvP records of the Adventure Chronicle add-on into data/worldpvp.json.
+"""World PvP log: copy the open-world PvP records of the Adventure Journal Chronicle add-on into data/worldpvp.json.
 
   py -I scripts/pvplog.py          # read the add-on's saved file, merge into data/worldpvp.json, print a summary
   py -I scripts/pvplog.py --dry    # same, without writing
@@ -239,9 +239,9 @@ def main():
         sys.exit("WoW folder not found on this machine (config/local.json)")
     sv_path, sv = wowdata.chronicle_db(cfg)
     if not os.path.exists(sv_path):
-        sys.exit("no Adventure Chronicle saved file yet (the game writes it on /reload or logout)")
+        sys.exit("no Adventure Journal Chronicle saved file yet (the game writes it on /reload or logout)")
     slugs = char_slugs()
-    store = rd(OUT, {"_about": "World PvP log from the Adventure Chronicle add-on; made by scripts/pvplog.py, kept forever.",
+    store = rd(OUT, {"_about": "World PvP log from the Adventure Journal Chronicle add-on; made by scripts/pvplog.py, kept forever.",
                      "characters": {}})
     summary = {}
     for key, c in (sv.get("chars") or {}).items():

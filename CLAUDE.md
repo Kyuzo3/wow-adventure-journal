@@ -1,10 +1,10 @@
-# WoW Adventure Journal
+# Adventure Journal
 
 A kit for keeping a journal of your adventures in **World of Warcraft: Forever** (Blizzard's realmless,
 Classic-style version, Eastern Kingdoms + Kalimdor, level cap 60), together with Claude. Each memorable
 moment becomes a journal page with a wide 16:9 painted illustration (`docs/ART_STYLE.md`), the people
 involved, the lore of the place and the player's own screenshots as sources. The journal is published as
-a shareable claude.ai Artifact. The kit includes the **Adventure Chronicle** add-on (`addon/`), which
+a shareable claude.ai Artifact. The kit includes the **Adventure Journal Chronicle** add-on (`addon/`), which
 records groups, battlegrounds, PvP, bosses and who was there for every screenshot.
 
 Started by Kyuzo Valarei. Same kit for everyone; each player's journal is their own.
@@ -18,7 +18,7 @@ Started by Kyuzo Valarei. Same kit for everyone; each player's journal is their 
   character, choices and personal rules. Those rules add to the ones here and win where they are stricter.**
   Claude reads it through `CLAUDE.local.md` (made by setup).
 
-The add-on is edited only in `addon/AdventureChronicle/`; the copy in the game's AddOns folder is an
+The add-on is edited only in `addon/AdventureJournalChronicle/`; the copy in the game's AddOns folder is an
 install of it (`py -I scripts/addon.py install`). Never edit the installed copy.
 
 ## At the start of a session
@@ -46,7 +46,7 @@ install of it (`py -I scripts/addon.py install`). Never edit the installed copy.
    `scripts/gen_image.py` refuses paid models; never pass `--allow-paid` without that yes. A quota error
    (429) means stop and tell the user; never fall back to a paid option.
 2. **Never write under the WoW folder**, except: installing our own add-on into
-   `Interface/AddOns/AdventureChronicle` (`scripts/addon.py install`), and the two clean-ups below, each
+   `Interface/AddOns/AdventureJournalChronicle` (`scripts/addon.py install`), and the two clean-ups below, each
    only if `journal/JOURNAL.md` → "My choices" says yes:
    `py -I scripts/shots.py tidy` deletes a screenshot from the WoW Screenshots folder once the journal holds
    a byte-identical copy (skipped and unrelated screenshots are never touched), and
@@ -125,7 +125,7 @@ Follow `docs/WORKFLOW.md` step by step. In short:
 | `docs/ART_STYLE.md` | Illustration styles, prompt template, consistency rules |
 | `docs/PUBLISHING.md` | How the artifact is built, published and rebuilt elsewhere |
 | `docs/SETUP.md` | What setup does, files read, new machine, backups, keys |
-| `addon/AdventureChronicle/` | The add-on's source (the only copy that is edited) |
+| `addon/AdventureJournalChronicle/` | The add-on's source (the only copy that is edited) |
 | `scripts/` | `setup.py`, `addon.py`, `wowdata.py`, `shots.py`, `build.py`, `pvplog.py`, `combatlog.py`, `apply_edits.py`, `paths.py` |
 | `site/index.html` | The journal page (artifact). `site/data/journal.json` is built, not edited |
 | `data/zones.json` | Zone/dungeon map positions on the journal's Azeroth map |

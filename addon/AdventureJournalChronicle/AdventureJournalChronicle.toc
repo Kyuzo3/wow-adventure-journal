@@ -1,0 +1,8 @@
+## Interface: 16001, 11509
+## Title: Adventure Journal Chronicle
+## Notes: Keeps a diary of the moments that matter for your Adventure Journal: group members, battlegrounds, PvP fights, duels, boss kills, epic loot, and who was around for every screenshot. Options: Esc > Options > AddOns, or /ac.
+## Author: Kyuzo Valarei
+## Version: 0.5.0
+## SavedVariables: AdventureJournalChronicleDB
+## OptionalDeps: AdventureChronicle, KyuzoChronicle
+AdventureJournalChronicle.lua

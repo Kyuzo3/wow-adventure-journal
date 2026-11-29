@@ -35,7 +35,7 @@ If it is empty, this is the journal's first publish: see "First publish" below.
 ## World PvP tab
 
 The page has two views per character: Adventures and **World PvP** (`#pvp-<slug>`). Its data is
-`journal/data/worldpvp.json` (committed, kept forever), made from the Adventure Chronicle add-on's
+`journal/data/worldpvp.json` (committed, kept forever), made from the Adventure Journal Chronicle add-on's
 saved file by `py -I scripts/pvplog.py` (after the user /reloads or logs out); `build.py` copies it
 into journal.json as `worldpvp`. To refresh only the PvP tab while unfinished adventure drafts sit in
 `journal/entries/` (another session may be writing them): read the live `data/journal.json` from the

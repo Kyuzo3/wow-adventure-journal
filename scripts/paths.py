@@ -8,9 +8,10 @@ import os
 
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.abspath(os.environ.get("WOWJ_DATA") or os.path.join(KIT, "journal"))
-ADDON = "AdventureChronicle"          # the add-on's folder name and saved file name
-ADDON_DB = "AdventureChronicleDB"     # its saved variable
-OLD_ADDON, OLD_ADDON_DB = "KyuzoChronicle", "KyuzoChronicleDB"  # before the rename (2026-11-29)
+ADDON = "AdventureJournalChronicle"        # the add-on's folder name and saved file name
+ADDON_DB = "AdventureJournalChronicleDB"   # its saved variable
+OLD_ADDONS = [("AdventureChronicle", "AdventureChronicleDB"),  # earlier names, newest first (2026-11-29)
+              ("KyuzoChronicle", "KyuzoChronicleDB")]
 
 
 def kit(*p):

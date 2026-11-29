@@ -6,7 +6,7 @@
   py -I scripts/combatlog.py --probe   # print the log header and the first lines of each event kind (testing)
 
 The game writes these files itself (what /combatlog does; Warcraft Logs reads the same files); our
-Adventure Chronicle add-on turns that on at every login. Add-ons can't read the combat log in game on this
+Adventure Journal Chronicle add-on turns that on at every login. Add-ons can't read the combat log in game on this
 client, but the file on disk has every hit. Only these files are read; the user agreed (2026-11-29)
 that they are deleted once read, since they grow fast and the journal keeps only the totals.
 

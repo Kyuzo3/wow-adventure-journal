@@ -86,7 +86,7 @@ def groups(gap_min):
 
 
 # Why a screenshot was taken. The game names every file WoWScrnShot_<date>_<time> and add-ons can't
-# choose the name, so the Adventure Chronicle add-on logs each picture it takes ("shot" records with a
+# choose the name, so the Adventure Journal Chronicle add-on logs each picture it takes ("shot" records with a
 # reason); a file with no such reason is one the user took by hand.
 LABEL = {"killing_blow": "kill", "honor_kill": "honor-kill", "pvp_death": "death", "boss_kill": "boss",
          "bg_end": "bg-end", "duel_end": "duel", "epic_loot": "loot"}
@@ -94,7 +94,7 @@ WORLD_PVP = {"killing_blow", "honor_kill", "pvp_death"}   # open-world ones belo
 
 
 def addon_shots():
-    """{file name: shot record} for every picture Adventure Chronicle took, matched by time (within 2 s)."""
+    """{file name: shot record} for every picture Adventure Journal Chronicle took, matched by time (within 2 s)."""
     try:
         import importlib.util
         spec = importlib.util.spec_from_file_location("wowdata", os.path.join(KIT, "scripts", "wowdata.py"))

@@ -1,10 +1,10 @@
-# WoW Adventure Journal
+# Adventure Journal
 
 Turn your **World of Warcraft: Forever** adventures into an illustrated journal, together with Claude.
 Each memorable moment becomes a page: a wide painting of the scene, the people you played with (and their
 RP profiles), the lore of the place, and your own screenshots. You share it as a link.
 
-Includes **Adventure Chronicle**, a small WoW add-on that takes screenshots at big moments and remembers
+Includes **Adventure Journal Chronicle**, a small WoW add-on that takes screenshots at big moments and remembers
 who was in your group, battlegrounds, PvP fights, duels and boss kills, so the journal knows what happened.
 
 *Made by Kyuzo Valarei.*
