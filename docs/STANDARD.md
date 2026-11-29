@@ -83,6 +83,9 @@ The example below is made up (character "Aelwyn" does not exist); copy its shape
   images or screenshot files) shown side by side, cut diagonally, in the picture order. Good for an
   adventure that moved through several places (one picture per place). The owner picks them on the
   page (★ in the picture editor); Claude sets it only when asked.
+- **World PvP fights of an adventure**: `fights` = the fight ids (`journal/data/worldpvp.json`) the
+  adventure was made of (match by time and place). Each fight card on the PvP tab then links to the
+  adventure, and the adventure lists its fights. Its fight screenshots also go into `sources/`.
 - `scenes[].redo` = `{reason, since}` marks a temporary picture to regenerate later. At the start of a
   session, list entries with `art.redo` and offer to redo them (uses the ChatGPT account's daily
   image allowance).

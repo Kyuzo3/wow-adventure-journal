@@ -42,6 +42,7 @@ takes effect at the next publish and nothing old piles up.
 | `py -I scripts/site.py status` | is a website set up |
 | `py -I scripts/site.py create <repo> --user <login>` | first time: public repo, Pages on, settings saved, first upload |
 | `py -I scripts/site.py export` | build `.website/` only (to check it locally) |
+| `py -I scripts/site.py preview` | build `.preview/` with pictures not uploaded yet, for the local test page (`.claude/launch.json` → `journal-test`): try page changes and new adventures before publishing |
 | `py -I scripts/site.py publish` | build and upload; part of every publish (`docs/PUBLISHING.md`) |
 
 Repo name: something that says what it is, e.g. `wow-adventure-journal-<character>`.
