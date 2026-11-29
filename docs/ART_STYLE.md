@@ -101,6 +101,12 @@ gives the "I was there and met <boss>" feeling. Research the fight on warcraft.w
   Save drafts as `art/chatgpt-<n>-<style>.png`, the full-quality copy as `art/hq-scene-<n>.png`.
 - The web copy is JPEG quality 93 (`scripts/build.py`).
 - Fixes go in the **same chat** ("keep everything else the same, only ..."), not from scratch.
+- **Retouching an approved picture** (someone missing or drawn wrong, a body error): new chat; attach the
+  approved picture first, then the references (Armory pictures). Say "edit the first image, keep it exactly
+  the same" and list only the people or parts to change, each with its place and size in the picture. Save the
+  result next to the old one as `scene-N-v2.png` (the old file is never overwritten), point `scenes[].image` at
+  it, keep the old name in `scenes[].previous` and write what changed in `scenes[].retouch`. Show old and new
+  side by side and say exactly what changed.
 - ChatGPT accounts have a daily image allowance. At the limit, stop and tell the user; no paid
   upgrade or API without the user's yes.
 - Approved picture → `scene-N.png` in the entry, listed in `scenes` with its `prompt`, then publish.
