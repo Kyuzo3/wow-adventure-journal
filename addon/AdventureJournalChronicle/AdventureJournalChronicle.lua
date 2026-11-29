@@ -36,7 +36,7 @@
 -- No player chat is ever read or stored: only the game's own system lines (honor, duel, your loot).
 -- The game writes the saved file on /reload or logout.
 
-local VERSION = "0.5.1"
+local VERSION = "0.5.2"
 local MAX_EVENTS, TRIM = 10000, 1000   -- per character; the oldest TRIM go when full
 local SHOT_GAP = 20                    -- seconds between automatic screenshots of the same kind of moment
 local MIN_GAP = 4                      -- seconds between any two automatic screenshots
@@ -1219,9 +1219,13 @@ H.CHAT_MSG_SYSTEM = function(text)
   end
   if not a then return end
   local winner, loser = a[1], a[2]
-  if winner ~= me and loser ~= me then return end   -- only your own duels
-  add("duel", { winner = winner, loser = loser, won = winner == me, fled = fled or nil })
-  if winner == me then scoreAdd(loser, true, true, time()) else scoreAdd(winner, false, true, time()) end
+  -- The game may name you in full ("First Surname"); the surname is the realm part of myKey.
+  local full = myKey and (myKey:gsub("%-", " ", 1)) or me
+  local won = winner == me or winner == full
+  if not won and loser ~= me and loser ~= full then return end   -- only your own duels
+  if fight then fight.duel = true end   -- a duel you challenged to has no DUEL_REQUESTED: mark it now
+  add("duel", { winner = winner, loser = loser, won = won, fled = fled or nil })
+  if won then scoreAdd(loser, true, true, time()) else scoreAdd(winner, false, true, time()) end
   scoreUI.refresh()
   shoot("duel_end", true, 0.5)
 end

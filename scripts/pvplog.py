@@ -19,7 +19,9 @@ What goes in (per character, by the journal slug):
               that fall inside a fight are attached to it; ones outside any fight become their own
               encounter. result: win (you or your group killed an enemy, you lived), loss (you died,
               no kill), trade (both), none (nobody died).
-  duels       every duel with its winner.
+  duels       every duel with its winner. Duels the add-on missed can be added by hand (same fields,
+              "by_hand": true); they are kept.
+  ignored     encounter ids the player said not to count: never written, even when read again.
   hk_total    the game's lifetime honorable-kills counter, the last value seen.
 Big battles (more than BIG players on one side) are left out: those become adventures instead.
 Nothing is invented: names, levels, guilds come only from the add-on's records.
@@ -285,7 +287,10 @@ def main():
                     n["log"] = by[n["id"]]["log"]   # combat log totals (scripts/combatlog.py) stay
                 by[n["id"]] = n
             return sorted(by.values(), key=lambda x: x["t"])
-        cur["encounters"] = merge(cur.get("encounters", []), enc)
+        # fights the player said not to count (e.g. a duel the guards broke up, read as a death)
+        skip = set(cur.get("ignored") or [])
+        cur["encounters"] = [x for x in merge(cur.get("encounters", []), [x for x in enc if x["id"] not in skip])
+                             if x["id"] not in skip]
         cur["duels"] = merge(cur.get("duels", []), duels)
         if hk_total is not None:
             cur["hk_total"], cur["hk_total_seen"] = hk_total, hk_at
