@@ -1,5 +1,5 @@
 # your own journal: personal, never shared (it has its own history inside)
-journal/
+/journal/
 
 # per machine
 .claude/settings.local.json
@@ -9,7 +9,7 @@ __pycache__/
 .tmp.drivedownload/
 
 # built page data (made from your journal by scripts/build.py)
-site/data/
+/site/data/
 
 # your personal Claude rules (points to journal/JOURNAL.md)
-CLAUDE.local.md
+/CLAUDE.local.md

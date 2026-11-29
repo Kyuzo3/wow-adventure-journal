@@ -48,6 +48,10 @@ def install():
     addons = target()
     if not os.path.isdir(addons):
         sys.exit("no Interface/AddOns folder in the WoW folder: start the game once, then try again")
+    old = os.path.join(addons, OLD_ADDON)
+    if os.path.exists(os.path.join(old, OLD_ADDON + ".lua")) and os.path.getsize(os.path.join(old, OLD_ADDON + ".lua")) > 1000:
+        sys.exit(f"the full old add-on ({OLD_ADDON}) is still installed; both would record everything twice. "
+                 "Replace it with the small stub first (it only keeps the old records loadable), then install.")
     dst = os.path.join(addons, ADDON)
     os.makedirs(dst, exist_ok=True)
     for n in files(SRC):

@@ -25,7 +25,8 @@ install of it (`py -I scripts/addon.py install`). Never edit the installed copy.
 
 1. **No `journal/JOURNAL.md`?** This is a fresh kit: greet the user and run the **`setup`** skill right
    away (`.claude/skills/setup/SKILL.md`). Ask nothing else first.
-2. Talk to the user in their language (`journal/JOURNAL.md`), plainly; assume they are not technical
+2. Read `journal/JOURNAL.md` if its contents are not already in context (normally `CLAUDE.local.md`
+   loads it). Talk to the user in their language from it, plainly; assume they are not technical
    (explain words like add-on settings, commit or JSON in one line if you must use them).
 3. Copy page edits back: the owner can reorder screenshots, edit captions and an adventure's text and
    details on the published page; they are stored in the artifact's database (collection `edits`). Read

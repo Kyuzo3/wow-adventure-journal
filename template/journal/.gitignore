@@ -1,0 +1,15 @@
+# per machine (your WoW folder and account)
+config/local.json
+
+# derived, rebuilt by the scripts
+**/web/
+
+# working files
+inbox/*
+!inbox/.keep
+__pycache__/
+*.pyc
+
+# image drafts: keep only the approved picture and the prompt
+entries/*/art/*.png
+entries/*/art/*.jpg

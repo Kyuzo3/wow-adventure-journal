@@ -9,7 +9,7 @@ If it is empty, this is the journal's first publish: see "First publish" below.
 
 0. World PvP first: `py -I scripts/pvplog.py` (reads the add-on's saved file), then
    `py -I scripts/combatlog.py` (per-ability totals from the game's combat log files; it deletes the
-   finished files only if the user said yes to that, recorded in `journal/JOURNAL.md`; on a new client
+   finished files, so run it only if the user said yes to that in `journal/JOURNAL.md`; on a new client
    format check `--probe` first), upload each `to_upload` web copy as an asset (one `file_path` per
    call) and `py -I scripts/pvplog.py record <file> <url>`.
 1. `py -I scripts/build.py` → makes web-sized JPEG copies (`<folder>/web/*.jpg`), writes

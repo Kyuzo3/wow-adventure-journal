@@ -139,8 +139,7 @@ notes and anything the user tells about the character.
 ```
 Each character tab has a **People met** section listing every companion from that character's
 entries (searchable); clicking one opens their profile and the list of adventures together.
-Companions' TRP3 profiles are shown on the shared page; whether that is wanted is the user's choice
-(`journal/JOURNAL.md`).
+Companions' TRP3 profiles are shown on the shared page (they are public in game too).
 So: every other player in an entry who has a TRP3 profile, was in the user's group, or matters to
 the story gets a companion file and a `companion` link in `party`, and their `entries` list stays
 up to date. No TRP3 profile → `"profile": null`; the page then says "no RP profile".
