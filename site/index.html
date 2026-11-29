@@ -1206,12 +1206,16 @@ button.member:hover { background: rgba(255,255,255,.6); }
     const zoneOf = x => { const r = stage.getBoundingClientRect(), f = (x - r.left) / r.width; return all.length > 1 && f < 0.22 ? -1 : all.length > 1 && f > 0.78 ? 1 : 0; };
     const up = ev => { const wasTap = !moved && pts.size === 1; pts.delete(ev.pointerId);
       if (!wasTap || ev.type !== "pointerup") return;
-      // Acts at once; a second tap right after (a double tap) undoes the first and zooms instead.
-      if (tapT) { clearTimeout(tapT.t); if (tapT.z) go(-tapT.z); else box.classList.toggle("bare"); tapT = null;
-        if (sc > fit * 1.01) reset(); else zoomAt(2.5, ev.clientX, ev.clientY); return; }
+      // Acts at once. Edge taps always change the picture (quick taps go several pictures on). Only in the
+      // middle, a second tap right after and close by (a double tap) undoes the first and zooms instead.
       const z = zoneOf(ev.clientX);
-      if (z) go(z); else box.classList.toggle("bare");
-      tapT = { z, t: setTimeout(() => { tapT = null; }, 260) }; };
+      if (z) { if (tapT) { clearTimeout(tapT.t); tapT = null; } go(z); return; }
+      if (tapT && Math.hypot(ev.clientX - tapT.x, ev.clientY - tapT.y) < 40) {
+        clearTimeout(tapT.t); tapT = null; box.classList.toggle("bare");
+        if (sc > fit * 1.01) reset(); else zoomAt(2.5, ev.clientX, ev.clientY); return; }
+      box.classList.toggle("bare");
+      if (tapT) clearTimeout(tapT.t);
+      tapT = { x: ev.clientX, y: ev.clientY, t: setTimeout(() => { tapT = null; }, 260) }; };
     stage.addEventListener("pointermove", ev => { if (!pts.size) stage.dataset.zone = sc > fit * 1.01 ? "" : ["l", "", "r"][zoneOf(ev.clientX) + 1]; });
     stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
     const btn = (cls, label, txt, fn) => el("button", { type: "button", class: "lb-btn " + cls, "aria-label": label, title: label, onclick: ev => { ev.stopPropagation(); fn(); } }, txt);
