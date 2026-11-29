@@ -6,6 +6,9 @@ Optional. Nothing here runs unless the player set the website up; a journal with
   py -I scripts/site.py create <repo-name> --user <github-login>
         # make the public GitHub repository, turn on GitHub Pages, remember it (first time only)
   py -I scripts/site.py export [--out DIR] # write the website folder (default <kit>/.website), no upload
+  py -I scripts/site.py preview            # the same, plus pictures not uploaded yet (drafts too), into
+                                           # <kit>/.preview, for trying a change on a local test page
+                                           # (.claude/launch.json -> journal-test) before publishing
   py -I scripts/site.py publish            # export and upload (replaces the previous version).
                                            # Not set up -> prints {"website": "not set up"} and does nothing.
 
@@ -25,6 +28,7 @@ from paths import KIT, ROOT  # noqa: E402
 import build  # noqa: E402
 
 OUT = os.path.join(KIT, ".website")
+PREVIEW = os.path.join(KIT, ".preview")
 CFG = os.path.join(ROOT, "config", "journal.json")
 LOCAL = os.path.join(ROOT, "config", "local.json")
 HEAD = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
@@ -67,7 +71,13 @@ def url_map(out_img):
                     shutil.copyfile(wc, os.path.join(out_img, safe_name(oid), os.path.basename(wc)))
                     m[pub[k]] = rel
     store = rd(os.path.join(ROOT, "data", "worldpvp.json"), {})
-    for f, u in (store.get("published") or {}).items():
+    pubs = dict(store.get("published") or {})
+    if url_map_pvp_extra:
+        for c in store.get("characters", {}).values():
+            for enc in c.get("encounters", []):
+                for sh in enc.get("shots") or []:
+                    pubs.setdefault(sh["file"], "/_blob/preview-pvp-" + safe_name(sh["file"]))
+    for f, u in pubs.items():
         wc = os.path.join(ROOT, "pvp", "shots", "web", f)
         if os.path.exists(wc):
             os.makedirs(os.path.join(out_img, "pvp"), exist_ok=True)
@@ -86,6 +96,32 @@ def swap(v, m, missing):
             return m[v]
         missing.add(v)
     return v
+
+
+def preview_mode():
+    """Treat every picture as uploaded (in memory only) so the local test page shows drafts too."""
+    real_owners, real_pvp = build.owners, build.pvp_for_page
+
+    def owners():
+        for oid, folder, path, d, keys in real_owners():
+            pub = dict(d.get("published", {}))
+            for k in keys:
+                pub.setdefault(k, "/_blob/preview-" + safe_name(oid + "-" + k))
+            yield oid, folder, path, {**d, "published": pub}, keys
+
+    def pvp_for_page(store):
+        pub = dict(store.get("published", {}))
+        for c in store.get("characters", {}).values():
+            for enc in c.get("encounters", []):
+                for sh in enc.get("shots") or []:
+                    pub.setdefault(sh["file"], "/_blob/preview-pvp-" + safe_name(sh["file"]))
+        return real_pvp({**store, "published": pub})
+    build.owners, build.pvp_for_page = owners, pvp_for_page
+    global url_map_pvp_extra
+    url_map_pvp_extra = True
+
+
+url_map_pvp_extra = False
 
 
 def export(out=OUT):
@@ -193,6 +229,9 @@ if __name__ == "__main__":
     if a[:1] == ["status"]:
         site, user = settings()
         print(json.dumps({"website": site or "not set up", "github_user": user}, indent=2))
+    elif a[:1] == ["preview"]:
+        preview_mode()
+        print(json.dumps(export(PREVIEW), indent=2))
     elif a[:1] == ["export"]:
         print(json.dumps(export(a[2] if a[1:2] == ["--out"] and len(a) > 2 else OUT), indent=2))
     elif a[:1] == ["publish"]:

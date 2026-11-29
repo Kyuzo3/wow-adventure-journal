@@ -40,7 +40,7 @@
         "--bind",
         "127.0.0.1",
         "--directory",
-        ".website"
+        ".preview"
       ],
       "port": 8770
     }

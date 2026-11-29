@@ -428,6 +428,9 @@ button.member:hover { background: rgba(255,255,255,.6); }
 .pvp-map { margin-top: 12px; }
 .pvp-map .pin circle.dot { stroke: #2b1d12; stroke-width: 2; }
 .det-btn { border: 1px solid #8d7650; background: rgba(255,255,255,.45); color: var(--ink); border-radius: 999px; padding: 2px 12px; cursor: pointer; font-family: var(--font-label); letter-spacing: .04em; }
+.enc-adv { margin-top: 6px; display: inline-flex; gap: 6px; align-items: baseline; border: 1px solid #8d7650; background: rgba(122,61,18,.08); color: var(--ink);
+  border-radius: 8px; padding: 3px 10px; cursor: pointer; font: inherit; font-size: .88rem; text-align: left; }
+.enc-adv:hover { background: #7a3d12; color: var(--parchment); border-color: #7a3d12; }
 .det-btn:hover { background: #7a3d12; color: var(--parchment); border-color: #7a3d12; }
 .det-foe { display: grid; gap: 8px; }
 .det-h { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
@@ -1010,6 +1013,7 @@ button.member:hover { background: rgba(255,255,255,.6); }
         el("dt", null, t("place")), el("dd", null, (e.places && e.places.length ? placeNames(e).join(", ") : [e.place && e.place.name, e.place && e.place.zone].filter(Boolean).join(", ")) || "—"),
         el("dt", null, t("level")), el("dd", null, lvlText(e))),
       e.party && e.party.length ? el("section", null, el("span", { class: "label" }, t("party")), el("div", { class: "party" }, e.party.map(member))) : null,
+      fightLinks(e),
       e.loot && e.loot.length ? el("section", null, el("span", { class: "label" }, t("loot")), el("div", { class: "chips" },
         e.loot.map(l => { const u = safeUrl(l.url); return el("span", { class: "chip q-" + (l.quality || "common") }, u ? el("a", { href: u, target: "_blank", rel: "noopener" }, "[" + l.name + "]") : "[" + l.name + "]"); }))) : null);
     // Top: one big picture and one filmstrip of every picture of the adventure (made pictures and
@@ -1254,7 +1258,7 @@ button.member:hover { background: rgba(255,255,255,.6); }
       with: "with", by: "by", nightSum: (k, d) => `${k} ${k === 1 ? "kill" : "kills"} · ${d} ${d === 1 ? "death" : "deaths"}`,
       emptyH: "No world PvP recorded yet", emptyP: "Fights in the open world appear here by themselves, from the Adventure Journal Chronicle add-on.",
       none: "Nothing matches.", map: "Where the fights were", note: "Recorded in game by the Adventure Journal Chronicle add-on. Big battles (more than six on a side) are adventures of their own and are not listed here.",
-      duelW: "beat", fled: "fled", shot: "Screenshot", healed: "Healing done", details: "Combat details", tookAll: "Total damage taken",
+      duelW: "beat", fled: "fled", shot: "Screenshot", healed: "Healing done", details: "Combat details", advOf: "Adventure", fightsOf: "World PvP fights", tookAll: "Total damage taken",
       others: "Damage from others", yourSpells: "Your abilities", theirSpells: "Their abilities", yourTotals: "Your totals",
       rivals: "Rivals", rivalsHint: "you first · ☠ = since your last kill on them", beatYou: "beat you", kbTotal: "Killing blows", kbWorld: "World killing blows", gameStats: "Game statistics",
       combatLog: "Combat log", ability: "Ability", amount: "Amount", hitsCrit: "Hits · crit",
@@ -1272,7 +1276,7 @@ button.member:hover { background: rgba(255,255,255,.6); }
       with: "yanında", by: "öldüren", nightSum: (k, d) => `${k} öldürme · ${d} ölüm`,
       emptyH: "Henüz açık dünya PvP kaydı yok", emptyP: "Açık dünyadaki dövüşler Adventure Journal Chronicle eklentisinden kendiliğinden buraya gelir.",
       none: "Eşleşen bir şey yok.", map: "Dövüşlerin yeri", note: "Oyunda Adventure Journal Chronicle eklentisi kaydetti. Büyük savaşlar (bir tarafta altıdan fazla kişi) ayrı macera olarak yazılır, burada yer almaz.",
-      duelW: "yendi", fled: "kaçtı", shot: "Ekran görüntüsü", healed: "İyileştirme", details: "Dövüş ayrıntıları", tookAll: "Toplam aldığı hasar",
+      duelW: "yendi", fled: "kaçtı", shot: "Ekran görüntüsü", healed: "İyileştirme", details: "Dövüş ayrıntıları", advOf: "Macera", fightsOf: "Açık dünya PvP dövüşleri", tookAll: "Toplam aldığı hasar",
       others: "Diğerlerinin hasarı", yourSpells: "Senin yeteneklerin", theirSpells: "Onun yetenekleri", yourTotals: "Senin toplamların",
       rivals: "Rakipler", rivalsHint: "önce sen · ☠ = onu en son ne zaman öldürdün", beatYou: "seni yendi", kbTotal: "Son vuruş", kbWorld: "Açık dünyada son vuruş", gameStats: "Oyun istatistikleri",
       combatLog: "Dövüş kaydı", ability: "Yetenek", amount: "Miktar", hitsCrit: "Vuruş · kritik",
@@ -1333,11 +1337,26 @@ button.member:hover { background: rgba(255,255,255,.6); }
           el("span", { class: "odds" }, `${1 + (e.allies || []).length}v${e.enemies.length}`),
           el("span", { class: "where" }, [e.subzone, e.zone].filter(Boolean).join(", "))),
         el("div", { class: "foes" }, e.my_level ? myChip(e.my_level) : null, e.enemies.map(p => foeChip(p, dead.has(p.name)))),
-        facts.length ? el("div", { class: "facts2" }, facts.map(f => el("span", null, f))) : null),
+        facts.length ? el("div", { class: "facts2" }, facts.map(f => el("span", null, f))) : null,
+        advOfFight(e.id) ? el("button", { type: "button", class: "enc-adv", onclick: () => openEntry(advOfFight(e.id).id) },
+          "📖 " + pv("advOf") + ":", el("b", null, tx(advOfFight(e.id).title))) : null),
       shotsOf(e).length ? el("div", { class: "enc-pics" }, shotsOf(e).map(s => el("button", { type: "button", class: "enc-pic", title: s.time, "aria-label": `${pv("shot")} ${s.time}`,
         onclick: () => lightbox(s.url, pvpGallery()) }, el("img", { src: s.url, alt: "", loading: "lazy" }), el("span", null, s.time.slice(0, 5))))) : null);
   }
   const shotsOf = e => (e.shots || []).filter(s => safeUrl(s.url));
+  // An adventure lists the World PvP fights it was made of (entry.fights = fight ids); each fight links back.
+  const advOfFight = id => data.entries.find(x => Array.isArray(x.fights) && x.fights.includes(id));
+  function fightLinks(e) {
+    const slug = e.character, list = (pvpOf(slug).encounters || []).filter(f => (e.fights || []).includes(f.id));
+    if (!list.length) return null;
+    return el("section", null, el("span", { class: "label" }, `${pv("fightsOf")} · ${list.length}`), el("div", { class: "p-fights" }, list.map(f =>
+      el("button", { type: "button", class: "p-fight", style: `--res:${RES[f.result] || RES.none}`, onclick: () => {
+          $("overlay").hidden = true; document.body.style.overflow = ""; pvpFilter = "all"; pvpQuery = ""; pendingFight = f.id;
+          if (location.hash === "#pvp-" + slug) renderCharacter(); else location.hash = "pvp-" + slug; } },
+        el("span", { class: "rs" }),
+        el("span", null, el("div", null, el("b", null, PV[lang].res[f.result] || ""), ` · ${f.time}`),
+          el("div", { class: "d" }, [[f.subzone, f.zone].filter(Boolean).join(", "), `${1 + (f.allies || []).length}v${f.enemies.length}`].join(" · ")))))));
+  }
   const hasDetails = e => !!(e.me || e.enemies.some(p => p.dmg_taken != null || p.dmg_to_me || p.spells_by_me || p.spells_to_me));
   const KIND = {
     en: { DamageDone: "Damage done", HealingDone: "Healing done", Healing: "Healing done", DamageTaken: "Damage taken (everything)", Absorbs: "Absorbed",
