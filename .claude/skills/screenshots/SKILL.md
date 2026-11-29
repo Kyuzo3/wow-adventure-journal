@@ -35,6 +35,10 @@ World PvP tab (`scripts/pvplog.py` copies them into `journal/pvp/shots/` as
 `<date>_<time>_world-pvp_<why>_<who>.jpg`), never to an adventure. Add-on boss / battleground / duel /
 loot pictures stay in the groups: they are adventure material.
 
+**Big battles:** run `py -I scripts/combatlog.py --keep` first (reads the game's combat log files while they
+still exist), then `py -I scripts/combatlog.py notable "<from>" "<to>"` for the enemy players who stood out
+and rivals seen on many nights. They are drawn as themselves (Armory) in the battle's pictures.
+
 **Adventure Journal Chronicle add-on log** (if installed): `py -I scripts/wowdata.py chronicle "<first shot time>"
 "<last shot time>"` lists what the game recorded then: group joins/leaves, dungeons, boss kills,
 battlegrounds with the scoreboard, PvP fights, kills, duels, epic loot, and a `shot` record for every

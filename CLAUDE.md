@@ -89,6 +89,12 @@ install of it (`py -I scripts/addon.py install`). Never edit the installed copy.
   NPCs: their real in-game look from research (wiki model pictures). Only anonymous crowd fillers may be
   invented. Before showing a picture, check it for wrong looks and broken bodies (twisted necks, missing
   body parts, a bearded woman) and redo it.
+- Enemies matter too: the rivals we keep meeting and the ones who stood out in a battle are drawn as
+  themselves (Armory look), not as generic Horde. `py -I scripts/combatlog.py` keeps every enemy
+  player's damage, healing, damage taken, killing blows and deaths in `journal/data/foes.json`; for a
+  battle, `py -I scripts/combatlog.py notable "<from>" "<to>"` names the standouts (most damage,
+  healing, killing blows, took the most and lived, seen on the most nights). Name them in the story
+  only as the records show them.
 - Story people are in the pictures: everyone named in an adventure's story appears in its pictures, the
   main characters (the ones the story is about) in several of them; dungeon groups always.
 - Faces are not required: pick the camera the scene needs; never force faces toward the viewer.

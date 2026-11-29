@@ -39,6 +39,10 @@ person must look exactly as in game; the same goes for NPCs and bosses.
   or costume transformation (furbolg, skeleton...), a druid form, other gear at the time. Then crop the
   clearest screenshot into `journal/companions/refs/<slug>.png` and use that for this adventure.
   No Armory page (a deleted or renamed character)? Use the clearest screenshot crop.
+- **Key enemies as themselves:** in a battle, the enemy players who stood out (`py -I scripts/combatlog.py notable "<from>" "<to>"`:
+  most damage, healing, killing blows, took the most and lived) and rivals seen on many nights are drawn from
+  their Armory picture too, doing what they did (the healer healing, the killer in front). Other Horde fighters
+  may be anonymous.
 - **Story people in the pictures:** everyone named in the story appears in the adventure's pictures;
   the main characters of the story in several of them, not just one. Dungeon groups are always drawn.
 - **NPCs and bosses:** look up their real in-game appearance (warcraft.wiki.gg model images) and

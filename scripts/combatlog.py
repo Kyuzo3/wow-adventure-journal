@@ -4,6 +4,10 @@
                                        # then delete the log files that are finished (not being written)
   py -I scripts/combatlog.py --keep    # same, but delete nothing
   py -I scripts/combatlog.py --probe   # print the log header and the first lines of each event kind (testing)
+  py -I scripts/combatlog.py notable "2026-11-29 05:00" "2026-11-29 06:00"
+                                       # the enemy players who stood out in that time (big battles):
+                                       # most damage, healing, killing blows, damage taken and survived,
+                                       # and how many nights the journal has seen them
 
 The game writes these files itself (what /combatlog does; Warcraft Logs reads the same files); our
 Adventure Journal Chronicle add-on turns that on at every login. Add-ons can't read the combat log in game on this
@@ -16,12 +20,17 @@ For each fight in data/worldpvp.json (open-world PvP, by time window) this adds 
   taken     damage each enemy player did to you: {enemy: {ability: [amount, hits, crits]}}
   healing   your effective healing (overheal left out): {ability: [amount, hits, crits]}
 Abilities are grouped (every Rake tick is one "Rake" row), as in Warcraft Logs' ability table.
+
+It also keeps every hostile player's totals in 5-minute steps in data/foes.json, kept forever (the log
+files are not): {name: {"t": {"<YYYY-MM-DDTHH:MM>|<log file>": [damage, healing, taken, killing blows, deaths]}}}.
+That is how the journal knows the enemies who keep coming back and who stood out in a big battle.
 """
 import csv, datetime, glob, io, json, os, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paths import KIT, ROOT  # noqa: E402  (ROOT = your journal folder, KIT = this kit)
 PVP = os.path.join(ROOT, "data", "worldpvp.json")
+FOES = os.path.join(ROOT, "data", "foes.json")
 SLACK = 8               # seconds around a fight that still belong to it
 MINE, HOSTILE, PLAYER = 0x1, 0x40, 0x400   # COMBATLOG_OBJECT_AFFILIATION_MINE, REACTION_HOSTILE, TYPE_PLAYER
 ADV = 17                # advanced-logging fields after the spell prefix
@@ -57,6 +66,12 @@ def short(name):
     return (name or "").split("-")[0].strip('"')
 
 
+def short_full(name):
+    """'Swirly-Brows-Roleplay PvP-EU' -> 'Swirly Brows' (WoW Forever names are first-last-realm)."""
+    parts = (name or "").strip('"').split("-")
+    return " ".join(parts[:2]) if len(parts) >= 3 else parts[0]
+
+
 def lines(path):
     with open(path, encoding="utf-8", errors="replace") as f:
         for ln in f:
@@ -74,9 +89,22 @@ def adv_len(row, start):
     return None
 
 
-def parse(path, fights, year):
-    """Adds the file's hits to the fights it overlaps."""
+def bucket(t):
+    d = datetime.datetime.fromtimestamp(t)
+    return d.replace(minute=d.minute - d.minute % 5, second=0, microsecond=0).strftime("%Y-%m-%dT%H:%M")
+
+
+def parse(path, fights, year, foes=None):
+    """Adds the file's hits to the fights it overlaps (and every hostile player's totals to foes)."""
     adv, version = False, 0
+    fid = os.path.basename(path)
+
+    def foe(name, t, i, v):
+        if foes is None or not name or name == "nil":
+            return
+        n = short_full(name)
+        slot = foes.setdefault(n, {"t": {}})["t"].setdefault(bucket(t) + "|" + fid, [0, 0, 0, 0, 0])
+        slot[i] += v
     for head, rest in lines(path):
         try:
             row = next(csv.reader(io.StringIO(rest)))
@@ -90,6 +118,12 @@ def parse(path, fights, year):
             except (ValueError, IndexError):
                 version = 0
             continue
+        if ev == "UNIT_DIED" and len(row) > 7 and is_flag(row[7], HOSTILE) and is_flag(row[7], PLAYER):
+            try:
+                foe(row[6], stamp(head, year), 4, 1)
+            except Exception:
+                pass
+            continue
         if not (ev.endswith("_DAMAGE") or ev.endswith("_HEAL")) or ev.startswith("ENVIRONMENTAL") or len(row) < 9:
             continue
         try:
@@ -97,7 +131,7 @@ def parse(path, fights, year):
         except Exception:
             continue
         f = next((x for x in fights if x["t"] - SLACK <= t <= x["t"] + x.get("dur", 0) + SLACK), None)
-        if not f:
+        if not f and foes is None:
             continue
         src, sflags, dst, dflags = row[2], row[3], row[6], row[7]
         if ev.startswith("SWING"):
@@ -115,6 +149,29 @@ def parse(path, fights, year):
         try:
             amount = int(suf[0])
         except ValueError:
+            continue
+        # every hostile player, in or out of a listed fight: damage, healing, damage taken, killing blows
+        src_foe = is_flag(sflags, HOSTILE) and is_flag(sflags, PLAYER)
+        dst_foe = is_flag(dflags, HOSTILE) and is_flag(dflags, PLAYER)
+        if ev.endswith("_DAMAGE"):
+            over_i = 2 if version >= 21 else 1
+            try:
+                over = int(suf[over_i])
+            except (ValueError, IndexError):
+                over = -1
+            if src_foe:
+                foe(src, t, 0, amount)
+                if over > 0 and is_flag(dflags, PLAYER):
+                    foe(src, t, 3, 1)
+            if dst_foe:
+                foe(dst, t, 2, amount)
+        elif src_foe:
+            try:
+                oh = int(suf[2] if len(suf) >= 5 else suf[1])
+            except (ValueError, IndexError):
+                oh = 0
+            foe(src, t, 1, max(0, amount - oh))
+        if not f:
             continue
         names = {p["name"]: p["name"] for p in f["enemies"]}
         names.update({p["name"].split(" ")[0]: p["name"] for p in f["enemies"]})
@@ -150,6 +207,30 @@ def parse(path, fights, year):
             slot[0] += eff; slot[1] += 1; slot[2] += 1 if crit else 0
 
 
+def notable(frm, to):
+    """Enemy players who stood out between two times, from data/foes.json."""
+    t0 = datetime.datetime.strptime(frm, "%Y-%m-%d %H:%M").strftime("%Y-%m-%dT%H:%M")
+    t1 = datetime.datetime.strptime(to, "%Y-%m-%d %H:%M").strftime("%Y-%m-%dT%H:%M")
+    foes = json.load(open(FOES, encoding="utf-8")) if os.path.exists(FOES) else {}
+    rows = []
+    for n, v in foes.items():
+        tot = [0, 0, 0, 0, 0]
+        for k, x in v["t"].items():
+            if t0 <= k.split("|")[0] <= t1:
+                tot = [a + b for a, b in zip(tot, x)]
+        if any(tot):
+            nights = {k[:10] for k in v["t"]}
+            rows.append({"name": n, "damage": tot[0], "healing": tot[1], "taken": tot[2], "killing_blows": tot[3],
+                         "deaths": tot[4], "nights_seen": len(nights)})
+    top = lambda key, f=lambda r: True: [r["name"] for r in sorted(rows, key=lambda r: -r[key]) if r[key] and f(r)][:5]
+    print(json.dumps({
+        "enemies_seen": len(rows),
+        "most_damage": top("damage"), "most_healing": top("healing"), "most_killing_blows": top("killing_blows"),
+        "took_most_and_lived": top("taken", lambda r: r["deaths"] == 0),
+        "seen_on_most_nights": [r["name"] for r in sorted(rows, key=lambda r: -r["nights_seen"]) if r["nights_seen"] > 1][:5],
+        "rows": sorted(rows, key=lambda r: -(r["damage"] + r["healing"]))[:25]}, indent=1, ensure_ascii=False))
+
+
 def probe(paths):
     for p in paths:
         print("==", p, os.path.getsize(p), "bytes")
@@ -170,14 +251,22 @@ def main():
     if "--probe" in sys.argv:
         probe(paths)
         return
+    if sys.argv[1:2] == ["notable"]:
+        notable(sys.argv[2], sys.argv[3])
+        return
     store = json.load(open(PVP, encoding="utf-8"))
+    foes = json.load(open(FOES, encoding="utf-8")) if os.path.exists(FOES) else {}
     fights = [e for ch in store["characters"].values() for e in ch.get("encounters", [])]
     done = []
     for p in paths:
         year = datetime.datetime.fromtimestamp(os.path.getmtime(p)).year
         for f in fights:
             f.pop("_log", None)
-        parse(p, fights, year)
+        fid = os.path.basename(p)
+        for v in foes.values():  # this file is read again from scratch: drop what it gave before
+            for k in [k for k in v["t"] if k.endswith("|" + fid)]:
+                del v["t"][k]
+        parse(p, fights, year, foes)
         for f in fights:
             lg = f.pop("_log", None)
             if lg and any(lg.values()):
@@ -185,6 +274,10 @@ def main():
         done.append(p)
     with open(PVP, "w", encoding="utf-8") as fh:
         json.dump(store, fh, ensure_ascii=False, indent=2)
+        fh.write("\n")
+    foes = {n: v for n, v in foes.items() if v["t"]}
+    with open(FOES, "w", encoding="utf-8") as fh:
+        json.dump(foes, fh, ensure_ascii=False, indent=1, sort_keys=True)
         fh.write("\n")
     deleted, kept = [], []
     for p in done:
