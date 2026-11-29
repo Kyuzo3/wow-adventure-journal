@@ -38,7 +38,7 @@
 -- in the player's own private journal; it is never published.
 -- The game writes the saved file on /reload or logout.
 
-local VERSION = "0.6.1"
+local VERSION = "0.6.2"
 local MAX_EVENTS, TRIM = 10000, 1000   -- per character; the oldest TRIM go when full
 local SHOT_GAP = 20                    -- seconds between automatic screenshots of the same kind of moment
 local MIN_GAP = 4                      -- seconds between any two automatic screenshots
@@ -1082,8 +1082,9 @@ H.PLAYER_LOGIN = function()
   if db.settings.loginLine == nil then db.settings.loginLine = true end
   if db.settings.combatLog == nil then db.settings.combatLog = true end
   if db.settings.showScore == nil then db.settings.showScore = true end
-  local chatNew = db.settings.chat == nil
-  if chatNew then db.settings.chat = true end
+  -- chatV: chat became on by default (0.6.1); 0.6.0 had saved it off without asking, so turn it on once.
+  local chatNew = db.settings.chatV ~= 1
+  if chatNew then db.settings.chat = true; db.settings.chatV = 1 end
   db.settings.scoreWhere = type(db.settings.scoreWhere) == "table" and db.settings.scoreWhere or {}
   db.chars = db.chars or {}
   db.people = db.people or {}
