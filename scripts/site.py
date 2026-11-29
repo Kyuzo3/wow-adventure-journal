@@ -101,6 +101,8 @@ def swap(v, m, missing):
 def preview_mode():
     """Treat every picture as uploaded (in memory only) so the local test page shows drafts too."""
     real_owners, real_pvp = build.owners, build.pvp_for_page
+    build.INCLUDE_DRAFTS = True  # unfinished adventures ("draft": true) show here only
+    build.OUT = os.path.join(KIT, ".preview-build", "journal.json")  # never site/data, which gets published
 
     def owners():
         for oid, folder, path, d, keys in real_owners():

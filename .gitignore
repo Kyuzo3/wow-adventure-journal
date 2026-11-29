@@ -17,3 +17,4 @@ __pycache__/
 # the website copy of your journal (scripts/site.py), made from your journal
 /.website/
 /.preview/
+/.preview-build/

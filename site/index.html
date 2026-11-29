@@ -145,6 +145,8 @@ button { font: inherit; color: inherit; }
 .scene .lvl { position: absolute; top: 12px; left: 12px; min-width: 38px; height: 38px; padding: 0 6px; display: grid; place-items: center; border-radius: 50%;
   font: 800 1.15rem var(--font-display); color: #fff; text-shadow: 0 2px 0 #0b2346; white-space: nowrap;
   background: radial-gradient(circle at 40% 30%, #9fd0ff, #2a6fd6 60%, #123d84); border: 2px solid #d9c38a; }
+.scene .draft-tag { position: absolute; top: 14px; right: 14px; padding: 4px 12px; border-radius: 999px; background: #8b1d1d; color: #fff;
+  font-weight: 700; font-size: .85rem; letter-spacing: .03em; box-shadow: 0 2px 6px rgba(0,0,0,.5); }  /* only on the local test page */
 .scene .lvl.wide { border-radius: 999px; padding: 0 12px; font-size: 1rem; }
 .scene[data-rarity="legendary"] { --gem: var(--legendary); }
 @media (prefers-reduced-motion: no-preference) {
@@ -880,6 +882,7 @@ button.member:hover { background: rgba(255,255,255,.6); }
       multi.length ? splitCover(multi) : u ? el("img", { src: u, alt: "", loading: "lazy" }) : null,
       el("span", { class: "shade" }),
       el("span", { class: "lvl" + (e.level_end && e.level_end !== e.level ? " wide" : ""), title: t("level") }, lvlText(e)),
+      e.draft ? el("span", { class: "draft-tag" }, lang === "tr" ? "Taslak · bitmedi" : "Draft · unfinished") : null,
       el("span", { class: "cap" },
         el("span", { class: "row label" }, el("i", { class: "gemdot", style: `background:${GEM[e.rarity] || GEM.common}` }),
           [dateText(e), placeNames(e).join(", ")].filter(Boolean).join(" · ")),

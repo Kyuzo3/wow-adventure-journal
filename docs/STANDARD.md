@@ -75,6 +75,12 @@ The example below is made up (character "Aelwyn" does not exist); copy its shape
 - Captions say what happens in the picture, never how it was made: no art style names (Warcraft splash art,
   Hearthstone, hand-painted), no tool names. The style lives only in the scene's `style` and `prompt`.
 - Optional: `"hidden": true` hides an entry without deleting it.
+- **Unfinished adventures**: `"draft": true` marks an adventure the player is still playing (a zone
+  not finished yet). The player tells the story as it happens; Claude keeps adding screenshots, text and
+  planned `scenes` to the same entry. A draft is never built, uploaded or published (`build.py` skips
+  it); only the local test page (`site.py preview`) shows it, marked "Draft". Other sessions leave a
+  draft alone unless the player asks for it by name. When the player says the adventure is finished,
+  remove `draft`, show the whole thing for approval, then publish as usual.
 - The page shows **all pictures of an adventure as one list**: the made pictures (`scenes`) and the
   screenshots together, in the top filmstrip and in the "Pictures" section, no split into "scenes"
   and "sources". Optional `pictures_order` (list of scene images and screenshot files) sets that

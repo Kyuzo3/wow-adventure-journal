@@ -109,6 +109,8 @@ install of it (`py -I scripts/addon.py install`). Never edit the installed copy.
   real bosses as they look in game doing their famous thing, plus their soldiers rushing in. Research the
   fight first; name the bosses in the text and `lore.bosses`.
 - Guild names exactly as the game shows them (screenshots, companion files, add-on logs).
+- Unfinished adventures (`"draft": true` in entry.json, `docs/STANDARD.md`) are never published and
+  are left alone by other sessions; they show only on the local test page until the player says done.
 - An adventure is published even without an AI picture: the cover falls back to the first screenshot.
   Plan the pictures as `scenes[]` with `redo` set and add them later.
 - Every publish also updates the World PvP tab: `py -I scripts/pvplog.py` first, upload its `to_upload`,

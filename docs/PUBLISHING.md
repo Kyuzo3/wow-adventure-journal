@@ -46,7 +46,9 @@ artifact, replace just its `worldpvp` key (`py -I scripts/pvp_publish_data.py <l
 and publish that file with the page. Fight screenshots: `pvplog.py` copies them into
 `journal/pvp/shots/` and prints `to_upload`; upload each web copy as an asset (one `file_path` per
 call), then `py -I scripts/pvplog.py record <file> <url>`.
-Never publish draft adventures the user has not approved.
+Never publish draft adventures the user has not approved. Entries with `"draft": true` (still being
+played) are skipped by `build.py` automatically; never remove that flag to publish unless the player
+says the adventure is finished.
 
 ## Page capabilities and page edits
 

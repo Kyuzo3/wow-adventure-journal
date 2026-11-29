@@ -7,6 +7,10 @@
   py -I scripts/build.py reset-published # forget all asset URLs (moving to a new artifact)
 
 Images are published as web-sized JPEG copies (<folder>/web/<name>.jpg, gitignored, regenerated).
+
+Drafts: an entry with "draft": true (an adventure still being played) is left out of the build, its
+pictures are never listed for upload, so no publish can carry it. Only the local test page
+(scripts/site.py preview) shows drafts, marked "Draft".
 """
 import glob, json, os, shutil, subprocess, sys, datetime
 
@@ -14,6 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paths import KIT, ROOT  # noqa: E402  (ROOT = your journal folder, KIT = this kit)
 OUT = os.path.join(KIT, "site", "data", "journal.json")
 PUBLISH_FIELDS_DROP = {"published", "art", "look"}  # look = prompt text, not for the page
+INCLUDE_DRAFTS = False  # True only for the local test page (site.py preview)
 
 
 def rd(p):
@@ -67,6 +72,8 @@ def owners():
         yield "companion:" + d["slug"], os.path.dirname(p), p, d, keys
     for p in sorted(glob.glob(os.path.join(ROOT, "entries", "*", "entry.json"))):
         d = rd(p)
+        if d.get("draft") and not INCLUDE_DRAFTS:
+            continue  # unfinished adventure: never built, never uploaded, never published
         keys = [s["file"] for s in d.get("sources", {}).get("screenshots", []) if not s.get("hidden")]
         imgs = [x for x in scene_images(d) if os.path.exists(os.path.join(os.path.dirname(p), x))]
         keys = imgs + keys
