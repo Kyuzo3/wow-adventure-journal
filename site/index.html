@@ -307,7 +307,20 @@ button.member:hover { background: rgba(255,255,255,.6); }
 .views { display: flex; gap: 0; margin-top: 26px; border-bottom: 2px solid var(--wood-line); }
 .views button { border: 0; background: none; cursor: pointer; padding: 10px 22px 12px; font: 700 1.35rem var(--font-display); color: var(--text-dim);
   border-bottom: 3px solid transparent; margin-bottom: -2px; display: inline-flex; gap: 10px; align-items: center; }
-.views button[aria-selected="true"] { color: var(--gold-hi); border-bottom-color: var(--gold); }
+.views button[aria-selected="true"] { color: var(--gold-hi); border-bottom-color: var(--gold); background: rgba(212,175,55,.14); border-radius: 8px 8px 0 0; }
+.scroll-body { max-height: min(78vh, 980px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #8d7650 transparent; padding-right: 8px; }
+.pname { border: 0; background: none; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; text-align: left;
+  text-decoration: underline dotted; text-decoration-color: rgba(127,100,60,.6); text-underline-offset: 3px; }
+.pname:hover, .pname:focus-visible { text-decoration-color: currentColor; }
+.armory { display: inline-block; margin-top: 8px; padding: 3px 12px; border-radius: 999px; font: 600 .82rem var(--font-label); letter-spacing: .04em;
+  color: #fff; background: #0b5d9a; text-decoration: none; }
+.armory:hover { background: #0e74c0; }
+.p-score { margin-top: 8px; font-weight: 700; }
+.p-fights { display: grid; gap: 6px; max-height: 12em; overflow-y: auto; margin-top: 6px; }
+.p-fight { display: grid; grid-template-columns: 6px minmax(0,1fr); gap: 8px; text-align: left; border: 0; cursor: pointer; padding: 5px 8px 5px 5px;
+  border-radius: 8px; background: rgba(43,29,18,.08); font: inherit; color: inherit; }
+.p-fight .rs { border-radius: 3px; background: var(--res); }
+.p-fight .d { font-size: .82rem; color: var(--ink-soft); }
 .views button:hover { color: var(--parchment); }
 .views .cnt { font: 600 .8rem var(--font-label); letter-spacing: .05em; padding: 1px 8px; border-radius: 999px; background: rgba(0,0,0,.35); color: var(--text-dim); }
 
@@ -417,19 +430,19 @@ button.member:hover { background: rgba(255,255,255,.6); }
   <div id="adv">
   <section class="block" aria-labelledby="deck-h">
     <div class="panel-title"><h3 id="deck-h" data-t="deck"></h3><span class="label" id="deck-count"></span></div>
-    <div id="deck"></div>
+    <div id="deck" class="scroll-body"></div>
   </section>
   <section class="block" aria-labelledby="map-h">
     <div class="panel-title"><h3 id="map-h" data-t="map"></h3><span class="label" id="map-count"></span></div>
     <div class="map" id="map"></div>
     <div class="map-legend label" id="legend"></div>
   </section>
+  </div>
   <section class="people" aria-labelledby="people-h" id="people-sec" hidden>
     <div class="panel-title"><h3 id="people-h" data-t="people"></h3><span class="label" id="people-count"></span></div>
     <input class="people-find" id="people-find" type="search" autocomplete="off">
     <div class="people-grid" id="people"></div>
   </section>
-  </div>
   <p class="foot" id="foot"></p>
 </div>
 <div class="overlay" id="overlay" hidden></div>
@@ -443,7 +456,8 @@ button.member:hover { background: rgba(255,255,255,.6); }
       level: "Level", date: "Date", place: "Place", activity: "Activity", what: "What happened", story: "From the journal", party: "Companions",
       lore: "Lore of the place", bosses: "Notable foes", loot: "Loot", sources: "Sources", shots: "Screenshots", links: "Further reading",
       rarity: { common: "common", rare: "rare", epic: "epic", legendary: "legendary" }, close: "Close", profile: "RP profile",
-      noProfile: "No roleplay profile was shared.", noProfileShort: "no RP profile", seenWith: "Adventures together", currently: "Currently", about: "About",
+      noProfile: "No roleplay profile was shared.", noProfileShort: "no RP profile", seenWith: "Adventures together", profileP: "Profile", armory: "Armory (official profile)", fightsWith: "Fights with you", score: (w, l) => `Score: ${w}–${l} (you first)`,
+      youKilled: "you killed them", theyKilled: "they killed you", fightsTogether: n => n === 1 ? "1 fight" : n + " fights", lvl: "level", currently: "Currently", about: "About",
       appearance: "Appearance", personality: "Personality", history: "History", built: "Last updated", levels: "levels",
       people: "People met", viewSize: "Picture size", view_list: "List", view_2: "Large", view_3: "Medium", view_5: "Small", captions: "Show/hide captions", edit: "Edit pictures and captions", editText: "Edit text and details", title: "Title", flavor: "Short line", time: "Time", rarityL: "Rarity", placeNames: "Place names", partyL: "People: role and note", role: "Role", note: "Note", txtHint: "Changes show on the page right away; Claude copies them into the journal folder later.", addPic: "+ Add picture", remove: "Remove", removeAsk: "Remove this picture?", yes: "Yes, remove", no: "No", uploading: "Uploading…", addFail: "Could not add the picture.", save: "Save", cancel: "Cancel", saved: "Saved.", saveFail: "Could not save.", up: "Move up", down: "Move down", drag: "Drag to reorder", scene: "Scene", scenes: "Scenes", sceneSources: "Pictures", prev: "Previous", next: "Next", zoomIn: "Zoom in", zoomOut: "Zoom out", zoomFit: "Fit to screen", fullscreen: "Full screen", find: "Find someone…", together: n => n === 1 ? "1 adventure together" : n + " adventures together",
       screenshotArt: "Picture: in-game screenshot", loading: "Opening the journal…", failed: "The journal data could not be loaded." },
@@ -452,7 +466,8 @@ button.member:hover { background: rgba(255,255,255,.6); }
       level: "Seviye", date: "Tarih", place: "Yer", activity: "Aktivite", what: "Ne oldu", story: "Günlükten", party: "Yol arkadaşları",
       lore: "Mekânın hikâyesi", bosses: "Öne çıkan düşmanlar", loot: "Ganimet", sources: "Kaynaklar", shots: "Ekran görüntüleri", links: "Okumalık",
       rarity: { common: "sıradan", rare: "nadir", epic: "destansı", legendary: "efsanevi" }, close: "Kapat", profile: "RP profili",
-      noProfile: "Paylaşılmış bir RP profili yok.", noProfileShort: "RP profili yok", seenWith: "Birlikte yaşanan maceralar", currently: "Şu anda", about: "Hakkında",
+      noProfile: "Paylaşılmış bir RP profili yok.", noProfileShort: "RP profili yok", seenWith: "Birlikte yaşanan maceralar", profileP: "Profil", armory: "Armory (resmi profil)", fightsWith: "Seninle dövüşleri", score: (w, l) => `Skor: ${w}–${l} (önce sen)`,
+      youKilled: "onu öldürdün", theyKilled: "seni öldürdü", fightsTogether: n => n + " dövüş", lvl: "seviye", currently: "Şu anda", about: "Hakkında",
       appearance: "Görünüş", personality: "Kişilik", history: "Geçmiş", built: "Son güncelleme", levels: "seviye",
       people: "Tanıştıklarım", viewSize: "Resim boyutu", view_list: "Liste", view_2: "Büyük", view_3: "Orta", view_5: "Küçük", captions: "Açıklamaları göster/gizle", edit: "Resimleri ve açıklamaları düzenle", editText: "Metni ve bilgileri düzenle", title: "Başlık", flavor: "Kısa cümle", time: "Saat", rarityL: "Nadirlik", placeNames: "Yer adları", partyL: "Kişiler: rol ve not", role: "Rol", note: "Not", txtHint: "Değişiklikler sayfada hemen görünür; Claude sonra günlük klasörüne işler.", addPic: "+ Resim ekle", remove: "Çıkar", removeAsk: "Bu resim çıkarılsın mı?", yes: "Evet, çıkar", no: "Hayır", uploading: "Yükleniyor…", addFail: "Resim eklenemedi.", save: "Kaydet", cancel: "Vazgeç", saved: "Kaydedildi.", saveFail: "Kaydedilemedi.", up: "Yukarı", down: "Aşağı", drag: "Sürükleyip sırala", scene: "Sahne", scenes: "Sahneler", sceneSources: "Resimler", prev: "Önceki", next: "Sonraki", zoomIn: "Yakınlaştır", zoomOut: "Uzaklaştır", zoomFit: "Ekrana sığdır", fullscreen: "Tam ekran", find: "Birini ara…", together: n => n + " ortak macera",
       screenshotArt: "Görsel: oyun içi ekran görüntüsü", loading: "Günlük açılıyor…", failed: "Günlük verisi yüklenemedi." }
@@ -727,7 +742,7 @@ button.member:hover { background: rgba(255,255,255,.6); }
       el("h2", null, ch.full_name || ch.name),
       el("p", null, [ch.race, ch.class, ch.level ? `${t("level")} ${ch.level}` : null, ch.faction].filter(Boolean).join(" · ")),
       ch.tagline ? el("p", { class: "motto" }, "“" + tx(ch.tagline) + "”") : null,
-      ch.profile ? el("button", { class: "rp-btn", type: "button", onclick: () => openOwn(ch.slug) }, t("profile")) : null));
+      el("button", { class: "rp-btn", type: "button", onclick: () => openOwn(ch.slug) }, t("profile"))));
     h.querySelector(".coin").classList.add("big");
   }
 
@@ -795,7 +810,8 @@ button.member:hover { background: rgba(255,255,255,.6); }
     current = ch.slug;
     const list = entriesOf(ch.slug);
     renderTabs(); renderHero(ch); renderViews(ch);
-    if (view === "pvp") renderPvp(ch); else { renderMap(list); renderDeck(ch, list); renderPeople(list); }
+    if (view === "pvp") renderPvp(ch); else { renderMap(list); renderDeck(ch, list); }
+    renderPeople();
   }
 
   // A companion's full name: the RP first + last name when the profile has both, else the in-game
@@ -804,27 +820,28 @@ button.member:hover { background: rgba(255,255,255,.6); }
     const p = c.profile || {};
     return (p.first_name && p.last_name ? p.first_name + " " + p.last_name : null) || c.trp3_key || [p.first_name || c.name, p.last_name].filter(Boolean).join(" ");
   }
-  // Everyone met on this character's adventures, in alphabetical order, in a strip that scrolls sideways.
-  function renderPeople(list) {
-    const ids = new Set(list.map(e => e.id)), count = {};
-    for (const e of list) for (const p of e.party || []) if (p.companion && data.companions[p.companion]) count[p.companion] = (count[p.companion] || 0) + 1;
-    const slugs = Object.keys(count).sort((a, b) => fullName(data.companions[a]).localeCompare(fullName(data.companions[b]), undefined, { sensitivity: "base" }));
-    $("people-sec").hidden = !slugs.length;
-    $("people-count").textContent = slugs.length || "";
+  // Everyone the journal knows (adventure companions and every player fought), searchable by name, guild,
+  // class or race, in a strip that scrolls sideways. Each opens a profile.
+  function renderPeople() {
+    const P = people();
+    const list = Object.values(P).filter(r => !r.own).sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+    $("people-sec").hidden = !list.length;
+    $("people-count").textContent = list.length || "";
     const find = $("people-find"); find.placeholder = t("find"); find.setAttribute("aria-label", t("find"));
     const draw = () => {
       const q = find.value.trim().toLowerCase();
-      $("people").replaceChildren(...slugs.filter(s => {
-        const c = data.companions[s], p = c.profile || {};
-        return !q || [c.name, c.trp3_key, p.first_name, p.last_name, c.guild].some(v => v && String(v).toLowerCase().includes(q));
-      }).map(s => {
-        const c = data.companions[s];
-        const name = fullName(c);
-        return el("button", { class: "person", type: "button", onclick: () => openCompanion(s) },
-          el("span", { class: "bar", style: `--cls:${clsColor(c.class)}` }),
-          el("span", null, el("div", { class: "n" }, name),
-            el("div", { class: "d" }, [c.race, c.class, c.guild ? "<" + c.guild + ">" : null].filter(Boolean).join(" · ")),
-            el("div", { class: "d" }, T[lang].together(count[s]) + (c.profile ? "" : " · " + t("noProfileShort")))));
+      $("people").replaceChildren(...list.filter(r => {
+        const c = r.comp && data.companions[r.comp], p = (c && c.profile) || {};
+        return !q || [r.name, p.first_name, p.last_name, r.info.guild, r.info.class, raceName(r.info.race)].some(v => v && String(v).toLowerCase().includes(q));
+      }).map(r => {
+        const c = r.comp && data.companions[r.comp];
+        const nm = c ? fullName(c) : r.name;
+        const bits = [r.adv.size ? T[lang].together(r.adv.size) : null, r.fights.length ? T[lang].fightsTogether(r.fights.length) : null, c && c.profile ? null : t("noProfileShort")].filter(Boolean);
+        return el("button", { class: "person", type: "button", onclick: () => openPerson(r.name) },
+          el("span", { class: "bar", style: `--cls:${clsColor(r.info.class)}` }),
+          el("span", null, el("div", { class: "n" }, nm),
+            el("div", { class: "d" }, [raceName(r.info.race), cap1(r.info.class), r.info.guild ? "<" + r.info.guild + ">" : null].filter(Boolean).join(" · ")),
+            el("div", { class: "d" }, bits.join(" · "))));
       }));
     };
     find.oninput = () => { draw(); $("people").scrollLeft = 0; }; draw();
@@ -847,8 +864,7 @@ button.member:hover { background: rgba(255,255,255,.6); }
         el("div", { class: "d" }, [p.level ? `${p.level}` : null, p.race, p.class, p.role].filter(Boolean).join(" · ") + (guild ? ` · <${guild}>` : "")),
         p.mood ? el("div", { class: "m" }, tx(p.mood)) : null)];
     if (own) return el("button", { class: "member", type: "button", onclick: () => openOwn(own.slug), title: t("profile") }, kids);
-    return comp ? el("button", { class: "member", type: "button", onclick: () => openCompanion(p.companion), title: t("profile") }, kids)
-                : el("div", { class: "member" }, kids);
+    return el("button", { class: "member", type: "button", onclick: () => comp ? openCompanion(p.companion) : openPerson(p.name), title: t("profile") }, kids);
   }
 
   function openEntry(id) {
@@ -931,13 +947,66 @@ button.member:hover { background: rgba(255,255,255,.6); }
     if (location.hash && !location.hash.startsWith("#c-")) location.hash = "c-" + current;
   }
 
-  function openCompanion(slug) { const c = data.companions[slug]; if (c) openProfile(c, data.entries.filter(e => (c.entries || []).includes(e.id))); }
-  function openOwn(slug) { const c = data.characters.find(x => x.slug === slug); if (c) openProfile(c, []); }
-  function openProfile(c, seen) {
+  // Everyone the journal knows: own characters, companions, party members and every player fought.
+  // Keyed by in-game name (first + last). Each gets a profile on this page.
+  let PEOPLE = null;
+  const nkey = s => String(s || "").trim().toLowerCase();
+  function people() {
+    if (PEOPLE) return PEOPLE;
+    const P = {};
+    const get = n => { const k = nkey(n); if (!k) return null; return P[k] = P[k] || { name: String(n).trim(), fights: [], duels: [], adv: new Set(), comp: null, own: null, info: {} }; };
+    const info = (r, x) => { for (const f of ["class", "race", "level", "guild", "faction"]) if (x && x[f] != null && r.info[f] == null) r.info[f] = x[f]; };
+    for (const c of data.characters) { const r = get(c.full_name || c.name); r.own = c; info(r, c); }
+    for (const [slug, c] of Object.entries(data.companions)) { const r = get(c.trp3_key || c.name); r.comp = slug; info(r, c); (c.entries || []).forEach(id => r.adv.add(id)); }
+    for (const e of data.entries) for (const m of e.party || []) if (!m.is_me) {
+      const c = m.companion && data.companions[m.companion]; const r = get(c ? (c.trp3_key || c.name) : m.name); if (r) { r.adv.add(e.id); info(r, m); } }
+    for (const [slug, pv0] of Object.entries(data.worldpvp || {})) {
+      for (const e of pv0.encounters || []) for (const p of e.enemies || []) { const r = get(p.name); info(r, p); r.fights.push({ slug, e, p }); }
+      for (const d of pv0.duels || []) { const o = d.won ? d.loser : d.winner; const r = o && (findPerson(o, P) || get(o)); if (r) r.duels.push({ slug, d }); }
+    }
+    return PEOPLE = P;
+  }
+  // A name as written somewhere (sometimes only the first name) -> its person.
+  function findPerson(n, P) {
+    P = P || people(); const k = nkey(n); if (P[k]) return P[k];
+    const hits = Object.values(P).filter(r => nkey(r.name).split(" ")[0] === k);
+    return hits.length === 1 ? hits[0] : null;
+  }
+  const pName = n => n ? el("button", { type: "button", class: "pname", onclick: ev => { ev.stopPropagation(); openPerson(n); } }, n) : n;
+  // The official Armory page of a WoW Forever character: .../forever/<region>/armory/character/<first>-<last>
+  function armoryUrl(name) {
+    const reg = data.armory_region; if (!reg || !name) return null;
+    const slug = String(name).trim().toLowerCase().split(/\s+/).map(encodeURIComponent).join("-");
+    return `https://worldofwarcraft.blizzard.com/en-gb/forever/${encodeURIComponent(reg)}/armory/character/${slug}`;
+  }
+  // Win/loss with you, same rules as the add-on: a win is your killing blow on them or a duel you won;
+  // a loss is your death to them (the killing hit, else the one enemy who hurt you, else the only enemy).
+  function scoreWith(r) {
+    let w = 0, l = 0; const same = n => n && findPerson(n) === r;
+    for (const { e } of r.fights) {
+      w += (e.kills || []).filter(k => k.by === "me" && same(k.victim)).length;
+      if (e.died) { let k = e.killed_by && findPerson(e.killed_by);
+        if (!k) { const hurt = e.enemies.filter(x => (x.dmg_to_me || 0) > 0).sort((a, b) => b.dmg_to_me - a.dmg_to_me); if (hurt.length) k = findPerson(hurt[0].name); else if (e.enemies.length === 1) k = findPerson(e.enemies[0].name); }
+        if (k === r) l++; }
+    }
+    for (const { d } of r.duels) d.won ? w++ : l++;
+    return [w, l];
+  }
+  function openPerson(n) {
+    const r = findPerson(n); if (!r) return;
+    const c = r.own || (r.comp && data.companions[r.comp]) || { name: r.name, ...r.info, profile: null };
+    openProfile(c, data.entries.filter(e => r.adv.has(e.id)), r);
+  }
+  function openCompanion(slug) { const c = data.companions[slug]; if (c) openPerson(c.trp3_key || c.name); }
+  function openOwn(slug) { const c = data.characters.find(x => x.slug === slug); if (c) openPerson(c.full_name || c.name); }
+  function openProfile(c, seen, r) {
     lbKeys = null;
     const p = c.profile || {};
-    const name = data.companions[c.slug] === c ? fullName(c) : [p.first_name || c.name, p.last_name].filter(Boolean).join(" ");
-    const facts = [["race", p.race || c.race], ["class", p.class || c.class], ["guild", c.guild], ["age", p.age], ["eyes", p.eye_color],
+    const name = data.companions[c.slug] === c ? fullName(c) : r && !c.profile ? r.name : [p.first_name || c.name, p.last_name].filter(Boolean).join(" ");
+    const arm = armoryUrl(r ? r.name : (c.full_name || c.trp3_key || c.name));
+    const fights = r && !r.own ? [...r.fights].sort((a, b) => b.e.t - a.e.t) : [];
+    const [w, l] = r && !r.own && (r.fights.length || r.duels.length) ? scoreWith(r) : [0, 0];
+    const facts = [["level", r && !r.own ? r.info.level : null], ["race", raceName(p.race || c.race)], ["class", cap1(p.class || c.class)], ["guild", c.guild || (r && r.info.guild)], ["faction", r && r.info.faction], ["age", p.age], ["eyes", p.eye_color],
       ["height", p.height], ["build", p.weight], ["born", p.birthplace], ["home", p.residence], ["pronouns", p.pronouns]]
       .concat((p.extra || []).map(x => [x.name, x.value])).filter(f => f[1]);
     const ab = p.about || {};
@@ -945,8 +1014,21 @@ button.member:hover { background: rgba(255,255,255,.6); }
     // Name and the adventures together stay on top; only the profile text below scrolls.
     const head = el("div", { class: "prof-head" },
       el("button", { class: "x", type: "button", "aria-label": t("close"), onclick: () => { $("modal").hidden = true; } }, "✕"),
-      el("span", { class: "label" }, t("profile")),
+      el("span", { class: "label" }, c.profile ? t("profile") : t("profileP")),
       el("h2", null, name), p.full_title || p.title ? el("p", null, el("i", null, p.full_title || p.title)) : null,
+      arm ? el("a", { class: "armory", href: arm, target: "_blank", rel: "noopener" }, "⚔ " + t("armory")) : null,
+      r && !r.own && (r.fights.length || r.duels.length) ? el("p", { class: "p-score" }, T[lang].score(w, l)) : null,
+      fights.length ? el("div", { class: "seen" }, el("span", { class: "label" }, `${t("fightsWith")} · ${T[lang].fightsTogether(fights.length)}`),
+        el("div", { class: "p-fights" }, fights.map(({ slug, e, p: fp }) => {
+          const killed = (e.kills || []).some(k => k.by === "me" && findPerson(k.victim) === r), died = e.died && e.killed_by && findPerson(e.killed_by) === r;
+          return el("button", { type: "button", class: "p-fight", style: `--res:${RES[e.result] || RES.none}`, onclick: () => {
+              $("modal").hidden = true; pvpFilter = "all"; pvpQuery = ""; pendingFight = e.id;
+              if (location.hash === "#pvp-" + slug) renderCharacter(); else location.hash = "pvp-" + slug; } },
+            el("span", { class: "rs" }),
+            el("span", null, el("div", null, el("b", null, PV[lang].res[e.result] || ""), ` · ${cap1(nightDate(e.night))} ${e.time}`),
+              el("div", { class: "d" }, [[e.subzone, e.zone].filter(Boolean).join(", "), `${1 + (e.allies || []).length}v${e.enemies.length}`,
+                fp.level ? `${t("lvl")} ${fp.level}` : null, killed ? T[lang].youKilled : null, died ? T[lang].theyKilled : null].filter(Boolean).join(" · "))));
+        }))) : null,
       seen.length ? el("div", { class: "seen" }, el("span", { class: "label" }, t("seenWith")), el("div", { class: "chips" }, seen.map(e =>
         el("button", { class: "chip", type: "button", style: "border:0;cursor:pointer", onclick: () => { $("modal").hidden = true; openEntry(e.id); } }, tx(e.title))))) : null);
     const body = el("div", { class: "prof-body" },
@@ -1027,7 +1109,7 @@ button.member:hover { background: rgba(255,255,255,.6); }
   const PV = {
     en: { adv: "Adventures", pvp: "World PvP", since: d => "killing blows on players since " + d, kills: "Kills", deaths: "Deaths", kd: "K/D", fights: "Fights", duels: "Duels",
       hks: "Honorable kills", hksS: "the game's lifetime counter", wins: "won", losses: "lost",
-      prey: "Favourite prey", nemesis: "Nemesis", ground: "Hunting ground", odds: "Worst odds",
+      prey: "Favourite prey", nemesis: "Nemesis", ground: "Hunting ground", odds: "Usual odds", oddsU: (n, m) => `${n} of ${m} fights`, you: "You",
       killedN: n => n === 1 ? "killed once" : `killed ${n} times`, diedN: n => n === 1 ? "killed you once" : `killed you ${n} times`,
       fightsN: n => n === 1 ? "1 fight" : n + " fights", oddsD: (a, b) => `${a} against ${b}`,
       perNight: "Kills and deaths per night", all: "All", winF: "Victories", tradeF: "Trades", lossF: "Defeats", trades: "traded",
@@ -1045,7 +1127,7 @@ button.member:hover { background: rgba(255,255,255,.6); }
       logNote: "Combat log: from the game's own combat log file, every hit added up per ability. Per-player totals: the game's damage meter." },
     tr: { adv: "Maceralar", pvp: "Açık Dünya PvP", since: d => d + " tarihinden beri oyunculara son vuruş", kills: "Öldürme", deaths: "Ölüm", kd: "Ö/Ö", fights: "Dövüş", duels: "Düello",
       hks: "Onurlu öldürme", hksS: "oyunun toplam sayacı", wins: "kazanılan", losses: "kaybedilen",
-      prey: "Gözde av", nemesis: "Baş düşman", ground: "Av sahası", odds: "En zor dövüş",
+      prey: "Gözde av", nemesis: "Baş düşman", ground: "Av sahası", odds: "Genelde kaça kaç", oddsU: (n, m) => `${m} dövüşün ${n} tanesi`, you: "Sen",
       killedN: n => `${n} kez öldürüldü`, diedN: n => `seni ${n} kez öldürdü`,
       fightsN: n => n + " dövüş", oddsD: (a, b) => `${a}'e karşı ${b}`,
       perNight: "Gece gece öldürme ve ölümler", all: "Hepsi", winF: "Zaferler", tradeF: "Karşılıklı", lossF: "Yenilgiler", trades: "karşılıklı",
@@ -1066,24 +1148,31 @@ button.member:hover { background: rgba(255,255,255,.6); }
   const raceName = r => r ? (RACE[String(r).toLowerCase()] || r) : null;
   const cap1 = s => s ? s[0].toUpperCase() + s.slice(1) : s;
   const RES = { win: "var(--win)", loss: "var(--loss)", trade: "var(--trade)", none: "var(--none)" };
-  let view = "adv", pvpFilter = "all", pvpQuery = "";
+  let view = "adv", pvpFilter = "all", pvpQuery = "", pendingFight = null;
   const pvpOf = slug => (data.worldpvp && data.worldpvp[slug]) || { encounters: [], duels: [] };
   const nightDate = d => { try { return new Date(d + "T12:00:00").toLocaleDateString(lang === "tr" ? "tr-TR" : "en-GB", { weekday: "long", day: "numeric", month: "long" }); } catch (e) { return d; } };
 
   function renderViews(ch) {
     const n = pvpOf(ch.slug).encounters.length;
-    const b = (id, label, count) => el("button", { type: "button", role: "tab", "aria-selected": view === id,
+    const b = (id, label, count) => el("button", { type: "button", role: "tab", "aria-selected": String(view === id),
       onclick: () => { location.hash = (id === "pvp" ? "pvp-" : "c-") + ch.slug; } }, label, count != null ? el("span", { class: "cnt" }, count) : null);
     $("views").replaceChildren(b("adv", pv("adv"), entriesOf(ch.slug).length), b("pvp", pv("pvp"), n));
     $("adv").hidden = view !== "adv"; $("pvp").hidden = view !== "pvp";
   }
 
+  // You in the fight, with your level then.
+  function myChip(level) {
+    const ch = data.characters.find(c => c.slug === current) || {};
+    return el("span", { class: "foe me", style: `--cls:${clsColor(ch.class)}` }, el("span", { class: "bar" }),
+      el("span", null, el("div", { class: "n" }, (ch.full_name || ch.name || pv("you")) + " ★"),
+        el("div", { class: "d" }, [level, raceName(ch.race), ch.class].filter(Boolean).join(" "))));
+  }
   function foeChip(p, dead) {
     const d = [p.level, raceName(p.race), cap1(p.class)].filter(Boolean).join(" ") + (p.guild ? ` · <${p.guild}>` : "");
     // Damage from the game's meter: what you did to them, what they did to you.
     const dm = [p.dmg_by_me ? `⚔ ${p.dmg_by_me.toLocaleString()}` : null, p.dmg_to_me ? `🩸 ${p.dmg_to_me.toLocaleString()}` : null].filter(Boolean).join("  ");
     return el("span", { class: "foe", style: `--cls:${clsColor(p.class)}` }, el("span", { class: "bar" }),
-      el("span", null, el("div", { class: "n" + (dead ? " dead" : "") }, p.name), d ? el("div", { class: "d" }, d) : null,
+      el("span", null, el("div", { class: "n" + (dead ? " dead" : "") }, pName(p.name)), d ? el("div", { class: "d" }, d) : null,
         dm ? el("div", { class: "d", title: `${pv("dealt")} / ${pv("took")}` }, dm) : null));
   }
 
@@ -1096,9 +1185,9 @@ button.member:hover { background: rgba(255,255,255,.6); }
     const dealt = e.enemies.reduce((a, p) => a + (p.dmg_by_me || 0), 0), took = e.enemies.reduce((a, p) => a + (p.dmg_to_me || 0), 0);
     if (dealt) facts.push(el("span", null, pv("dealt") + " ", el("b", null, dealt.toLocaleString()), e.damage === "partial" ? " " + pv("partial") : ""));
     if (took) facts.push(el("span", null, pv("took") + " ", el("b", null, took.toLocaleString())));
-    if (e.died && e.killed_by) facts.push(el("span", null, pv("by") + ": ", el("b", null, e.killed_by)));
-    (e.kills || []).filter(k => k.by !== "me").forEach(k => facts.push(`${k.victim} ← ${k.by}`));
-    if (e.allies && e.allies.length) facts.push(pv("with") + " " + e.allies.join(", "));
+    if (e.died && e.killed_by) facts.push(el("span", null, pv("by") + ": ", el("b", null, pName(e.killed_by))));
+    (e.kills || []).filter(k => k.by !== "me").forEach(k => facts.push(el("span", null, pName(k.victim), " ← ", pName(k.by))));
+    if (e.allies && e.allies.length) facts.push(el("span", null, pv("with") + " ", e.allies.flatMap((a, i) => i ? [", ", pName(a)] : [pName(a)])));
     const heal = e.me && (e.me.HealingDone || e.me.Healing);
     if (heal && heal.total) facts.push(el("span", null, pv("healed") + " ", el("b", null, heal.total.toLocaleString())));
     if (hasDetails(e)) facts.push(el("button", { type: "button", class: "det-btn", onclick: () => combatDetails(e) }, "📜 " + pv("details")));
@@ -1107,7 +1196,7 @@ button.member:hover { background: rgba(255,255,255,.6); }
         el("div", { class: "top" }, el("span", { class: "res" }, PV[lang].res[e.result] || ""), el("span", { class: "tm" }, e.time),
           el("span", { class: "odds" }, `${1 + (e.allies || []).length}v${e.enemies.length}`),
           el("span", { class: "where" }, [e.subzone, e.zone].filter(Boolean).join(", "))),
-        el("div", { class: "foes" }, e.enemies.map(p => foeChip(p, dead.has(p.name)))),
+        el("div", { class: "foes" }, e.my_level ? myChip(e.my_level) : null, e.enemies.map(p => foeChip(p, dead.has(p.name)))),
         facts.length ? el("div", { class: "facts2" }, facts.map(f => el("span", null, f))) : null),
       shotsOf(e).length ? el("div", { class: "enc-pics" }, shotsOf(e).map(s => el("button", { type: "button", class: "enc-pic", title: s.time, "aria-label": `${pv("shot")} ${s.time}`,
         onclick: () => lightbox(s.url, pvpGallery()) }, el("img", { src: s.url, alt: "", loading: "lazy" }), el("span", null, s.time.slice(0, 5))))) : null);
@@ -1137,7 +1226,7 @@ button.member:hover { background: rgba(255,255,255,.6); }
     const enemyBlocks = e.enemies.map(p => {
       const others = Object.entries(p.dmg_by_others || {}).sort((a, b) => b[1] - a[1]);
       return el("section", { class: "det-foe" },
-        el("div", { class: "det-h", style: `--cls:${clsColor(p.class)}` }, el("span", { class: "bar" }), el("b", null, p.name),
+        el("div", { class: "det-h", style: `--cls:${clsColor(p.class)}` }, el("span", { class: "bar" }), el("b", null, pName(p.name)),
           el("span", { class: "label" }, [p.level, raceName(p.race), cap1(p.class)].filter(Boolean).join(" "))),
         el("dl", { class: "facts" },
           p.dmg_by_me != null ? [el("dt", null, pv("dealt")), el("dd", null, p.dmg_by_me.toLocaleString())] : null,
@@ -1186,26 +1275,6 @@ button.member:hover { background: rgba(255,255,255,.6); }
   const pvpGallery = () => [...(pvpOf(current).encounters || [])].reverse().flatMap(e => shotsOf(e).map(s => ({ u: s.url,
     cap: `${nightDate(e.night)} ${s.time.slice(0, 5)} · ${PV[lang].res[e.result]} · ${e.enemies.map(p => p.name).join(", ")}` })));
 
-  // Kills (up, green) and deaths (down, red) per play night.
-  function nightChart(nights) {
-    const W = 900, H = 170, mid = 82, pad = 30, n = nights.length;
-    const max = Math.max(1, ...nights.map(x => Math.max(x.k, x.d)));
-    const bw = Math.min(46, (W - pad * 2) / n * 0.6), step = (W - pad * 2) / n;
-    const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": pv("perNight") });
-    s.append(svg("line", { x1: pad, x2: W - pad, y1: mid, y2: mid, stroke: "#4a3324", "stroke-width": 2 }));
-    nights.forEach((x, i) => {
-      const cx = pad + step * i + step / 2, hk = x.k / max * 62, hd = x.d / max * 62;
-      const g = svg("g", null, svg("title", null, document.createTextNode(`${x.night}: ${PV[lang].nightSum(x.k, x.d)}`)));
-      if (x.k) g.append(svg("rect", { x: cx - bw / 2, y: mid - hk, width: bw, height: hk, rx: 3, fill: "var(--win)" }),
-        svg("text", { x: cx, y: mid - hk - 5, "text-anchor": "middle", fill: "#cfe8c9", "font-size": 13, "font-weight": 700 }, document.createTextNode(x.k)));
-      if (x.d) g.append(svg("rect", { x: cx - bw / 2, y: mid + 1, width: bw, height: hd, rx: 3, fill: "var(--loss)" }),
-        svg("text", { x: cx, y: mid + hd + 15, "text-anchor": "middle", fill: "#f0c4bf", "font-size": 13, "font-weight": 700 }, document.createTextNode(x.d)));
-      g.append(svg("text", { x: cx, y: H - 4, "text-anchor": "middle", fill: "#bba98a", "font-size": 12 }, document.createTextNode(x.night.slice(5).split("-").reverse().join("."))));
-      s.append(g);
-    });
-    return el("div", { class: "pvp-chart" }, el("span", { class: "label" }, pv("perNight")), s);
-  }
-
   // A night's encounters on one line from its first to its last fight; a dot opens the card.
   function timeStrip(list) {
     const t0 = list[0].t, t1 = list[list.length - 1].t, span = Math.max(1, t1 - t0);
@@ -1217,45 +1286,6 @@ button.member:hover { background: rgba(255,255,255,.6); }
     box.append(el("span", { class: "tk", style: `left:${pos(t0)}%` }, list[0].time));
     if (list.length > 1) box.append(el("span", { class: "tk", style: `left:${pos(t1)}%` }, list[list.length - 1].time));
     return box;
-  }
-
-  // Score with every player fought, same rules as the add-on: a win is your killing blow or a duel you
-  // won; a loss is a death to them (the meter's killing hit, else the one enemy who hurt you, else the
-  // one enemy there) or a duel you lost.
-  function rivalsOf(all, duels) {
-    const R = {}, get = (n, p) => (R[n] = R[n] || { name: n, w: 0, l: 0, dw: 0, dl: 0, p: p || {} });
-    const foe = (e, n) => e.enemies.find(p => p.name === n || p.name.split(" ")[0] === n);
-    for (const e of all) {
-      for (const k of e.kills || []) if (k.by === "me") { const r = get(k.victim, foe(e, k.victim)); r.w++; r.lastW = Math.max(r.lastW || 0, e.t); r.last = Math.max(r.last || 0, e.t); }
-      if (e.died) {
-        let p = e.killed_by && foe(e, e.killed_by);
-        const hurt = e.enemies.filter(x => (x.dmg_to_me || 0) > 0);
-        if (!p && hurt.length === 1) p = hurt[0];
-        if (!p && e.enemies.length === 1) p = e.enemies[0];
-        if (p) { const r = get(p.name, p); r.l++; r.lastL = Math.max(r.lastL || 0, e.t); r.last = Math.max(r.last || 0, e.t); }
-      }
-      for (const p of e.enemies) if (R[p.name]) { R[p.name].p = { ...p, ...R[p.name].p }; R[p.name].last = Math.max(R[p.name].last || 0, e.t); }
-    }
-    for (const d of duels) {
-      const won = d.won, other = won ? d.loser : d.winner; if (!other) continue;
-      const r = get(other); if (won) { r.w++; r.dw++; r.lastW = Math.max(r.lastW || 0, d.t); } else { r.l++; r.dl++; r.lastL = Math.max(r.lastL || 0, d.t); }
-      r.last = Math.max(r.last || 0, d.t);
-    }
-    return Object.values(R).sort((a, b) => b.last - a.last);
-  }
-  const agoText = t => { const s = Math.max(0, Date.now() / 1000 - t); const [m, h, d] = lang === "tr" ? ["dk", "sa", "g"] : ["m", "h", "d"];
-    return s < 3600 ? Math.max(1, Math.floor(s / 60)) + m : s < 86400 ? Math.floor(s / 3600) + h : Math.floor(s / 86400) + d; };
-  // Same colours as in game: red = you beat them under an hour ago, orange under a day, yellow under a week.
-  const freshCol = r => { if (!r.lastW) return "var(--none)"; const a = Date.now() / 1000 - r.lastW; return a < 3600 ? "#ff3b30" : a < 86400 ? "#ff9500" : a < 604800 ? "#e6b800" : "var(--ink)"; };
-  function rivalsBlock(rows) {
-    if (!rows.length) return null;
-    return el("div", { class: "block" }, el("div", { class: "panel-title" }, el("h3", null, pv("rivals")), el("span", { class: "label" }, pv("rivalsHint"))),
-      el("div", { class: "rivals" }, rows.map(r => el("div", { class: "rival" },
-        el("span", { class: "bar", style: `--cls:${clsColor(r.p.class)}` }),
-        el("span", { class: "rv-n" }, el("b", null, r.name), el("span", { class: "d" }, [r.p.level, raceName(r.p.race), cap1(r.p.class)].filter(Boolean).join(" ") + (r.p.guild ? ` · <${r.p.guild}>` : ""))),
-        el("span", { class: "rv-s", style: `color:${freshCol(r)}` }, `${r.w}–${r.l}`),
-        el("span", { class: "rv-t" }, r.lastW ? el("span", { style: `color:${freshCol(r)}` }, `☠ ${agoText(r.lastW)}`) : "",
-          r.lastL ? el("span", null, `${r.lastW ? " · " : ""}${pv("beatYou")} ${agoText(r.lastL)}`) : "", r.dw + r.dl ? ` · ${pv("duels")} ${r.dw}–${r.dl}` : "")))));
   }
 
   function pvpMap(list) {
@@ -1299,19 +1329,19 @@ button.member:hover { background: rgba(255,255,255,.6); }
     const count = (arr) => { const m = {}; arr.forEach(x => { if (x) m[x] = (m[x] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1])[0]; };
     const foeBy = n => { for (const e of all) for (const p of e.enemies) if (p.name === n) return p; return { name: n }; };
     const prey = count(all.flatMap(e => (e.kills || []).filter(k => k.by === "me").map(k => k.victim)));
-    const nem = count(all.filter(e => e.died).flatMap(e => e.killed_by ? [e.killed_by] : e.enemies.map(p => p.name)));
+    const killerOf = e => e.killed_by || ([...e.enemies].filter(x => (x.dmg_to_me || 0) > 0).sort((a, b) => b.dmg_to_me - a.dmg_to_me)[0] || (e.enemies.length === 1 ? e.enemies[0] : {})).name;
+    const nem = count(all.filter(e => e.died).map(killerOf));
     const zone = count(all.map(e => e.zone));
-    const worst = [...all].sort((a, b) => (b.enemies.length - (b.allies || []).length) - (a.enemies.length - (a.allies || []).length))[0];
-    const hl = (k, who, d, cls) => el("div", { class: "hl" }, el("span", { class: "label" }, k), el("div", { class: "who", style: cls ? `color:${clsColor(cls)};text-shadow:0 1px 0 #2b1d12` : null }, who), el("div", { class: "d" }, d));
+    const usual = count(all.map(e => `${1 + (e.allies || []).length}v${e.enemies.length}`));
+    const hl = (k, who, d, cls, person) => el("div", { class: "hl" }, el("span", { class: "label" }, k), el("div", { class: "who", style: cls ? `color:${clsColor(cls)};text-shadow:0 1px 0 #2b1d12` : null }, person ? pName(who) : who), el("div", { class: "d" }, d));
     const fp = prey && foeBy(prey[0]), fn = nem && foeBy(nem[0]);
     const hls = el("div", { class: "pvp-hl" },
-      prey ? hl(pv("prey"), prey[0], [fp.level, raceName(fp.race), cap1(fp.class)].filter(Boolean).join(" ") + " · " + pv("killedN")(prey[1]), fp.class) : null,
-      nem ? hl(pv("nemesis"), nem[0], [fn.level, raceName(fn.race), cap1(fn.class)].filter(Boolean).join(" ") + " · " + pv("diedN")(nem[1]), fn.class) : null,
+      prey ? hl(pv("prey"), prey[0], [fp.level, raceName(fp.race), cap1(fp.class)].filter(Boolean).join(" ") + " · " + pv("killedN")(prey[1]), fp.class, true) : null,
+      nem ? hl(pv("nemesis"), nem[0], [fn.level, raceName(fn.race), cap1(fn.class)].filter(Boolean).join(" ") + " · " + pv("diedN")(nem[1]), fn.class, true) : null,
       zone ? hl(pv("ground"), zone[0], pv("fightsN")(zone[1])) : null,
-      worst && worst.enemies.length > 1 + (worst.allies || []).length ? hl(pv("odds"), `${1 + (worst.allies || []).length}v${worst.enemies.length}`, `${nightDate(worst.night)} ${worst.time} · ${PV[lang].res[worst.result]}`) : null);
-    const nightsAll = [...new Set(all.map(e => e.night))].sort().map(n => ({ night: n, k: all.filter(e => e.night === n).reduce((a, e) => a + (e.my_kills || 0), 0), d: all.filter(e => e.night === n && e.died).length }));
+      usual ? hl(pv("odds"), usual[0], pv("oddsU")(usual[1], all.length)) : null);
     // Filter and search
-    const list = el("div");
+    const list = el("div", { class: "scroll-body" });
     const find = el("input", { class: "people-find", type: "search", placeholder: t("find"), "aria-label": t("find"), autocomplete: "off" });
     find.value = pvpQuery;
     const nOf = k => k === "all" ? all.length : all.filter(e => e.result === k).length;
@@ -1339,8 +1369,9 @@ button.member:hover { background: rgba(255,255,255,.6); }
     };
     find.oninput = () => { pvpQuery = find.value; draw(); };
     draw();
-    box.replaceChildren(el("div", { class: "block" }, stats, gsLine, hls, nightChart(nightsAll)), rivalsBlock(rivalsOf(all, duels)) || "", pvpMap(all) || "",
-      el("div", { class: "block" }, el("div", { class: "pvp-tools" }, seg, find), list, el("p", { class: "pvp-note" }, pv("note"))));
+    box.replaceChildren(el("div", { class: "block" }, stats, gsLine, hls),
+      el("div", { class: "block" }, el("div", { class: "pvp-tools" }, seg, find), list, el("p", { class: "pvp-note" }, pv("note"))), pvpMap(all) || "");
+    if (pendingFight) { const id = pendingFight; pendingFight = null; setTimeout(() => { const c = $(id); if (c) { c.scrollIntoView({ behavior: "smooth", block: "center" }); c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 1400); } }, 60); }
   }
 
   function route() {

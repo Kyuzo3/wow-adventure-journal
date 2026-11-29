@@ -102,6 +102,18 @@ def create(a):
             dst = os.path.join(dst_dir, n)
             if not os.path.exists(dst):
                 shutil.copy2(os.path.join(dirpath, n), dst)
+    # The game's region (WTF/Config.wtf: SET portal "EU") gives the Armory links on the page.
+    try:
+        import re
+        txt = open(os.path.join(a.wow, "WTF", "Config.wtf"), encoding="utf-8", errors="replace").read()
+        m = re.search(r'SET portal "(\w+)"', txt)
+        if m:
+            jc = os.path.join(ROOT, "config", "journal.json")
+            d = json.load(open(jc, encoding="utf-8"))
+            d["armory_region"] = m.group(1).lower()
+            json.dump(d, open(jc, "w", encoding="utf-8"), indent=2)
+    except OSError:
+        pass
     with open(os.path.join(ROOT, "config", "local.json"), "w", encoding="utf-8") as f:
         json.dump({"wow_dir": a.wow.replace("\\", "/"), "account": a.account}, f, indent=2)
     if a.name:  # a first, mostly empty character page; Claude fills race, class, level and profile from the game data

@@ -134,7 +134,7 @@ def build():
     pvp_path = os.path.join(ROOT, "data", "worldpvp.json")  # made by scripts/pvplog.py
     pvp = pvp_for_page(rd(pvp_path)) if os.path.exists(pvp_path) else {}
     wr(OUT, {"generated": datetime.datetime.now().isoformat(timespec="minutes"),
-             "title": cfg.get("title", "WoW Journal"), "characters": chars, "companions": comps,
+             "title": cfg.get("title", "Adventure Journal"), "armory_region": cfg.get("armory_region"), "characters": chars, "companions": comps,
              "entries": entries, "zones": zones, "worldpvp": pvp})
     print(json.dumps({"written": os.path.relpath(OUT, KIT), "entries": len(entries),
                       "characters": len(chars), "companions": len(comps), "to_upload": pending}, indent=2, ensure_ascii=False))

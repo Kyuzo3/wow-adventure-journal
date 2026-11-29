@@ -74,12 +74,23 @@ install of it (`py -I scripts/addon.py install`). Never edit the installed copy.
   scene with the user: **C. Warcraft splash art (default)**, A. Hearthstone, B. hand-painted. Prompt rules
   in `docs/ART_STYLE.md`; the journal's own references and lessons in `journal/style/` and
   `journal/notes/art-lessons.md`. Research the place's real monsters and NPCs first.
+- Names come from the add-on log, not from reading screenshots: who was in the group, exact name
+  spelling, class, race, level and guild (`py -I scripts/wowdata.py chronicle` / `whois`). Screenshots
+  only fill what the log lacks.
+- Profiles for everyone: every person the journal knows (companions, party members, every player
+  fought or dueled) has a profile on the page with their official **Armory** link (made from their
+  in-game first + last name and `journal/config/journal.json` → `armory_region`), the adventures and
+  fights you shared, and their RP profile when there is one. The People list finds anyone by name.
 - Everyone looks like themselves: every recognizable person in a picture (party members, known
-  companions, NPCs and bosses) must look exactly as in game. For each, pick the clearest in-game
-  screenshot crop (`journal/companions/refs/<slug>.png`), attach it and say "draw <Name> exactly like
-  attached image N". NPCs: their real in-game look from research (wiki model pictures). Only anonymous
-  crowd fillers may be invented. Before showing a picture, check it for wrong looks and broken bodies
-  (twisted necks, missing body parts, a bearded woman) and redo it.
+  companions, NPCs and bosses) must look exactly as in game. Players: their **Armory** picture is the
+  first reference (clear, whole body, current gear; `docs/ART_STYLE.md`); use a screenshot crop instead
+  when in that adventure they looked different (a toy or costume transformation, a shapeshift, other
+  gear the screenshots show). Attach the reference and say "draw <Name> exactly like attached image N".
+  NPCs: their real in-game look from research (wiki model pictures). Only anonymous crowd fillers may be
+  invented. Before showing a picture, check it for wrong looks and broken bodies (twisted necks, missing
+  body parts, a bearded woman) and redo it.
+- Story people are in the pictures: everyone named in an adventure's story appears in its pictures, the
+  main characters (the ones the story is about) in several of them; dungeon groups always.
 - Faces are not required: pick the camera the scene needs; never force faces toward the viewer.
 - One picture at a time: make one, show it, wait for the OK or correction, then the next.
 - Bosses matter: every dungeon or raid adventure gets at least one picture of its memorable boss fight,

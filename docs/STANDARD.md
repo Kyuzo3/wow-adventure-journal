@@ -140,6 +140,12 @@ notes and anything the user tells about the character.
 Each character tab has a **People met** section listing every companion from that character's
 entries (searchable); clicking one opens their profile and the list of adventures together.
 Companions' TRP3 profiles are shown on the shared page (they are public in game too).
+Everyone else the journal knows (party members without a companion file, every player fought or
+dueled in World PvP) also gets a profile on the page, built from the data: level, race, class, guild,
+faction, the score with the owner, the fights and adventures shared, and an **Armory** link (official
+Blizzard profile, from the in-game first + last name and `journal/config/journal.json` → `armory_region`,
+which setup reads from the game's `WTF/Config.wtf`). Each World PvP fight also keeps the owner's level
+then (`my_level`, from the add-on's login and level-up records).
 So: every other player in an entry who has a TRP3 profile, was in the user's group, or matters to
 the story gets a companion file and a `companion` link in `party`, and their `entries` list stays
 up to date. No TRP3 profile → `"profile": null`; the page then says "no RP profile".

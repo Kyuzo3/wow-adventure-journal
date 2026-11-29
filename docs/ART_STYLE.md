@@ -28,10 +28,19 @@ brush strokes" looked like a glossy render.
 
 Other players will open the journal and look for their own characters, so every recognizable
 person must look exactly as in game; the same goes for NPCs and bosses.
-- **Players:** for each party member or known companion in the scene, find the screenshot where
-  they are clearest, crop them into `journal/companions/refs/<slug>.png` (and set `"ref"` in their
-  companion file), attach the crop and write "draw <Name> exactly like attached image N" plus a
-  precise description (race, sex, hair, beard, armor colors, weapon). Reuse the same crop every time.
+- **Players, Armory first:** for each party member or known companion in the scene, open their
+  official Armory page (`https://worldofwarcraft.blizzard.com/en-gb/forever/<region>/armory/character/<first>-<last>`,
+  region from `journal/config/journal.json` → `armory_region`). The page holds a whole-body picture,
+  `https://render.worldofwarcraft.com/forever-<region>/character/.../<id>-main-raw.png`: save it as
+  `journal/companions/refs/<slug>-armory.png` (set `"ref"` in their companion file), attach it and write
+  "draw <Name> exactly like attached image N" plus a precise description (race, sex, hair, beard, armor
+  colors, weapon). Reuse the same reference every time.
+- **Screenshot instead of Armory** when that adventure's screenshots show them looking different: a toy
+  or costume transformation (furbolg, skeleton...), a druid form, other gear at the time. Then crop the
+  clearest screenshot into `journal/companions/refs/<slug>.png` and use that for this adventure.
+  No Armory page (a deleted or renamed character)? Use the clearest screenshot crop.
+- **Story people in the pictures:** everyone named in the story appears in the adventure's pictures;
+  the main characters of the story in several of them, not just one. Dungeon groups are always drawn.
 - **NPCs and bosses:** look up their real in-game appearance (warcraft.wiki.gg model images) and
   attach/describe it. Never a generic "white-haired priestess".
 - Only anonymous crowd fillers may be invented.

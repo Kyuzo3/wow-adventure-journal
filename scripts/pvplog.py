@@ -143,7 +143,21 @@ def merge_me(a, b):
     return a
 
 
+def level_at(events):
+    """Your level at a moment: the last login or level-up the add-on saw before it (None before the first)."""
+    marks = sorted((e["t"], e["level"]) for e in events if e.get("k") in ("login", "level") and e.get("level") and e.get("t"))
+    def at(t):
+        lv = None
+        for mt, ml in marks:
+            if mt > t:
+                break
+            lv = ml
+        return lv
+    return at
+
+
 def build_char(events):
+    my_level = level_at(events)
     world = [e for e in events if not e.get("inst") and not e.get("it")]
     fights, loose, duels, hk_total, hk_at, shots = [], [], [], None, None, []
     for e in world:
@@ -153,7 +167,7 @@ def build_char(events):
         elif k == "duel":
             duels.append({"id": "duel-%d" % e["t"], "t": e["t"], "night": night(e["t"]), "time": hm(e["t"]),
                           "winner": e.get("winner"), "loser": e.get("loser"), "won": bool(e.get("won")),
-                          "fled": bool(e.get("fled")), "zone": e.get("z"), "subzone": e.get("sz")})
+                          "fled": bool(e.get("fled")), "zone": e.get("z"), "subzone": e.get("sz"), "my_level": my_level(e["t"])})
         elif k == "pvp_fight" and not e.get("duel"):
             enemies = [person(p) for p in e.get("enemies") or []]
             allies = [full(p) for p in e.get("allies") or []]
@@ -224,7 +238,7 @@ def build_char(events):
                "enemies": f["enemies"], "allies": f["allies"] or None, "kills": f["kills"] or None,
                "my_kills": len(mine), "died": f["died"], "killed_by": f.get("killed_by"), "resets": f["resets"] or None,
                "killing_spell": f.get("killing_spell"), "me": f.get("me") or None,
-               "hk": f["hk"] or None, "result": result, "shots": f.get("shots")}
+               "hk": f["hk"] or None, "result": result, "shots": f.get("shots"), "my_level": my_level(f["start"])}
         # damage numbers only when the meter gave every part of the fight; otherwise say they are partial
         if any(p.get("dmg_taken") is not None for p in f["enemies"]):
             enc["damage"] = "complete" if f["parts_read"] >= f["parts"] else "partial"
