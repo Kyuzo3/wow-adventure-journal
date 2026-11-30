@@ -218,6 +218,8 @@ def build_char(events):
                 home["died"] = True
             else:
                 names = [str(x).split("-")[0] for x in e.get("enemies_targeting_you") or []]
+                if not names:
+                    continue  # died with no enemy player near (a mob, a fall): not PvP
                 fights.append({"start": t, "end": t, "enemies": [{"name": n} for n in names], "allies": [],
                                "zone": e.get("z"), "subzone": e.get("sz"), "at": e.get("at"), "hk": 0, "died": True,
                                "kills": [], "resets": 0, "parts": 1, "parts_read": 0, "only_death": True})
@@ -289,8 +291,9 @@ def main():
             return sorted(by.values(), key=lambda x: x["t"])
         # fights the player said not to count (e.g. a duel the guards broke up, read as a death)
         skip = set(cur.get("ignored") or [])
+        # a death with no enemy player (a mob, a fall) is not PvP: older runs kept some as "losses"
         cur["encounters"] = [x for x in merge(cur.get("encounters", []), [x for x in enc if x["id"] not in skip])
-                             if x["id"] not in skip]
+                             if x["id"] not in skip and (x.get("enemies") or x.get("kills"))]
         cur["duels"] = merge(cur.get("duels", []), duels)
         if hk_total is not None:
             cur["hk_total"], cur["hk_total_seen"] = hk_total, hk_at
