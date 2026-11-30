@@ -3,8 +3,10 @@
 ## Current method: ChatGPT Images, three styles to choose from
 
 This replaces everything below it where they conflict. Pictures are made in **ChatGPT Images**
-(chatgpt.com/images, the user's own ChatGPT account in their Chrome, through the Claude in Chrome
-extension). For every scene, Claude proposes a style and the user decides. **Default: C, Warcraft
+(chatgpt.com, the user's own ChatGPT account), in the Claude desktop app's **own browser pane**
+through the picture bridge ("Running it" below), so the user's Chrome stays free. Where there is no
+pane (the terminal, another app) or the user picked it, the older way runs in the user's Chrome
+through the Claude in Chrome extension. For every scene, Claude proposes a style and the user decides. **Default: C, Warcraft
 splash art.**
 
 | Style | Use for | Style sentence (last words of the prompt) | 3rd attached image |
@@ -117,8 +119,33 @@ gives the "I was there and met <boss>" feeling. Research the fight on warcraft.w
 
 ### Running it
 
-- One new ChatGPT chat per picture (open chatgpt.com/images fresh); one picture at a time, shown
+- One new ChatGPT chat per picture (open chatgpt.com fresh); one picture at a time, shown
   to the user before the next.
+
+**In the app's browser pane (main way).** The pane has no file upload tool and its downloads open a
+save window, and its page may not call this computer in the background; but it may navigate here and
+send a form. `scripts/capture/bridge.py` (read its header) does both, with no screenshots, no
+clipboard and no save window. The user signs in to ChatGPT in the pane once, themselves.
+1. Start it: `preview_start` with name `picture-bridge` (it opens a tab on 127.0.0.1:8781: close that
+   tab). `py -I scripts/capture/bridge.py clear`, then `py -I scripts/capture/bridge.py put <refs...>`
+   (big pictures are turned into JPEG; one trip carries about 1.4 MB).
+2. References to ChatGPT, one trip per file or a few small ones: in the ChatGPT tab `navigate` to
+   `http://127.0.0.1:8781/give?n=<name>[,<name>]&back=<the chat's URL or https://chatgpt.com/>`; it
+   comes back on its own. Then keep what came with this page script (run after every trip):
+   `const h=location.hash;if(h.startsWith('#ajrefs=')){sessionStorage.ajrefs=(sessionStorage.ajrefs?sessionStorage.ajrefs+'|':'')+decodeURIComponent(h.slice(8));history.replaceState(null,'',location.pathname+location.search)}`
+   After the last trip, attach them all at once (anything typed before is lost by the trips):
+   `const dt=new DataTransfer(),names=[];for(const p of (sessionStorage.ajrefs||'').split('|').filter(Boolean)){const i=p.indexOf(':'),n=p.slice(0,i),b=atob(p.slice(i+1)),u=new Uint8Array(b.length);for(let k=0;k<b.length;k++)u[k]=b.charCodeAt(k);const e=n.split('.').pop().toLowerCase();dt.items.add(new File([u],n,{type:e==='jpg'?'image/jpeg':'image/'+e}));names.push(n)}const inp=[...document.querySelectorAll('input[type=file]')].find(x=>x.accept==='image/*');inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}));delete sessionStorage.ajrefs;names`
+   Check with `find "Remove"` that each file shows in the message box, in the order you attached.
+3. Type the prompt into the "Ask ChatGPT" box, press Enter, wait (about 1 to 3 minutes); read the
+   page with `javascript_tool` (count of `img` with naturalWidth > 1000), never a screenshot.
+4. Bring the finished picture here, full size, with this page script (`NAME` = the file name without
+   extension); the page goes to the bridge and comes back to the chat:
+   `const ims=[...document.images].filter(i=>i.naturalWidth>1000);const im=ims[ims.length-1];let b;try{b=await (await fetch(im.src)).blob()}catch(e){}if(!b||!b.type.startsWith('image/')){const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);b=await new Promise(r=>c.toBlob(r,'image/png'))}const d=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});const ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}[b.type]||'png';const f=document.createElement('form');f.method='POST';f.action='http://127.0.0.1:8781/in';f.enctype='multipart/form-data';for(const[k,v]of[['name','NAME.'+ext],['back',location.href],['data',d]]){const t=document.createElement('textarea');t.name=k;t.value=v;f.appendChild(t)}document.body.appendChild(f);setTimeout(()=>f.submit(),50);[im.naturalWidth,im.naturalHeight,b.type,b.size]`
+   The file lands in `%TEMP%/AdventureJournal/bridge/in/`; copy it into the entry's `art/` and look
+   at it there (Read the file). This is ChatGPT's own full-size original, no stitching.
+5. Stop the bridge (`preview_stop`) when the pictures are done.
+
+**In the user's Chrome (older way).**
 - Upload with the "Attach photos or videos" file input, paste the prompt, press Enter, wait for the
   img with alt "Generated image" (about 1 to 2 minutes).
 - Capture at **full quality** without a download window (a single viewport-sized capture loses

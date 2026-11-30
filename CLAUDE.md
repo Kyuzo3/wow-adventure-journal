@@ -74,8 +74,9 @@ install of it (`py -I scripts/addon.py install`). Never edit the installed copy.
 
 - Every other player in the group whose name can be read is tracked as a companion. With a TRP3 profile,
   store it; without one, set `"profile": null` and the page says "no RP profile". Never invent a profile.
-- Pictures: wide 16:9, made in **ChatGPT Images** in the user's Chrome (Claude in Chrome extension), only
-  if the user chose pictures in setup; captured without any download window. Three styles, picked per
+- Pictures: wide 16:9, made in **ChatGPT Images** in the app's own browser pane through the picture
+  bridge (`scripts/capture/bridge.py`), or in the user's Chrome (Claude in Chrome extension) where there
+  is no pane, only if the user chose pictures in setup; never a save window or the clipboard. Three styles, picked per
   scene with the user: **C. Warcraft splash art (default)**, A. Hearthstone, B. hand-painted. Prompt rules
   in `docs/ART_STYLE.md`; the journal's own references and lessons in `journal/style/` and
   `journal/notes/art-lessons.md`. Research the place's real monsters and NPCs first.

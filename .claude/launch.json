@@ -43,6 +43,17 @@
         ".preview"
       ],
       "port": 8770
+    },
+    {
+      "name": "picture-bridge",
+      "runtimeExecutable": "py",
+      "runtimeArgs": [
+        "-I",
+        "scripts/capture/bridge.py",
+        "serve",
+        "8781"
+      ],
+      "port": 8781
     }
   ]
 }

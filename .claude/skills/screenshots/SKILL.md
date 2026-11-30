@@ -71,7 +71,7 @@ For each confirmed moment, follow `docs/WORKFLOW.md` A from step 3 onward:
   is the first screenshot's time (a screenshot after midnight from the same session belongs to the
   evening before; ask if unsure).
 - Several pictures in one moment → `scenes` (docs/STANDARD.md), each with its own `sources`.
-- Images: ChatGPT Images in the user's Chrome, one at a time (docs/ART_STYLE.md); stop at the daily
+- Images: ChatGPT Images in the app's browser pane (picture bridge; Chrome where there is no pane), one at a time (docs/ART_STYLE.md); stop at the daily
   limit and continue the rest another day (mark `scenes[].redo` or leave the moment without a picture).
 - Show text + images, get approval, publish (docs/PUBLISHING.md), commit.
 

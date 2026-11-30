@@ -21,8 +21,8 @@ This is the reference for what setting up the kit involves. Windows only.
 - **World of Warcraft: Forever**: its folder is `_forever_` under the WoW install
   (`<WoW install>/_forever_`).
 - Optional: **Total RP 3** in game (RP profiles of the user and everyone met).
-- Optional, for pictures: the **Claude in Chrome** extension and a **ChatGPT** account signed in in
-  Chrome (see `docs/ART_STYLE.md`). Without them, adventures use the first screenshot as the picture.
+- Optional, for pictures: a **ChatGPT** account, signed in once in the Claude app's own browser pane
+  (or, outside the desktop app, the **Claude in Chrome** extension with ChatGPT signed in in Chrome; see `docs/ART_STYLE.md`). Without them, adventures use the first screenshot as the picture.
 
 ## Local git (checkpoints)
 
@@ -84,12 +84,12 @@ Other add-ons the scripts can read: Total RP 3 (RP profiles), GnomeLevelUp (leve
 
 ## Image provider
 
-Illustrations are made in ChatGPT Images in the user's Chrome (see `docs/ART_STYLE.md`).
+Illustrations are made in ChatGPT Images in the app's browser pane (or the user's Chrome; see `docs/ART_STYLE.md`).
 `scripts/gen_image.py` is an API route, unused while no API is free.
 
 **Cost rule:** nothing that costs money without the user's yes in chat.
 
-- **Main: ChatGPT Images in the user's Chrome.** The account's daily image allowance applies.
+- **Main: ChatGPT Images in the app's browser pane** (picture bridge), or in the user's Chrome. The account's daily image allowance applies.
 - **Alternative: Gemini web app in the user's Chrome** (older method, see `docs/ART_STYLE.md`).
 - **Gemini API** (`GEMINI_API_KEY`): the free tier gives **0** images; only with billing (about
   $0.04 per image). `gen_image.py` refuses paid models without `--allow-paid`, which needs the user's yes.
