@@ -48,6 +48,8 @@ The user sends one or more screenshots and a few lines of context, for example:
 
 6. **Write `entry.json`** following `docs/STANDARD.md`: facts (situation), the story in the character's
    voice, flavor quote, lore, party with moods, rarity, English plus the user's language.
+   Captions of every picture: the words said in that moment when the story or chat records hold them,
+   else what the moment means; never what the picture already shows (`docs/STANDARD.md` → Captions).
 
 7. **Illustration(s).** One moment can need several scenes (different places or phases); ask the
    user which screenshots belong to which scene when it isn't obvious. The entry's `place` (its one

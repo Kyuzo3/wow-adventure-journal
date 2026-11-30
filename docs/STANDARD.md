@@ -121,6 +121,17 @@ The user can override. Don't inflate: most entries are common or rare.
 - **situation**: 1 to 3 plain sentences, out of character: what actually happened.
 - **flavor**: one short line, like flavor text under the picture. Witty or poignant, under 90 characters.
 - **title**: 2 to 5 words, like a chapter title.
+- **Captions** (every scene and screenshot, `caption.en` / `caption.tr`) say what the picture cannot
+  show: the words, the meaning, the why. Never describe what the eye already sees (who stands where,
+  who points, who keeps their head down, the moonwell in the back).
+  1. If someone said something in that moment, the caption is their words, word for word:
+     `Kyuzo: "The friend of my enemy is my enemy."` Words come only from the user's own telling (the
+     story) or the add-on's chat records (`wowdata.py chat`); never invented, never reworded into a
+     quote. `caption.tr` uses the same words as the Turkish story gives them (the story's own
+     translation of that line); a line found only in the chat records is translated faithfully.
+  2. With no words on record, say what the moment means: `Kyuzo speaks against the pact: the Horde
+     cannot be trusted.`, not `Kyuzo stands in the middle, pointing at the Horde druids.`
+  3. One short line, about the people and what is at stake; no "in this picture", no camera talk.
 - Other players appear by their RP name when their TRP3 profile has one, else their character name.
 
 ## Character file: `journal/characters/<slug>/character.json`
