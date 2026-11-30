@@ -131,7 +131,9 @@ The user can override. Don't inflate: most entries are common or rare.
      translation of that line); a line found only in the chat records is translated faithfully.
   2. With no words on record, say what the moment means: `Kyuzo speaks against the pact: the Horde
      cannot be trusted.`, not `Kyuzo stands in the middle, pointing at the Horde druids.`
-  3. One short line, about the people and what is at stake; no "in this picture", no camera talk.
+  3. Last resort, only when the records give neither words nor meaning: a plain line of what is going
+     on (`Kyuzo and Thaelin prepare for war.`), still not the poses.
+  4. One short line, about the people and what is at stake; no "in this picture", no camera talk.
 - Other players appear by their RP name when their TRP3 profile has one, else their character name.
 
 ## Character file: `journal/characters/<slug>/character.json`
