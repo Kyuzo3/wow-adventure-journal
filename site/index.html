@@ -350,6 +350,9 @@ button.member:hover { background: rgba(255,255,255,.6); }
 @media (max-width: 700px) { .chron.v4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .chron.v2 { grid-template-columns: 1fr; } }
 .encs.v2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* two cards side by side are too narrow for pictures beside the text: pictures go under it, full width */
+.encs.v2 .enc:has(.enc-pics) { grid-template-columns: 6px minmax(0, 1fr); }
+.encs.v2 .enc-pics { grid-column: 2; max-width: none; padding: 0 12px 12px; }
 @media (max-width: 760px) { .encs.v2 { grid-template-columns: 1fr; } }
 .panel-title .seg { align-self: center; }
 .pname { border: 0; background: none; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; text-align: left;
@@ -408,8 +411,9 @@ button.member:hover { background: rgba(255,255,255,.6); }
 .enc { display: grid; grid-template-columns: 6px minmax(0, 1fr); border-radius: 10px; overflow: hidden; color: var(--ink);
   background: linear-gradient(180deg, var(--parchment), var(--parchment-2)); border: 1px solid #8d7650; scroll-margin-top: 20px; }
 .enc.flash { box-shadow: 0 0 0 3px var(--gold-hi); }
-.enc .rs { background: var(--res); }
-.enc .bd { padding: 10px 14px; display: grid; gap: 8px; min-width: 0; }
+.enc .rs { background: var(--res); grid-row: span 2; }
+.enc .bd { padding: 10px 14px; display: grid; gap: 8px; min-width: 0; align-content: start; }
+.enc .bd > * { min-width: 0; } .enc-adv { justify-self: start; max-width: 100%; }
 .enc .top { display: grid; grid-template-columns: 8.2rem 3.4rem 3.2rem minmax(0, 1fr); gap: 0 10px; align-items: baseline; }
 .enc .top > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .enc .odds { justify-self: start; }
