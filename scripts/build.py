@@ -136,7 +136,12 @@ def build():
     def night_time(t):  # a play night runs past midnight: 02:07 on the 27th comes after 22:00 on the 27th
         return ("%02d" % (int(t[:2]) + 24) + t[2:]) if t and t[:2].isdigit() and int(t[:2]) < 6 else (t or "")
     entries.sort(key=lambda e: (e.get("date", ""), night_time(e.get("time", ""))))
-    zones = rd(os.path.join(KIT, "data", "zones.json"))
+    # A companion lists only adventures that are on the page: never a draft's or hidden entry's id.
+    built = {e.get("id") for e in entries}
+    for c in comps.values():
+        if isinstance(c.get("entries"), list):
+            c["entries"] = [x for x in c["entries"] if x in built]
+    zones =rd(os.path.join(KIT, "data", "zones.json"))
     cfg = rd(os.path.join(ROOT, "config", "journal.json"))
     pvp_path = os.path.join(ROOT, "data", "worldpvp.json")  # made by scripts/pvplog.py
     pvp = pvp_for_page(rd(pvp_path)) if os.path.exists(pvp_path) else {}
