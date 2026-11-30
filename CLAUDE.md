@@ -93,9 +93,11 @@ install of it (`py -I scripts/addon.py install`). Never edit the installed copy.
   first reference (clear, whole body, current gear; `docs/ART_STYLE.md`); use a screenshot crop instead
   when in that adventure they looked different (a toy or costume transformation, a shapeshift, other
   gear the screenshots show). Attach the reference and say "draw <Name> exactly like attached image N".
-  NPCs: their real in-game look from research (wiki model pictures). Only anonymous crowd fillers may be
-  invented. Before showing a picture, check it for wrong looks and broken bodies (twisted necks, missing
-  body parts, a bearded woman) and redo it.
+  NPCs: their real in-game look from research (wiki model pictures). No invented people: the crowd is
+  everyone the add-on log puts in that moment, from numbered Armory sheets (`docs/ART_STYLE.md`).
+  Hammers are T-shaped: the handle enters the middle of the head at a right angle (never "barrel-headed").
+  Before showing a picture, check it for wrong looks and broken bodies (twisted necks, missing body parts,
+  extra arms, a bearded woman) and weapons, and redo it.
 - Enemies matter too: the rivals we keep meeting and the ones who stood out in a battle are drawn as
   themselves (Armory look), not as generic Horde. `py -I scripts/combatlog.py` keeps every enemy
   player's damage, healing, damage taken, killing blows and deaths in `journal/data/foes.json`; for a

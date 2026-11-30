@@ -55,9 +55,19 @@ person must look exactly as in game; the same goes for NPCs and bosses.
   recurring face just because they fit. Healers are drawn healing.
 - **Anatomy fixes name the side:** "the dwarf has two left arms and one right arm: remove the extra LEFT
   arm and keep his right arm". Without the side, ChatGPT may remove the wrong one.
+- **Hammers are T-shaped:** the head lies crosswise and the handle goes into the middle of the head at
+  a right angle (90 degrees), like a real sledgehammer. Never a head in line with the handle (a cap on
+  a stick) and never a barrel or mallet. Never write "barrel-headed" or "barrel-shaped head": ChatGPT
+  draws a barrel. Write "a war hammer: a long straight handle entering the middle of a compact block
+  head at a right angle, T-shaped" in every prompt with a hammer (also one hanging at a belt), and
+  check the joint before showing the picture.
 - **NPCs and bosses:** look up their real in-game appearance (warcraft.wiki.gg model images) and
   attach/describe it. Never a generic "white-haired priestess".
-- Only anonymous crowd fillers may be invented.
+- **No invented people:** everyone drawn is someone the add-on log puts in that moment (the group and
+  `nearby` on the screenshot closest in time), drawn from their Armory picture. Attach numbered sheets
+  of the Armory pictures ("N Name" under each) and say "every person is one of the numbered people,
+  each exactly once, no others". Only when the records give fewer people than the scene needs may
+  the user allow anonymous fillers.
 - **Check every result before showing it:** each person matches their reference, bodies are whole
   and natural (no twisted necks, missing torsos, extra limbs), sexes and beards right. If not, fix
   it in the same chat or redo it.
