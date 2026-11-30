@@ -15,7 +15,7 @@ Change anything here by telling Claude ("from now on ...").
 - Delete a screenshot from the WoW Screenshots folder once the journal holds an identical copy
   (`py -I scripts/shots.py tidy`): no
 - Read the game's combat log files and delete the finished ones (`py -I scripts/combatlog.py`): no
-- Pictures with ChatGPT Images in my Chrome (Claude in Chrome extension): no
+- Pictures with ChatGPT Images, made in the Claude app's browser pane (Chrome only if the pane can't be used): no
 - The add-on keeps the chat I see for my stories (on by default; `/ac chat off` in game turns it off; never whispers): yes
 
 ## My rules

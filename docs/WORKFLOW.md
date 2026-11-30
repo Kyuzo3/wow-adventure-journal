@@ -54,8 +54,8 @@ The user sends one or more screenshots and a few lines of context, for example:
    map pin) is where the moment mainly happened. For each scene, follow `docs/ART_STYLE.md`: propose a
    style (default C, Warcraft splash art; A Hearthstone; B hand-painted) and let the user pick,
    research the place's real monsters and NPCs, write `art/prompt-<n>.txt`, generate a 16:9 scene in
-   ChatGPT Images in the user's Chrome with the character's in-game picture, the party screenshot and
-   the style image, and capture it to `art/chatgpt-<n>-<style>.png` (no download window). If ChatGPT
+   ChatGPT Images in the app's browser pane (picture bridge; the user's Chrome where there is no pane) with the character's in-game picture, the party screenshot and
+   the style image, and bring it here to `art/chatgpt-<n>-<style>.png` (docs/ART_STYLE.md "Running it"; never a save window). If ChatGPT
    can't be used (not signed in, daily limit), publish without the picture (`scenes[].redo`) and tell the user.
 
 8. **Show for approval.** Send the user the image (SendUserFile) and the text summary (title, flavor,

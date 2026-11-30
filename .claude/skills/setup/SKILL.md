@@ -1,6 +1,6 @@
 ---
 name: setup
-description: First-time setup of the Adventure Journal for a new player - checks Python and git, finds the WoW Forever folder, makes the player's empty journal, installs the Adventure Journal Chronicle add-on, asks their choices, optionally connects pictures (ChatGPT + Claude in Chrome), and publishes their empty journal page. Use automatically when journal/JOURNAL.md does not exist, or when the user says "kur", "setup", "install", "set up my journal", "başlat".
+description: First-time setup of the Adventure Journal for a new player - checks Python and git, finds the WoW Forever folder, makes the player's empty journal, installs the Adventure Journal Chronicle add-on, asks their choices, optionally connects pictures (ChatGPT, signed in in the app's browser pane), and publishes their empty journal page. Use automatically when journal/JOURNAL.md does not exist, or when the user says "kur", "setup", "install", "set up my journal", "başlat".
 ---
 
 # Setting up a new journal
@@ -74,7 +74,7 @@ Ask these three, one message, yes/no each, explain each in one line, and write t
 2. "May I read the game's combat log files for fight details and delete the finished ones?" (they grow
    very large; in-game the add-on turns combat logging on)
 3. "Do you want paintings for your adventures?" Needs a **ChatGPT account** (free or paid; paid plans make
-   more pictures per day) and the **Claude in Chrome** extension in Google Chrome. Without it every
+   more pictures per day), signed in once in the Claude app's browser pane. Without it every
    adventure still gets a page; its cover is the first screenshot, and pictures can be added later.
 
 In the same message, tell them (not a question): the add-on also keeps the chat they see (say, yell,
@@ -82,11 +82,13 @@ emotes, party, raid, guild; never whispers or public channels) so stories can sa
 on their computer and in their private journal; nobody else sees it, not on the shared page and not on a
 website; only lines quoted in a story they approve appear there. `/ac chat off` in game turns it off.
 
-If 3 is yes: first read the official Claude in Chrome guide (support.claude.com, "Claude in Chrome").
-Walk them through: install the extension in Chrome, sign in with the same Claude account, then check you
-can reach their Chrome (the `mcp__claude-in-chrome__*` tools: `tabs_context_mcp`). Ask them to open
-chatgpt.com in that Chrome and sign in themselves; never type their password. If the connection does not
-work now, write "pictures: yes, Chrome not connected yet" and move on.
+If 3 is yes: open chatgpt.com in the app's browser pane (`preview_start` with that `url`), show the
+pane, and ask them to sign in there themselves; never type their password. Check it by reading the page
+(not a screenshot). Pictures then go through the picture bridge (docs/ART_STYLE.md, "Running it"), so
+nothing else is installed. Only where there is no browser pane (Claude Code in a terminal): read the
+official Claude in Chrome guide (support.claude.com, "Claude in Chrome"), walk them through installing
+the extension, check `tabs_context_mcp`, and have them sign in to chatgpt.com in that Chrome. If it does
+not work now, write "pictures: yes, ChatGPT not signed in yet" and move on.
 
 ## 7. Their journal page
 
@@ -103,6 +105,6 @@ Make their empty journal page (a private claude.ai Artifact in their own account
 
 Say, short: "Ready. Play, take screenshots (the add-on also takes some by itself), then come back and say
 'I played, look at my screenshots' — we'll turn them into adventures together." If a step was skipped
-(git, pictures, Chrome), name it in one line and that they can say "finish setup" later.
+(git, pictures, ChatGPT sign-in), name it in one line and that they can say "finish setup" later.
 Add one line on extras they can ask for any time: a public website with a plain link ("make it a
 website"), backups ("back up my journal"), and changing the kit themselves ("I want to change the kit").

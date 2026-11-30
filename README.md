@@ -19,7 +19,7 @@ there is no app to learn, you just talk to it.
    moments, so the journal knows who was there and what happened.
 2. **Claude writes the journal.** It reads the add-on's records and your screenshots, researches the
    place and the bosses, writes the story only from what you said and what the screenshots show, and
-   (optional) paints the scene in ChatGPT Images through your Chrome, with everyone looking like
+   (optional) paints the scene in ChatGPT Images inside the Claude app, with everyone looking like
    themselves.
 3. **You get a journal page.** A private claude.ai page with a map of Azeroth, every adventure, everyone
    you met (with their Armory and RP profiles) and a World PvP log. Share it when you like.
@@ -39,7 +39,7 @@ Then play, take screenshots, come back and say *"I played, look at my screenshot
 ## What you need
 
 - Windows, World of Warcraft: Forever, and a Claude plan that includes Claude Code (desktop app).
-- Optional, for paintings: a ChatGPT account and the Claude in Chrome extension. Without them every
+- Optional, for paintings: a ChatGPT account (you sign in once in the Claude app's browser pane). Without it every
   adventure still gets a page with your screenshots.
 - Optional: the Total RP 3 add-on, so the journal shows RP profiles.
 
