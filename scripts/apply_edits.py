@@ -5,7 +5,7 @@ The page saves edits in the artifact's database, collection "edits", one documen
   {"order": ["scene-1.png", "sources/03.jpg", "asset:<id>", ...],
    "captions": {"sources/03.jpg": {"en": "...", "tr": "..."}},
    "removed": ["sources/05.webp", ...],          # pictures the owner took out
-   "cover": ["scene-1.png", "scene-2.png", ...],  # 2 to 4 pictures for a split cover ([] = first picture)
+   "cover": ["scene-1.png", "scene-2.png", ...],  # 1 picture = the cover, 2 to 4 = a split cover ([] = first picture)
    "added": [{"id": "<32 hex>"}, ...],            # pictures the owner uploaded on the page
    "text": {"title": {"en","tr"}, "flavor": {...}, "situation": {...}, "story": {...},
             "date": "YYYY-MM-DD", "time": "HH:MM", "level": 32|null, "rarity": "...", "activity": "...",
@@ -94,8 +94,10 @@ def main(path, asset_dir=None):
             if f in allp and isinstance(cap, dict):
                 c = allp[f].setdefault("caption", {})
                 for lang in ("en", "tr"):
-                    if isinstance(cap.get(lang), str) and cap[lang] != c.get(lang):
+                    if isinstance(cap.get(lang), str) and cap[lang] != c.get(lang, ""):
                         c[lang] = cap[lang]; n += 1
+                if not any(c.values()):
+                    allp[f].pop("caption", None)   # no caption: leave the picture without one
         changes = apply_text(d, ed.get("text"))
         with open(p, "w", encoding="utf-8") as fh:
             json.dump(d, fh, ensure_ascii=False, indent=2)
