@@ -374,6 +374,8 @@ button.member:hover { background: rgba(255,255,255,.6); }
 
 /* World PvP */
 :root { --win: #5fbf5a; --loss: #d9534a; --trade: #d9a441; --none: #8d7f6a; }
+.pvp-fairbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 14px; }
+.pvp-fairbar .label { font-size: .85em; opacity: .8; }
 .pvp-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
 .stat { padding: 14px 16px; border-radius: 12px; background: linear-gradient(180deg, #3a271b, #24170f); border: 1px solid var(--wood-line);
   box-shadow: inset 0 1px 0 rgba(246,213,126,.08); }
@@ -1255,12 +1257,13 @@ button.member:hover { background: rgba(255,255,255,.6); }
   // ---------- World PvP: every open-world fight the Adventure Journal Chronicle add-on recorded ----------
   const PV = {
     en: { adv: "Adventures", pvp: "World PvP", since: d => "killing blows on players since " + d, kills: "Kills", deaths: "Deaths", kd: "K/D", fights: "Fights", duels: "Duels",
-      hks: "Honorable kills", hksS: "the game's lifetime counter", wins: "won", losses: "lost",
+      hks: "Honorable kills", hksS: "the game's lifetime counter", wins: "won", losses: "lost", nobodyFell: "called off",
       prey: "Favourite prey", nemesis: "Nemesis", ground: "Hunting ground", odds: "Usual odds", oddsU: (n, m) => `${n} of ${m} fights`, you: "You",
       killedN: n => n === 1 ? "killed once" : `killed ${n} times`, diedN: n => n === 1 ? "killed you once" : `killed you ${n} times`,
       fightsN: n => n === 1 ? "1 fight" : n + " fights", oddsD: (a, b) => `${a} against ${b}`,
-      perNight: "Kills and deaths per night", all: "All", winF: "Victories", tradeF: "Trades", lossF: "Defeats", trades: "traded",
-      res: { win: "Victory", loss: "Defeat", trade: "Trade", none: "No one fell" },
+      allFights: "All fights", fairFights: "Fair fights", fairHint: "Fair: same number on each side (1v1, 2v2...), every enemy within 2 levels of you",
+      perNight: "Kills and deaths per night", all: "All", winF: "Victories", tradeF: "Trades", lossF: "Defeats", noneF: "Called off", trades: "traded",
+      res: { win: "Victory", loss: "Defeat", trade: "Trade", none: "Called off" },
       killedYou: "killed you", resets: n => n === 1 ? "1 reset" : n + " resets", dealt: "Damage dealt", took: "Damage taken", partial: "(part of the fight)",
       with: "with", by: "by", nightSum: (k, d) => `${k} ${k === 1 ? "kill" : "kills"} · ${d} ${d === 1 ? "death" : "deaths"}`,
       emptyH: "No world PvP recorded yet", emptyP: "Fights in the open world appear here by themselves, from the Adventure Journal Chronicle add-on.",
@@ -1273,12 +1276,13 @@ button.member:hover { background: rgba(255,255,255,.6); }
       meterNote: "From the game's own damage meter, read after the fight (this fight has no combat log file).",
       logNote: "Combat log: from the game's own combat log file, every hit added up per ability. Per-player totals: the game's damage meter." },
     tr: { adv: "Maceralar", pvp: "Açık Dünya PvP", since: d => d + " tarihinden beri oyunculara son vuruş", kills: "Öldürme", deaths: "Ölüm", kd: "Ö/Ö", fights: "Dövüş", duels: "Düello",
-      hks: "Onurlu öldürme", hksS: "oyunun toplam sayacı", wins: "kazanılan", losses: "kaybedilen",
+      hks: "Onurlu öldürme", hksS: "oyunun toplam sayacı", wins: "kazanılan", losses: "kaybedilen", nobodyFell: "iptal",
       prey: "Gözde av", nemesis: "Baş düşman", ground: "Av sahası", odds: "Genelde kaça kaç", oddsU: (n, m) => `${m} dövüşün ${n} tanesi`, you: "Sen",
       killedN: n => `${n} kez öldürüldü`, diedN: n => `seni ${n} kez öldürdü`,
       fightsN: n => n + " dövüş", oddsD: (a, b) => `${a}'e karşı ${b}`,
-      perNight: "Gece gece öldürme ve ölümler", all: "Hepsi", winF: "Zaferler", tradeF: "Karşılıklı", lossF: "Yenilgiler", trades: "karşılıklı",
-      res: { win: "Zafer", loss: "Yenilgi", trade: "Karşılıklı", none: "Kimse düşmedi" },
+      allFights: "Tüm dövüşler", fairFights: "Adil dövüşler", fairHint: "Adil: iki tarafta eşit sayı (1'e 1, 2'ye 2...), her düşman seninle en fazla 2 seviye farklı",
+      perNight: "Gece gece öldürme ve ölümler", all: "Hepsi", winF: "Zaferler", tradeF: "Karşılıklı", lossF: "Yenilgiler", noneF: "İptal", trades: "karşılıklı",
+      res: { win: "Zafer", loss: "Yenilgi", trade: "Karşılıklı", none: "İptal" },
       killedYou: "seni öldürdü", resets: n => n + " reset", dealt: "Verilen hasar", took: "Alınan hasar", partial: "(dövüşün bir kısmı)",
       with: "yanında", by: "öldüren", nightSum: (k, d) => `${k} öldürme · ${d} ölüm`,
       emptyH: "Henüz açık dünya PvP kaydı yok", emptyP: "Açık dünyadaki dövüşler Adventure Journal Chronicle eklentisinden kendiliğinden buraya gelir.",
@@ -1297,6 +1301,10 @@ button.member:hover { background: rgba(255,255,255,.6); }
   const RES = { win: "var(--win)", loss: "var(--loss)", trade: "var(--trade)", none: "var(--none)" };
   let view = "adv", pvpFilter = "all", pvpQuery = "", pendingFight = null;
   const pvpOf = slug => (data.worldpvp && data.worldpvp[slug]) || { encounters: [], duels: [] };
+  const FAIR_LEVELS = 2;
+  let pvpFair = false; try { pvpFair = localStorage.getItem("wowj-pvpfair") === "1"; } catch (e) {}
+  const isFair = e => !!e.my_level && e.enemies.length === 1 + (e.allies || []).length
+    && e.enemies.every(p => Number.isInteger(p.level) && p.level > 0 && Math.abs(p.level - e.my_level) <= FAIR_LEVELS);
   const nightDate = d => { try { return new Date(d + "T12:00:00").toLocaleDateString(lang === "tr" ? "tr-TR" : "en-GB", { weekday: "long", day: "numeric", month: "long" }); } catch (e) { return d; } };
 
   function renderViews(ch) {
@@ -1456,15 +1464,24 @@ button.member:hover { background: rgba(255,255,255,.6); }
   }
 
   function renderPvp(ch) {
-    const P = pvpOf(ch.slug), all = P.encounters || [], duels = P.duels || [], box = $("pvp");
-    if (!all.length && !duels.length) { box.replaceChildren(el("div", { class: "block" }, el("div", { class: "empty" }, el("h4", null, pv("emptyH")), el("p", null, pv("emptyP"))))); return; }
+    const P = pvpOf(ch.slug), every = P.encounters || [], duels = P.duels || [], box = $("pvp");
+    // "Fair fights": as many on your side as on theirs (1v1, 2v2...), and every enemy at most FAIR_LEVELS
+    // levels from you (one talent point is two levels). The whole tab (numbers, highlights, list, map)
+    // follows the choice; duels are their own tile and stay.
+    const fair = every.filter(isFair), all = pvpFair ? fair : every;
+    const fseg = el("div", { class: "seg pvp-fair", role: "group", title: pv("fairHint") },
+      [[false, pv("allFights"), every.length], [true, pv("fairFights"), fair.length]].map(([v, l, n]) =>
+        el("button", { type: "button", "aria-pressed": pvpFair === v, onclick: () => { pvpFair = v; try { localStorage.setItem("wowj-pvpfair", v ? "1" : "0"); } catch (e) {} renderPvp(ch); } }, l, el("span", { class: "seg-n" }, n))));
+    const fairBar = el("div", { class: "pvp-fairbar" }, fseg, el("span", { class: "label" }, pv("fairHint")));
+    if (!every.length && !duels.length) { box.replaceChildren(el("div", { class: "block" }, el("div", { class: "empty" }, el("h4", null, pv("emptyH")), el("p", null, pv("emptyP"))))); return; }
+    if (!all.length) { box.replaceChildren(el("div", { class: "block" }, fairBar, el("p", { class: "label", style: "margin-top:12px" }, pv("none")))); return; }
     const kills = all.reduce((a, e) => a + (e.my_kills || 0), 0), deaths = all.filter(e => e.died).length;
     const dw = duels.filter(d => d.won).length;
     const tile = (v, k, sub, cls) => el("div", { class: "stat" }, el("div", { class: "v" + (cls ? " " + cls : "") }, v), el("div", { class: "label k" }, k), sub ? el("div", { class: "s" }, sub) : null);
     const stats = el("div", { class: "pvp-stats" },
       tile(kills, pv("kills"), PV[lang].since(nightDate(all[0].night)), "win"), tile(deaths, pv("deaths"), null, "loss"),
       tile(deaths ? (kills / deaths).toFixed(1) : kills ? "∞" : "0", pv("kd")),
-      tile(all.length, pv("fights"), [["win", "wins"], ["trade", "trades"], ["loss", "losses"]].map(([r, w]) => [all.filter(e => e.result === r).length, pv(w)]).filter(x => x[0]).map(x => x.join(" ")).join(" · ")),
+      tile(all.length, pv("fights"), [["win", "wins"], ["trade", "trades"], ["loss", "losses"], ["none", "nobodyFell"]].map(([r, w]) => [all.filter(e => e.result === r).length, pv(w)]).filter(x => x[0]).map(x => x.join(" ")).join(" · ")),
       duels.length ? tile(`${dw}–${duels.length - dw}`, pv("duels")) : null,
       P.hk_total != null ? tile(Number(P.hk_total).toLocaleString(), pv("hks"), pv("hksS")) : null,
       // The game's own lifetime killing blows (its Statistics tab), when this client keeps them.
@@ -1495,7 +1512,7 @@ button.member:hover { background: rgba(255,255,255,.6); }
     const find = el("input", { class: "people-find", type: "search", placeholder: t("find"), "aria-label": t("find"), autocomplete: "off" });
     find.value = pvpQuery;
     const nOf = k => k === "all" ? all.length : all.filter(e => e.result === k).length;
-    const seg = el("div", { class: "seg", role: "group" }, [["all", pv("all")], ["win", pv("winF")], ["trade", pv("tradeF")], ["loss", pv("lossF")]].filter(([k]) => k === "all" || nOf(k)).map(([k, l]) =>
+    const seg = el("div", { class: "seg", role: "group" }, [["all", pv("all")], ["win", pv("winF")], ["trade", pv("tradeF")], ["loss", pv("lossF")], ["none", pv("noneF")]].filter(([k]) => k === "all" || nOf(k)).map(([k, l]) =>
       el("button", { type: "button", "aria-pressed": pvpFilter === k, onclick: ev => { pvpFilter = k; seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === ev.currentTarget)); draw(); } }, l, el("span", { class: "seg-n" }, nOf(k)))));
     const draw = () => {
       const q = pvpQuery.trim().toLowerCase();
@@ -1519,7 +1536,7 @@ button.member:hover { background: rgba(255,255,255,.6); }
     };
     find.oninput = () => { pvpQuery = find.value; draw(); };
     draw();
-    box.replaceChildren(el("div", { class: "block" }, stats, gsLine, hls),
+    box.replaceChildren(el("div", { class: "block" }, fairBar, stats, gsLine, hls),
       el("div", { class: "block" }, el("div", { class: "pvp-tools" }, seg, vseg, find), list, el("p", { class: "pvp-note" }, pv("note"))), pvpMap(all) || "");
     if (pendingFight) { const id = pendingFight; pendingFight = null; setTimeout(() => { const c = $(id); if (c) { c.scrollIntoView({ behavior: "smooth", block: "center" }); c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 1400); } }, 60); }
   }
