@@ -15,7 +15,7 @@ again are replaced by the fresh copy. build.py puts this file into site/data/jou
 
 What goes in (per character, by the journal slug):
   encounters  one per fight in the open world (no dungeon, raid or battleground). Parts of one fight
-              split by a reset (same enemy again within 5 minutes) are joined. Kill and death records
+              split by a reset (same enemy again within 5 minutes) are joined, unless you died: a death ends a fight. Kill and death records
               that fall inside a fight are attached to it; ones outside any fight become their own
               encounter. result: win (you or your group killed an enemy, you lived), loss (you died,
               no kill), trade (both), none (nobody died).
@@ -123,7 +123,7 @@ def saved_name(sh, enc):
     t = datetime.datetime.fromtimestamp(sh["t"]).strftime("%Y-%m-%d_%H%M%S")
     who = sh.get("target")
     if not who and sh.get("reason") == "killing_blow" and enc.get("kills"):
-        who = enc["kills"][-1]["victim"]
+        who = min(enc["kills"], key=lambda k: abs(k.get("t", 0) - sh["t"]) if k.get("t") else 0)["victim"]
     if not who and sh.get("reason") == "pvp_death":
         who = enc.get("killed_by")
     slug = "".join(ch if ch.isalnum() else "-" for ch in (who or "")).strip("-")
@@ -158,6 +158,46 @@ def level_at(events):
     return at
 
 
+def split_at_deaths(f):
+    """A death ends a fight. The add-on joins a fight's resets (and may keep a fight going after you died
+    and came back), so a fight with a death before its end is cut there: one part per death, plus the
+    rest if a kill happened after the last death. A part's enemies are the ones targeting you when you
+    died and the ones killed in it. Damage numbers cover the whole fight, so the parts don't carry them."""
+    deaths = sorted((d for d in f.get("deaths") or [] if d["t"] < f["end"] - ATTACH_SLACK), key=lambda d: d["t"])
+    if not deaths:
+        return [f]
+    by_name = {p["name"]: p for p in f["enemies"]}
+    def bare(n):
+        p = by_name.get(n) or next((q for q in f["enemies"] if q["name"].split(" ")[0] == n.split(" ")[0]), {"name": n})
+        return {k: v for k, v in p.items() if not k.startswith("dmg_") and not k.startswith("spells_")}
+    died_at_end = any(d["t"] >= f["end"] - ATTACH_SLACK for d in f.get("deaths") or [])
+    bounds = [d["t"] for d in deaths] + [f["end"]]
+    parts, lo = [], f["start"]
+    for i, hi in enumerate(bounds):
+        kills = [k for k in f["kills"] if lo - (ATTACH_SLACK if i == 0 else 0) <= k["t"] <= hi + (ATTACH_SLACK if hi == f["end"] else 0)]
+        last = i == len(deaths)
+        if last and not kills and not died_at_end:
+            break  # nothing happened after the last death
+        names = [] if last else list(deaths[i]["by"])
+        for k in kills:
+            if k["victim"] not in names:
+                names.append(k["victim"])
+        if last and not names:
+            names = [p["name"] for p in f["enemies"]]
+        people = []
+        for n in names or [p["name"] for p in f["enemies"]]:
+            q = bare(n)
+            if q["name"] not in [x["name"] for x in people]:
+                people.append(q)
+        shots = [x for x in f.get("shots") or [] if lo - (ATTACH_SLACK if i == 0 else 0) <= x["t"] <= hi + (ATTACH_SLACK if hi == f["end"] else 2)]
+        parts.append({**f, "start": lo, "end": hi, "kills": kills, "died": (not last) or died_at_end,
+                      "enemies": people, "shots": shots or None,
+                      "me": None, "parts": 1, "parts_read": 0, "resets": 0, "hk": 0 if not last else f["hk"],
+                      "killed_by": None, "killing_spell": None})  # the add-on's killer is for one of the deaths, unknown which
+        lo = hi + 3  # the death screenshot comes a second after the death: it stays with the death
+    return parts
+
+
 def build_char(events):
     my_level = level_at(events)
     world = [e for e in events if not e.get("inst") and not e.get("it")]
@@ -175,7 +215,8 @@ def build_char(events):
             allies = [full(p) for p in e.get("allies") or []]
             start = e.get("start") or e["t"] - (e.get("dur") or 0)
             prev = fights[-1] if fights else None
-            if prev and start - prev["end"] <= MERGE_GAP and {p["name"] for p in prev["enemies"]} & {p["name"] for p in enemies}:
+            # a death ends a fight: meeting the same enemy again after it is a new fight, not a reset
+            if prev and not prev["died"] and start - prev["end"] <= MERGE_GAP and {p["name"] for p in prev["enemies"]} & {p["name"] for p in enemies}:
                 prev["resets"] = prev.get("resets", 0) + 1 + (e.get("resets") or 0)
                 merge_people(prev["enemies"], enemies)
                 prev["allies"] = sorted(set(prev["allies"]) | set(allies))
@@ -205,8 +246,9 @@ def build_char(events):
         if e["k"] == "kill":
             kill = {"victim": victim_name(e.get("victim")), "by": "me" if e.get("by") in (None, "me") else str(e.get("by")).split("-")[0],
                     "class": ((e.get("victim") or {}).get("c") or "").lower() or None if isinstance(e.get("victim"), dict) else None}
+            kill["t"] = t
             if home:
-                if not any(k["victim"] == kill["victim"] for k in home["kills"]):
+                if not any(k["victim"] == kill["victim"] and abs(k["t"] - t) <= ATTACH_SLACK for k in home["kills"]):
                     home["kills"].append(kill)
             else:
                 v = e.get("victim") if isinstance(e.get("victim"), dict) else {"n": kill["victim"]}
@@ -216,6 +258,7 @@ def build_char(events):
         else:
             if home:
                 home["died"] = True
+                home.setdefault("deaths", []).append({"t": t, "by": [str(x).split("-")[0] for x in e.get("enemies_targeting_you") or []]})
             else:
                 names = [str(x).split("-")[0] for x in e.get("enemies_targeting_you") or []]
                 if not names:
@@ -230,6 +273,7 @@ def build_char(events):
             home.setdefault("shots", []).append({"file": "WoWScrnShot_" + datetime.datetime.fromtimestamp(e["t"]).strftime("%m%d%y_%H%M%S") + ".jpg",
                                                  "t": e["t"], "time": datetime.datetime.fromtimestamp(e["t"]).strftime("%H:%M:%S"), "reason": e.get("reason"),
                                                  "target": full(tgt) if tgt else None})
+    fights = [part for f in fights for part in split_at_deaths(f)]
     out = []
     for f in sorted(fights, key=lambda f: f["start"]):
         if len(f["enemies"]) > BIG or len(f["allies"]) > BIG:
@@ -285,8 +329,9 @@ def main():
                 for x in list(by.values()):
                     if x["id"] != n["id"] and n["t"] <= x["t"] <= n["t"] + n.get("dur", 0) and x.get("night") == n.get("night"):
                         del by[x["id"]]
-                if by.get(n["id"], {}).get("log") and not n.get("log"):
-                    n["log"] = by[n["id"]]["log"]   # combat log totals (scripts/combatlog.py) stay
+                # combat log totals (scripts/combatlog.py) stay, unless the fight's span changed (then they'd be wrong)
+                if by.get(n["id"], {}).get("log") and not n.get("log") and by[n["id"]].get("dur") == n.get("dur"):
+                    n["log"] = by[n["id"]]["log"]
                 by[n["id"]] = n
             return sorted(by.values(), key=lambda x: x["t"])
         # fights the player said not to count (e.g. a duel the guards broke up, read as a death)
@@ -313,6 +358,11 @@ def main():
                 old = os.path.join(SHOTS, sh["file"])   # copies made before the naming rule
                 if not dry and os.path.exists(old) and not os.path.exists(dst):
                     os.replace(old, dst)
+                # saved before under another name (the fight was read differently then): same moment, rename it
+                same = [x for x in (os.listdir(SHOTS) if os.path.isdir(SHOTS) else [])
+                        if x.startswith(os.path.basename(dst).split("_world-pvp_")[0] + "_world-pvp_" + LABEL.get(sh.get("reason"), sh.get("reason") or "shot"))]
+                if not dry and not os.path.exists(dst) and len(same) == 1:
+                    os.replace(os.path.join(SHOTS, same[0]), dst)
                 if not os.path.exists(dst) and os.path.exists(src) and not dry:
                     os.makedirs(SHOTS, exist_ok=True)
                     shutil.copyfile(src, dst)
