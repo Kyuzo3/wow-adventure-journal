@@ -15,7 +15,8 @@ again are replaced by the fresh copy. build.py puts this file into site/data/jou
 
 What goes in (per character, by the journal slug):
   encounters  one per fight in the open world (no dungeon, raid or battleground). Parts of one fight
-              split by a reset (same enemy again within 5 minutes) are joined, unless you died: a death ends a fight. Kill and death records
+              split by a reset (same enemy again within 5 minutes) are joined, unless someone died: a death (yours
+              or an enemy's) ends a fight, and the same enemy again after it is a new fight. Kill and death records
               that fall inside a fight are attached to it; ones outside any fight become their own
               encounter. result: win (you or your group killed an enemy, you lived), loss (you died,
               no kill), trade (both), none (nobody died).
@@ -159,48 +160,54 @@ def level_at(events):
 
 
 def split_at_deaths(f):
-    """A death ends a fight. The add-on joins a fight's resets (and may keep a fight going after you died
-    and came back), so a fight with a death before its end is cut there: one part per death, plus the
-    rest if a kill happened after the last death. A part's enemies are the ones targeting you when you
-    died and the ones killed in it. Damage numbers cover the whole fight, so the parts don't carry them."""
-    deaths = sorted((d for d in f.get("deaths") or [] if d["t"] < f["end"] - ATTACH_SLACK), key=lambda d: d["t"])
-    if not deaths:
+    """Someone dying ends a fight. The add-on joins a fight's "resets" (same enemy again within 5 minutes)
+    even across a death, so a fight is cut: at each of your deaths before its end, and at each kill of an
+    enemy who is killed again later in it (he came back after dying: a new fight). A part's enemies are the
+    ones targeting you when you died and the ones killed in it. Damage numbers cover the whole fight, so the
+    parts don't carry them."""
+    deaths = [d for d in f.get("deaths") or [] if d["t"] < f["end"] - ATTACH_SLACK]
+    rekills = [k for k in f["kills"] if k["t"] < f["end"] - ATTACH_SLACK
+               and any(o["victim"] == k["victim"] and o["t"] > k["t"] + ATTACH_SLACK for o in f["kills"])]
+    cuts = sorted([{"t": d["t"], "death": d} for d in deaths] + [{"t": k["t"], "kill": k} for k in rekills
+                   if not any(abs(d["t"] - k["t"]) <= ATTACH_SLACK for d in deaths)], key=lambda c: c["t"])
+    if not cuts:
         return [f]
     by_name = {p["name"]: p for p in f["enemies"]}
     def bare(n):
         p = by_name.get(n) or next((q for q in f["enemies"] if q["name"].split(" ")[0] == n.split(" ")[0]), {"name": n})
         return {k: v for k, v in p.items() if not k.startswith("dmg_") and not k.startswith("spells_")}
     died_at_end = any(d["t"] >= f["end"] - ATTACH_SLACK for d in f.get("deaths") or [])
-    bounds = [d["t"] for d in deaths] + [f["end"]]
+    bounds = [c["t"] for c in cuts] + [f["end"]]
     parts, lo = [], f["start"]
     for i, hi in enumerate(bounds):
-        kills = [k for k in f["kills"] if lo - (ATTACH_SLACK if i == 0 else 0) <= k["t"] <= hi + (ATTACH_SLACK if hi == f["end"] else 0)]
-        last = i == len(deaths)
-        if last and not kills and not died_at_end:
-            break  # nothing happened after the last death
-        names = [] if last else list(deaths[i]["by"])
+        last = i == len(cuts)
+        cut = None if last else cuts[i]
+        kills = [k for k in f["kills"] if lo - (ATTACH_SLACK if i == 0 else 0) <= k["t"] <= hi + (ATTACH_SLACK if last else 0)]
+        died = died_at_end if last else bool(cut.get("death"))
+        if last and not kills and not died:
+            break  # nothing happened after the last cut
+        names = list(cut["death"]["by"]) if cut and cut.get("death") else []
         for k in kills:
             if k["victim"] not in names:
                 names.append(k["victim"])
-        if last and not names:
-            names = [p["name"] for p in f["enemies"]]
         people = []
         for n in names or [p["name"] for p in f["enemies"]]:
             q = bare(n)
             if q["name"] not in [x["name"] for x in people]:
                 people.append(q)
-        shots = [x for x in f.get("shots") or [] if lo - (ATTACH_SLACK if i == 0 else 0) <= x["t"] <= hi + (ATTACH_SLACK if hi == f["end"] else 2)]
-        parts.append({**f, "start": lo, "end": hi, "kills": kills, "died": (not last) or died_at_end,
+        shots = [x for x in f.get("shots") or [] if lo - (ATTACH_SLACK if i == 0 else 0) <= x["t"] <= hi + (ATTACH_SLACK if last else 2)]
+        parts.append({**f, "start": lo, "end": hi, "kills": kills, "died": died,
                       "enemies": people, "shots": shots or None,
-                      "me": None, "parts": 1, "parts_read": 0, "resets": 0, "hk": 0 if not last else f["hk"],
+                      "me": None, "parts": 1, "parts_read": 0, "resets": 0, "hk": f["hk"] if last else 0,
                       "killed_by": None, "killing_spell": None})  # the add-on's killer is for one of the deaths, unknown which
-        lo = hi + 3  # the death screenshot comes a second after the death: it stays with the death
+        lo = hi + 3  # the screenshot comes a second after the death or kill: it stays with it
     return parts
 
 
 def build_char(events):
     my_level = level_at(events)
     world = [e for e in events if not e.get("inst") and not e.get("it")]
+    ends = sorted(e["t"] for e in world if e.get("k") in ("kill", "death") and e.get("t"))
     fights, loose, duels, hk_total, hk_at, shots = [], [], [], None, None, []
     for e in world:
         k = e.get("k")
@@ -215,8 +222,10 @@ def build_char(events):
             allies = [full(p) for p in e.get("allies") or []]
             start = e.get("start") or e["t"] - (e.get("dur") or 0)
             prev = fights[-1] if fights else None
-            # a death ends a fight: meeting the same enemy again after it is a new fight, not a reset
-            if prev and not prev["died"] and start - prev["end"] <= MERGE_GAP and {p["name"] for p in prev["enemies"]} & {p["name"] for p in enemies}:
+            # someone dying ends a fight (you or an enemy): meeting the same enemy again after it is a new
+            # fight, not a reset
+            ended = prev and (prev["died"] or any(prev["start"] - ATTACH_SLACK <= t <= start for t in ends))
+            if prev and not ended and start - prev["end"] <= MERGE_GAP and {p["name"] for p in prev["enemies"]} & {p["name"] for p in enemies}:
                 prev["resets"] = prev.get("resets", 0) + 1 + (e.get("resets") or 0)
                 merge_people(prev["enemies"], enemies)
                 prev["allies"] = sorted(set(prev["allies"]) | set(allies))

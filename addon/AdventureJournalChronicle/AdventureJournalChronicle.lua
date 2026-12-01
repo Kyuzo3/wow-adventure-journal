@@ -5,7 +5,8 @@
 --   instance_enter / instance_exit (dungeon or raid, with the group), boss_kill / wipe,
 --   bg_enter / bg_end (winner, the whole scoreboard if the game lets us read it) / bg_left,
 --   pvp_fight (enemy players in one fight, with how each was seen; a fight with the same enemy within
---   5 minutes is the same fight after a reset, kept as one record with "resets"; after it, from the
+--   5 minutes is the same fight after a reset, kept as one record with "resets", unless someone died
+--   in between (you, or an enemy killed): then it is a new fight; after it, from the
 --   game's damage meter: dmg_taken, dmg_by_me, dmg_by_others, dmg_to_me per enemy, killed_by), kill (a player killed by you or
 --   your group), honor (the game's honorable-kill line), hk (your honorable kills counter went up),
 --   duel_request / duel, death, level, loot (epic and better, your own), shot (every screenshot,
@@ -38,7 +39,7 @@
 -- in the player's own private journal; it is never published.
 -- The game writes the saved file on /reload or logout.
 
-local VERSION = "0.6.2"
+local VERSION = "0.6.3"
 local MAX_EVENTS, TRIM = 10000, 1000   -- per character; the oldest TRIM go when full
 local SHOT_GAP = 20                    -- seconds between automatic screenshots of the same kind of moment
 local MIN_GAP = 4                      -- seconds between any two automatic screenshots
@@ -398,12 +399,14 @@ end
 
 -- The pvp_fight record a new fight continues: the last one, ended at most MERGE_GAP seconds before
 -- this fight began, with at least one of the same enemies (a "reset": you broke off and came back).
+-- Never after someone died (you, or an enemy killed): that fight is over, the next one is new.
 local function continuedFight(f, enemies)
   local ev = db.chars[myKey].events
   for i = #ev, math.max(1, #ev - 300), -1 do
     local e = ev[i]
     if e.k == "pvp_fight" then
       if f.start - (e.t or 0) > MERGE_GAP or (e.duel and true) ~= (f.duel and true) then return nil end
+      if e.died or e.kills or e.hk then return nil end
       for _, a in ipairs(e.enemies or {}) do
         for _, b in ipairs(enemies or {}) do
           if keyOf(a) == keyOf(b) then return e end
@@ -412,6 +415,8 @@ local function continuedFight(f, enemies)
       return nil
     end
     if f.start - (e.t or 0) > MERGE_GAP then return nil end
+    -- someone died after that fight and before this one began: it is over
+    if (e.k == "kill" or e.k == "death") and (e.t or 0) < f.start then return nil end
   end
 end
 
