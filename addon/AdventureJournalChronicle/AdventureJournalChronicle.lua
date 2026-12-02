@@ -39,7 +39,7 @@
 -- in the player's own private journal; it is never published.
 -- The game writes the saved file on /reload or logout.
 
-local VERSION = "0.6.5"
+local VERSION = "0.6.6"
 local MAX_EVENTS, TRIM = 10000, 1000   -- per character; the oldest TRIM go when full
 local SHOT_GAP = 20                    -- seconds between automatic screenshots of the same kind of moment
 local MIN_GAP = 4                      -- seconds between any two automatic screenshots
@@ -639,7 +639,7 @@ end
 -- Built from the saved records at login, then kept up to date. Shown on the tooltip, above the target
 -- frame and on nameplates, coloured by how long ago you last beat them (so a player you just killed is
 -- easy to spare).
-local SCORE_V = 1
+local SCORE_V = 2
 local scoreUI = {}   -- filled below: refresh functions for target frame and nameplates
 
 local function fullName(p)
@@ -714,6 +714,29 @@ local function killerOf(rec)
   if #list == 1 then return list[1] end
 end
 
+-- "First-Surname", "First Surname" and "First" all name yourself. Your surname is the second name the
+-- game gives for you (UnitName); your saved key (myKey) is only your first name, so it can't be used.
+local function isMe(name)
+  if not name then return false end
+  local n = name:gsub("%-", " "):lower()
+  local first, surname = try(UnitName, "player")
+  first, surname = str(first) or me, str(surname)
+  if n == (first or ""):lower() or n == (me or ""):lower() then return true end
+  return surname ~= nil and n == (first .. " " .. surname):lower()
+end
+
+-- The winner and loser of a duel result message, and whether the loser fled; nil when it isn't one.
+local function parseDuel(text)
+  local a = DUEL_WINNER_KNOCKOUT and parse(text, DUEL_WINNER_KNOCKOUT)
+  local fled = false
+  if not a and DUEL_WINNER_RETREAT then
+    a = parse(text, DUEL_WINNER_RETREAT)
+    fled = a ~= nil
+  end
+  if not a then return nil end
+  return (a[1] or ""):gsub("%-", " "), ((a[2] or ""):gsub("%-", " ")), fled
+end
+
 -- From the records (at login, once per score version): every kill by you, every PvP death, every duel.
 local function scoreRebuild()
   local c = db.chars[myKey]
@@ -727,6 +750,11 @@ local function scoreRebuild()
       if p then scoreAdd(fullName(p), false, false, e.t or 0, p) end
     elseif e.k == "duel" and e.winner and e.loser then
       if e.won then scoreAdd(e.loser, true, true, e.t or 0) else scoreAdd(e.winner, false, true, e.t or 0) end
+    elseif e.k == "duel_unread" and e.text then
+      -- a result older versions could not tell was yours: read it again
+      local w, l = parseDuel(e.text)
+      if w and isMe(w) then scoreAdd(l, true, true, e.t or 0)
+      elseif l and isMe(l) then scoreAdd(w, false, true, e.t or 0) end
     end
   end
   c.scoreV = SCORE_V
@@ -1248,14 +1276,6 @@ H.DUEL_FINISHED = function()
   end)
 end
 
--- "First-Surname", "First Surname" and "First" all name yourself.
-local function isMe(name)
-  if not name then return false end
-  local n = name:gsub("%-", " ")
-  local full = myKey and (myKey:gsub("%-", " ", 1)) or me
-  return n == me or n:lower() == (full or ""):lower()
-end
-
 H.CHAT_MSG_SYSTEM = function(text)
   local raw = text
   text = str(text)
@@ -1263,18 +1283,11 @@ H.CHAT_MSG_SYSTEM = function(text)
     if raw ~= nil and (duel or fight) then noteDuel("result message hidden from add-ons") end
     return
   end
-  local a = DUEL_WINNER_KNOCKOUT and parse(text, DUEL_WINNER_KNOCKOUT)
-  local fled = false
-  if not a and DUEL_WINNER_RETREAT then
-    a = parse(text, DUEL_WINNER_RETREAT)
-    fled = a ~= nil
-  end
-  if not a then
+  local winner, loser, fled = parseDuel(text)
+  if not winner then
     if text:lower():find("duel") then noteDuel("result not understood", text) end
     return
   end
-  local winner = (a[1] or ""):gsub("%-", " ")
-  local loser = (a[2] or ""):gsub("%-", " ")
   local won = isMe(winner)
   if not won and not isMe(loser) then   -- someone else's duel nearby
     noteDuel("result names neither side as you", text)
