@@ -125,14 +125,14 @@ The user can override. Don't inflate: most entries are common or rare.
   show: the words, the meaning, the why. Never describe what the eye already sees (who stands where,
   who points, who keeps their head down, the moonwell in the back).
   1. If someone said something in that moment, the caption is their words, word for word:
-     `Kyuzo: "The friend of my enemy is my enemy."` Words come only from the user's own telling (the
+     `Brannoc: "We hold this bridge until dawn."` Words come only from the user's own telling (the
      story) or the add-on's chat records (`wowdata.py chat`); never invented, never reworded into a
      quote. `caption.tr` uses the same words as the Turkish story gives them (the story's own
      translation of that line); a line found only in the chat records is translated faithfully.
-  2. With no words on record, say what the moment means: `Kyuzo speaks against the pact: the Horde
-     cannot be trusted.`, not `Kyuzo stands in the middle, pointing at the Horde druids.`
+  2. With no words on record, say what the moment means: `Brannoc refuses the truce: the trolls
+     cannot be trusted.`, not `Brannoc stands on the bridge, pointing at the trolls.`
   3. Last resort, only when the records give neither words nor meaning: a plain line of what is going
-     on (`Kyuzo and Thaelin prepare for war.`), still not the poses.
+     on (`Brannoc and Lyria prepare for war.`), still not the poses.
   4. One short line, about the people and what is at stake; no "in this picture", no camera talk.
 - Other players appear by their RP name when their TRP3 profile has one, else their character name.
 

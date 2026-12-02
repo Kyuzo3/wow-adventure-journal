@@ -660,7 +660,7 @@ local function scoreFind(name)
   if not (S and name) then return nil end
   if S[name] then return S[name], name end
   if not name:find(" ") then
-    -- only when one known player has that first name: two Jeffs can't be told apart
+    -- only when one known player has that first name: two players called Tom can't be told apart
     local hit, hitKey
     for k, s in pairs(S) do
       if k:match("^(%S+)") == name then
@@ -777,7 +777,7 @@ local function scoreForUnit(unit, where)
   local p = unitInfo(unit)
   if not p or p.n == me then return nil end
   -- every other player has a score, 0-0 until you fight or duel them. With a surname known, only that
-  -- exact player counts: "Jeff Jingus" never shows the score of "Jeff Gatlin".
+  -- exact player counts: "Tom Ash" never shows the score of "Tom Reed".
   local full = fullName(p)
   if full and full:find(" ") then return (scoreFind(full)) or { w = 0, l = 0 } end
   return (scoreFind(p.n)) or { w = 0, l = 0 }
