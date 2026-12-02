@@ -39,7 +39,7 @@
 -- in the player's own private journal; it is never published.
 -- The game writes the saved file on /reload or logout.
 
-local VERSION = "0.6.3"
+local VERSION = "0.6.4"
 local MAX_EVENTS, TRIM = 10000, 1000   -- per character; the oldest TRIM go when full
 local SHOT_GAP = 20                    -- seconds between automatic screenshots of the same kind of moment
 local MIN_GAP = 4                      -- seconds between any two automatic screenshots
@@ -660,9 +660,15 @@ local function scoreFind(name)
   if not (S and name) then return nil end
   if S[name] then return S[name], name end
   if not name:find(" ") then
+    -- only when one known player has that first name: two Jeffs can't be told apart
+    local hit, hitKey
     for k, s in pairs(S) do
-      if k:match("^(%S+)") == name then return s, k end
+      if k:match("^(%S+)") == name then
+        if hit then return nil end
+        hit, hitKey = s, k
+      end
     end
+    return hit, hitKey
   end
 end
 
@@ -770,8 +776,11 @@ local function scoreForUnit(unit, where)
   if where and db.settings.scoreWhere and db.settings.scoreWhere[where] == false then return nil end
   local p = unitInfo(unit)
   if not p or p.n == me then return nil end
-  -- every other player has a score, 0-0 until you fight or duel them
-  return (scoreFind(fullName(p))) or (scoreFind(p.n)) or { w = 0, l = 0 }
+  -- every other player has a score, 0-0 until you fight or duel them. With a surname known, only that
+  -- exact player counts: "Jeff Jingus" never shows the score of "Jeff Gatlin".
+  local full = fullName(p)
+  if full and full:find(" ") then return (scoreFind(full)) or { w = 0, l = 0 } end
+  return (scoreFind(p.n)) or { w = 0, l = 0 }
 end
 
 -- Tooltip: one line under the player's name when you have a score with them.
