@@ -39,7 +39,7 @@
 -- in the player's own private journal; it is never published.
 -- The game writes the saved file on /reload or logout.
 
-local VERSION = "0.6.4"
+local VERSION = "0.6.5"
 local MAX_EVENTS, TRIM = 10000, 1000   -- per character; the oldest TRIM go when full
 local SHOT_GAP = 20                    -- seconds between automatic screenshots of the same kind of moment
 local MIN_GAP = 4                      -- seconds between any two automatic screenshots
@@ -401,6 +401,7 @@ end
 -- this fight began, with at least one of the same enemies (a "reset": you broke off and came back).
 -- Never after someone died (you, or an enemy killed): that fight is over, the next one is new.
 local function continuedFight(f, enemies)
+  if f.duel then return nil end   -- every duel is its own fight
   local ev = db.chars[myKey].events
   for i = #ev, math.max(1, #ev - 300), -1 do
     local e = ev[i]
@@ -1230,23 +1231,56 @@ H.DUEL_REQUESTED = function(name)
   duel = { from = str(name), t = time() }
   add("duel_request", { from = duel.from })
 end
-H.DUEL_FINISHED = function() later(2, function() duel = nil end) end
+-- When a duel ends the game sends its result as a system message ("A has defeated B in a duel"),
+-- just before or after DUEL_FINISHED. A duel whose result could not be read still leaves a trace: a
+-- "duel_unread" record says why (the message was hidden from add-ons, or worded differently), so the
+-- next fix is made from the record, not a guess.
+local duelGot, duelNote = 0, nil   -- when your last duel result was read; why the last one was not
+local function noteDuel(why, text) duelNote = { t = time(), why = why, text = text } end
+H.DUEL_FINISHED = function()
+  local fin = time()
+  local from = duel and duel.from
+  later(2, function() duel = nil end)
+  later(4, function()
+    if duelGot >= fin - 10 then return end
+    local n = duelNote and duelNote.t >= fin - 10 and duelNote or {}
+    add("duel_unread", { why = n.why or "no result message", text = n.text, from = from })
+  end)
+end
+
+-- "First-Surname", "First Surname" and "First" all name yourself.
+local function isMe(name)
+  if not name then return false end
+  local n = name:gsub("%-", " ")
+  local full = myKey and (myKey:gsub("%-", " ", 1)) or me
+  return n == me or n:lower() == (full or ""):lower()
+end
 
 H.CHAT_MSG_SYSTEM = function(text)
+  local raw = text
   text = str(text)
-  if not text then return end
+  if not text then
+    if raw ~= nil and (duel or fight) then noteDuel("result message hidden from add-ons") end
+    return
+  end
   local a = DUEL_WINNER_KNOCKOUT and parse(text, DUEL_WINNER_KNOCKOUT)
   local fled = false
   if not a and DUEL_WINNER_RETREAT then
     a = parse(text, DUEL_WINNER_RETREAT)
     fled = a ~= nil
   end
-  if not a then return end
-  local winner, loser = a[1], a[2]
-  -- The game may name you in full ("First Surname"); the surname is the realm part of myKey.
-  local full = myKey and (myKey:gsub("%-", " ", 1)) or me
-  local won = winner == me or winner == full
-  if not won and loser ~= me and loser ~= full then return end   -- only your own duels
+  if not a then
+    if text:lower():find("duel") then noteDuel("result not understood", text) end
+    return
+  end
+  local winner = (a[1] or ""):gsub("%-", " ")
+  local loser = (a[2] or ""):gsub("%-", " ")
+  local won = isMe(winner)
+  if not won and not isMe(loser) then   -- someone else's duel nearby
+    noteDuel("result names neither side as you", text)
+    return
+  end
+  duelGot = time()
   if fight then fight.duel = true end   -- a duel you challenged to has no DUEL_REQUESTED: mark it now
   add("duel", { winner = winner, loser = loser, won = won, fled = fled or nil })
   if won then scoreAdd(loser, true, true, time()) else scoreAdd(winner, false, true, time()) end
@@ -1437,7 +1471,7 @@ end
 -- which dungeon and with whom, bosses, battlegrounds, duels, epic loot, levels.
 local FILTERS = {
   { "All", nil },
-  { "PvP", { pvp_fight = 1, kill = 1, duel = 1, death = 1 } },
+  { "PvP", { pvp_fight = 1, kill = 1, duel = 1, duel_unread = 1, death = 1 } },
   { "Groups & dungeons", { group = 1, group_start = 1, join = 1, leave = 1, group_end = 1,
       instance_enter = 1, instance_exit = 1, boss_kill = 1, wipe = 1 } },
   { "Battlegrounds", { bg_enter = 1, bg_end = 1, bg_left = 1 } },
@@ -1519,6 +1553,8 @@ local function describe(e)
     return ((e.by == "me" or not e.by) and "You killed " or (tostring(e.by):gsub("%-.*$", "") .. " killed ")) .. v .. where(e)
   elseif k == "duel" then
     return "Duel: " .. (e.winner or "?") .. " beat " .. (e.loser or "?") .. (e.fled and " (fled)" or "") .. where(e)
+  elseif k == "duel_unread" then
+    return "Duel ended, result not read (" .. (e.why or "?") .. ")" .. where(e)
   elseif k == "death" then
     local by = people(e.enemies_targeting_you, true)
     return "|cffff5555You died|r" .. (by and (" - enemies on you: " .. by) or "") .. where(e)
